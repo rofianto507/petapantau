@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_petapantau" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.petapantau</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="PetaPantau" string="PetaPantau" name="petapantau" groups="base.group_system">
+                    <block title="Analisis AI (Google Gemini)" name="petapantau_ai_settings">
+                        <setting string="Gemini API Key"
+                                 help="Dipakai panel Analisis AI di dashboard. Yang dikirim ke Google hanya angka rekap beserta nama wilayah, kategori, dan satuan: tanpa nama orang, No. LP, alamat, koordinat, atau teks isian.">
+                            <field name="petapantau_gemini_api_key" password="True"/>
+                            <div class="text-muted mt4">
+                                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buat API Key di Google AI Studio</a>.
+                                Periksa ketentuan penggunaan data pada paket API yang dipakai sebelum memakai data asli.
+                            </div>
+                            <div class="content-group mt16">
+                                <label for="petapantau_gemini_model" class="me-2"/>
+                                <field name="petapantau_gemini_model" placeholder="gemini-2.5-flash"/>
+                            </div>
+                            <button name="action_test_petapantau_gemini" string="Tes Koneksi" type="object"
+                                    class="btn-secondary mt-2"/>
+                        </setting>
+                        <setting string="Data Potensi Konflik"
+                                 help="Bawaan: mati. Bila dinyalakan, rekap potensi konflik (jumlah per wilayah, tingkat, kategori, dan status penanganan) dapat dikirim ke Google. Judul, uraian, sumber, dan area tidak dikirim. Nyalakan hanya bila diizinkan kebijakan satuan.">
+                            <field name="petapantau_ai_sertakan_konflik"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_petapantau_ai_settings" model="ir.actions.act_window">
+        <field name="name">Pengaturan AI</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'petapantau'}</field>
+    </record>
+</odoo>

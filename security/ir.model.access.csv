@@ -111,3 +111,5 @@ access_konflik_perkembangan_wizard_polres,konflik perkembangan wizard polres,mod
 access_konflik_perkembangan_wizard_polsek,konflik perkembangan wizard polsek,model_petapantau_konflik_perkembangan_wizard,petapantau.group_polsek,1,1,1,0
 access_konflik_verifikasi_wizard_admin,konflik verifikasi wizard admin,model_petapantau_konflik_verifikasi_wizard,petapantau.group_admin,1,1,1,0
 access_konflik_verifikasi_wizard_intel,konflik verifikasi wizard intel,model_petapantau_konflik_verifikasi_wizard,petapantau.group_subdit_intel,1,1,1,0
+access_ai_analisis_user,ai analisis user,model_petapantau_ai_analisis,petapantau.group_petapantau_user,1,0,0,0
+access_ai_analisis_admin,ai analisis admin,model_petapantau_ai_analisis,petapantau.group_admin,1,0,0,1

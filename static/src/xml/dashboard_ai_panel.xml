@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="petapantau.DashboardAiPanel">
+        <div class="petapantau-ai">
+            <button t-if="!state.open" type="button" class="petapantau-ai-tab" t-on-click="onToggle" title="Buka Analisis AI">
+                <i class="fa fa-magic"/> <span>Analisis AI</span>
+            </button>
+
+            <aside t-if="state.open" class="petapantau-ai-panel" aria-label="Panel Analisis AI">
+                <div class="petapantau-ai-header">
+                    <strong><i class="fa fa-magic"/> Analisis AI</strong>
+                    <button type="button" t-on-click="onToggle" title="Tutup panel" aria-label="Tutup panel">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+
+                <div class="petapantau-ai-body">
+                    <div class="petapantau-ai-card">
+                        <div class="petapantau-ai-label">Yang akan dianalisis</div>
+                        <div class="petapantau-ai-scope" t-esc="state.scope"/>
+                        <div class="petapantau-ai-hint">Mengikuti peta, filter, dan wilayah yang sedang dibuka.</div>
+                        <button type="button" class="petapantau-ai-primary" t-on-click="onAnalyze"
+                                t-att-disabled="state.loading or blocked">
+                            <t t-if="state.loading"><i class="fa fa-spinner fa-spin"/> Menganalisis…</t>
+                            <t t-else=""><i class="fa fa-magic"/> Buat Analisis</t>
+                        </button>
+                        <button type="button" class="petapantau-ai-link" t-on-click="onPreview">
+                            <t t-if="state.preview">Sembunyikan data</t>
+                            <t t-else="">Lihat data yang akan dikirim</t>
+                        </button>
+                        <pre t-if="state.preview" class="petapantau-ai-data" t-esc="state.preview"/>
+                        <div class="petapantau-ai-privacy">
+                            <i class="fa fa-lock"/> Saat "Buat Analisis" ditekan, data rekap dikirim ke Google Gemini.
+                            Nama orang, No. LP, alamat, koordinat, dan teks isian tidak ikut dikirim.
+                        </div>
+                    </div>
+
+                    <div t-if="state.info and !state.info.has_key" class="petapantau-ai-alert is-warning">
+                        Gemini API Key belum diatur.
+                        <button t-if="state.info.boleh_atur" type="button" class="petapantau-ai-link" t-on-click="onOpenSettings">Buka Pengaturan AI</button>
+                        <t t-else="">Hubungi administrator sistem.</t>
+                    </div>
+                    <div t-if="state.info and state.mode === 'konflik' and !state.info.konflik_diizinkan" class="petapantau-ai-alert is-warning">
+                        Pengiriman data Potensi Konflik ke AI belum diizinkan di Pengaturan AI.
+                    </div>
+                    <div t-if="state.error" class="petapantau-ai-alert is-error" role="alert" t-esc="state.error"/>
+
+                    <div class="petapantau-ai-label">Riwayat analisis</div>
+                    <div t-if="!state.history.length" class="petapantau-ai-hint">Belum ada analisis.</div>
+                    <t t-foreach="state.history" t-as="report" t-key="report.id">
+                        <div class="petapantau-ai-report">
+                            <button type="button" class="petapantau-ai-report-head" t-on-click="() => this.onToggleReport(report.id)"
+                                    t-att-aria-expanded="state.expandedId === report.id ? 'true' : 'false'">
+                                <span t-attf-class="petapantau-ai-status is-{{ report.status }}" t-esc="statusLabel(report.status)"/>
+                                <strong t-esc="report.judul"/>
+                                <small t-esc="report.cakupan"/>
+                                <small><t t-esc="formatDate(report.tanggal)"/> · <t t-esc="report.user"/></small>
+                            </button>
+
+                            <div t-if="state.expandedId === report.id" class="petapantau-ai-report-body">
+                                <p class="petapantau-ai-hint" t-if="report.hasil.alasan_status" t-esc="report.hasil.alasan_status"/>
+                                <p t-esc="report.hasil.ringkasan"/>
+
+                                <t t-if="report.hasil.temuan and report.hasil.temuan.length">
+                                    <h6>Temuan</h6>
+                                    <div t-foreach="report.hasil.temuan" t-as="item" t-key="item_index"
+                                         t-attf-class="petapantau-ai-item is-{{ item.tingkat }}">
+                                        <strong t-esc="item.judul"/>
+                                        <span t-esc="item.detail"/>
+                                    </div>
+                                </t>
+                                <t t-if="report.hasil.wilayah_prioritas and report.hasil.wilayah_prioritas.length">
+                                    <h6>Wilayah prioritas</h6>
+                                    <div t-foreach="report.hasil.wilayah_prioritas" t-as="item" t-key="item_index" class="petapantau-ai-item">
+                                        <strong t-esc="item.wilayah"/>
+                                        <span t-esc="item.alasan"/>
+                                    </div>
+                                </t>
+                                <t t-if="report.hasil.rekomendasi and report.hasil.rekomendasi.length">
+                                    <h6>Rekomendasi</h6>
+                                    <div t-foreach="report.hasil.rekomendasi" t-as="item" t-key="item_index" class="petapantau-ai-item">
+                                        <strong t-esc="item.aksi"/>
+                                        <span t-esc="item.alasan"/>
+                                        <small>Prioritas <t t-esc="item.prioritas"/></small>
+                                    </div>
+                                </t>
+                                <p t-if="report.hasil.catatan_data" class="petapantau-ai-hint">
+                                    Catatan data: <t t-esc="report.hasil.catatan_data"/>
+                                </p>
+
+                                <div class="petapantau-ai-actions">
+                                    <button type="button" class="petapantau-ai-link" t-on-click="() => this.onCopy(report)"><i class="fa fa-copy"/> Salin</button>
+                                    <button type="button" class="petapantau-ai-link" t-on-click="() => this.onToggleData(report.id)"><i class="fa fa-database"/> Data yang dikirim</button>
+                                    <button t-if="state.info and state.info.boleh_hapus" type="button" class="petapantau-ai-link is-danger"
+                                            t-on-click="() => this.onDelete(report.id)"><i class="fa fa-trash"/> Hapus</button>
+                                </div>
+                                <pre t-if="state.dataId === report.id" class="petapantau-ai-data" t-esc="report.data_json"/>
+                                <div class="petapantau-ai-footnote">
+                                    Dibuat dengan AI (<t t-esc="report.model"/>). Jawaban AI bisa keliru; periksa angka dan kesimpulannya sebelum dipakai.
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </aside>
+        </div>
+    </t>
+</templates>

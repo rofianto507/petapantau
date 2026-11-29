@@ -607,5 +607,19 @@
         <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
     </record>
 
+    <!-- Analisis AI: hasilnya memuat data sesuai hak akses peminta, jadi hanya miliknya sendiri -->
+    <record id="rule_ai_analisis_milik_sendiri" model="ir.rule">
+        <field name="name">Analisis AI: milik sendiri</field>
+        <field name="model_id" ref="model_petapantau_ai_analisis"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_petapantau_user'))]"/>
+    </record>
+    <record id="rule_ai_analisis_admin" model="ir.rule">
+        <field name="name">Analisis AI: admin lihat semua</field>
+        <field name="model_id" ref="model_petapantau_ai_analisis"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
     </data>
 </odoo>

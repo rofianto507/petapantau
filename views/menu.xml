@@ -206,5 +206,12 @@
             action="action_petapantau_kategori_konflik"
             groups="petapantau.group_admin"
             sequence="185"/>
+        <menuitem
+            id="menu_config_ai_settings"
+            name="Pengaturan AI"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_ai_settings"
+            groups="base.group_system"
+            sequence="200"/>
     </data>
 </odoo>

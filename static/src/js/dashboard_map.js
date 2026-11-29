@@ -1,6 +1,6 @@
 ﻿/** @odoo-module **/
 
-import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { Component, EventBus, onMounted, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
@@ -14,6 +14,7 @@ import { loadModeLokasi, removeLokasiLegend } from "./dashboard_layer_lokasi";
 import { loadModePatroli, removePatroliLegend } from "./dashboard_layer_patroli";
 import { removeLokasiOverlay } from "./dashboard_overlay_lokasi";
 import { initHeatmap, refreshHeatmap } from "./dashboard_heatmap";
+import { DashboardAiPanel } from "./dashboard_ai_panel";
 import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
 import { updateKonflikCharts, updateKonflikTable, disposeKonflikCharts, konflikKpiCards } from "./dashboard_charts_konflik";
 import { updateKriminalCharts, disposeKriminalCharts, updateKriminalTable } from "./dashboard_charts_kriminal";
@@ -25,9 +26,12 @@ import { updatePatroliCharts, disposePatroliCharts, updatePatroliTable } from ".
 export class DashboardMap extends Component {
     static template = "petapantau.DashboardMap";
     static props = ["*"];
+    static components = { DashboardAiPanel };
 
     setup() {
         this.mapRef          = useRef("mapContainer");
+        this.aiBus           = new EventBus();
+        this.getAiContext    = this.getAiContext.bind(this);
         this.filterVerifikasi          = useRef("filterVerifikasi");
         this.filterPenanganan          = useRef("filterPenanganan");
         this.chartKonflikRowRef        = useRef("chartKonflikRow");
@@ -214,6 +218,32 @@ export class DashboardMap extends Component {
     // Nama company yang sedang aktif, ditampilkan di bawah merek pada sidebar
     get companyName() {
         return user.activeCompany?.name || '';
+    }
+
+    // Cakupan dashboard saat ini untuk panel Analisis AI (server tetap memvalidasi ulang)
+    getAiContext() {
+        const mode = this.currentMode;
+        const value = (ref) => ref?.el?.value || "";
+        const text = (ref) => (ref?.el?.innerText || "").replace(/\s+/g, " ").trim();
+        const filters = {
+            tahun: value(this.filterTahun),
+            date_from: this.activeDateFrom || "",
+            date_to: this.activeDateTo || "",
+            polres_id: ["kriminal", "patroli"].includes(mode) ? this._polresFilterId : false,
+            kategori_id: value(this.filterKategori),
+            sub_kategori_id: mode === "kriminal" ? value(this.filterSubKategori) : "",
+            jenis_lp: mode === "kriminal" ? value(this.filterJenisLP) : "",
+            status: value(this.filterState),
+            verifikasi: value(this.filterVerifikasi),
+            penanganan: value(this.filterPenanganan),
+        };
+        return {
+            mode,
+            filters,
+            kabupaten_id: this.drillKabupatenId,
+            kecamatan_id: this.drillKecamatanId,
+            label: [text(this.breadcrumbRef), text(this.filterSummaryRef)].filter(Boolean).join(" — "),
+        };
     }
 
     // Getter: ID polres yang aktif sebagai filter (handle semua role)
@@ -902,6 +932,7 @@ export class DashboardMap extends Component {
     async _updateCharts(mode) {
         // Dipanggil di setiap perubahan mode, filter, dan drill-down: heatmap ikut diselaraskan
         refreshHeatmap(this);
+        this.aiBus.trigger("context-changed");
         await Promise.all([
             updateKriminalCharts(this, mode),
             updateBencanaCharts(this, mode),

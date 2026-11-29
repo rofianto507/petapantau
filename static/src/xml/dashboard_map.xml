@@ -372,6 +372,9 @@
 
 
             </div>
+
+            <!-- ══ PANEL ANALISIS AI (kanan) ══ -->
+            <DashboardAiPanel getContext="getAiContext" bus="aiBus"/>
         </div>
     </t>
 </templates>
