@@ -14,6 +14,8 @@ import { loadModeLokasi, removeLokasiLegend } from "./dashboard_layer_lokasi";
 import { loadModePatroli, removePatroliLegend } from "./dashboard_layer_patroli";
 import { removeLokasiOverlay } from "./dashboard_overlay_lokasi";
 import { initHeatmap, refreshHeatmap } from "./dashboard_heatmap";
+import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
+import { updateKonflikCharts, updateKonflikTable, disposeKonflikCharts, konflikKpiCards } from "./dashboard_charts_konflik";
 import { updateKriminalCharts, disposeKriminalCharts, updateKriminalTable } from "./dashboard_charts_kriminal";
 import { updateBencanaCharts, disposeBencanaCharts, updateBencanaTable } from "./dashboard_charts_bencana";
 import { updateLalinCharts, disposeLalinCharts, updateLalinTable } from "./dashboard_charts_lalin";
@@ -26,6 +28,14 @@ export class DashboardMap extends Component {
 
     setup() {
         this.mapRef          = useRef("mapContainer");
+        this.filterVerifikasi          = useRef("filterVerifikasi");
+        this.filterPenanganan          = useRef("filterPenanganan");
+        this.chartKonflikRowRef        = useRef("chartKonflikRow");
+        this.chartKonflikBarRef        = useRef("chartKonflikBar");
+        this.chartKonflikBarTitleRef   = useRef("chartKonflikBarTitle");
+        this.chartKonflikDonutRef      = useRef("chartKonflikDonut");
+        this.tableKonflikRowRef        = useRef("tableKonflikRow");
+        this.tableKonflikBodyRef       = useRef("tableKonflikBody");
         this.sidebarRef      = useRef("sidebar");
         this.breadcrumbRef   = useRef("breadcrumb");
         this.collapseIcon    = useRef("collapseIcon");
@@ -101,7 +111,7 @@ export class DashboardMap extends Component {
         this._isSubditSP     = false;
 
         // Reactive state untuk nav security — harus useState agar OWL tidak reset saat re-render
-        this.navSecurity = useState({ cls: '' });
+        this.navSecurity = useState({ cls: '', konflik: false });
 
         // Status sidebar diingat per browser; tanpa preferensi tersimpan, layar sempit mulai dalam keadaan diminimalkan
         let sidebarPref = null;
@@ -153,19 +163,23 @@ export class DashboardMap extends Component {
             bencana:  'petapantau.kategori_bencana',
             lalin:    'petapantau.kategori_lalu_lintas',
             lokasi:   'petapantau.kategori_lokasi',
+            konflik:  'petapantau.kategori_konflik',
         };
 
         onMounted(async () => {
             this._applySidebarState(false);   // terapkan status sidebar tersimpan sebelum peta dibuat
             // Role-based polres filter: cek group dan ambil polres_id via ORM
             try {
-                const [isPolsek, isPolresBase, isAdmin, isSubdit, isSubditSP] = await Promise.all([
+                const [isPolsek, isPolresBase, isAdmin, isSubdit, isSubditSP, isIntel] = await Promise.all([
                     user.hasGroup('petapantau.group_polsek'),
                     user.hasGroup('petapantau.group_polres'),
                     user.hasGroup('petapantau.group_admin'),
                     user.hasGroup('petapantau.group_subdit'),
                     user.hasGroup('petapantau.group_subdit_patroli'),
+                    user.hasGroup('petapantau.group_subdit_intel'),
                 ]);
+                // Hanya menyembunyikan menu; pembatasan data yang sebenarnya ada di server
+                this.navSecurity.konflik = !!(isAdmin || isIntel || isPolresBase || isPolsek);
                 this._isPolsekUser = !!isPolsek;
                 this._isPolresUser = !!isPolresBase && !isAdmin && !isSubdit;
                 this._isSubditSP   = !!isSubditSP;
@@ -348,6 +362,7 @@ export class DashboardMap extends Component {
             bencana: { icon: 'fa-bolt',                 label: 'Peta Bencana' },
             lokasi:  { icon: 'fa-map-marker',           label: 'Lokasi Penting' },
             patroli: { icon: 'fa-binoculars',                  label: 'Peta Patroli' },
+            konflik: { icon: 'fa-comments',             label: 'Peta Potensi Konflik' },
         };
         const meta = modeLabels[mode] || modeLabels['umum'];
         this._updateBreadcrumb(`<i class="fa ${meta.icon}"></i> ${meta.label}`);
@@ -404,6 +419,7 @@ export class DashboardMap extends Component {
             case 'bencana':  loadModeBencana(this); break;
             case 'lokasi':   loadModeLokasi(this); break;
             case 'patroli':  loadModePatroli(this); break;
+            case 'konflik':  loadModeKonflik(this); break;
             default:         loadKabupatenLayer(this); break;
         }
     }
@@ -431,8 +447,8 @@ export class DashboardMap extends Component {
         const showJenisLP       = mode === 'kriminal';
         const showKategori      = !['umum', 'patroli'].includes(mode);
         const showSubKategori   = mode === 'kriminal';
-        const showTahun         = !['umum', 'lokasi', 'patroli'].includes(mode);
-        const showDateRange     = !['umum', 'lokasi'].includes(mode);
+        const showTahun         = !['umum', 'lokasi', 'patroli', 'konflik'].includes(mode);
+        const showDateRange     = !['umum', 'lokasi', 'konflik'].includes(mode);
         const showState         = mode !== 'umum';
 
         const jenisLpEl          = this.filterJenisLP?.el;
@@ -452,6 +468,10 @@ export class DashboardMap extends Component {
         if (stateEl)         stateEl.style.display             = showState         ? '' : 'none';
         if (polresEl)        polresEl.style.display            = showPolres        ? '' : 'none';
 
+        for (const el of [this.filterVerifikasi?.el, this.filterPenanganan?.el]) {
+            if (el) el.style.display = mode === 'konflik' ? '' : 'none';
+        }
+
         const modeChanged = mode !== this._filterMode;
         this._filterMode = mode;
 
@@ -464,6 +484,8 @@ export class DashboardMap extends Component {
                 subKategoriEl.value = '';
             }
             if (stateEl) { stateEl.value = ''; }
+            if (this.filterVerifikasi?.el) this.filterVerifikasi.el.value = '';
+            if (this.filterPenanganan?.el) this.filterPenanganan.el.value = '';
             if (showKategori)      await this._populateKategori(mode);
             if (showState)         await this._populateState(mode);
         }
@@ -472,8 +494,11 @@ export class DashboardMap extends Component {
     async _populateState(mode) {
         const el = this.filterState?.el;
         if (!el) return;
-        el.innerHTML = '<option value="">Semua Status</option>';
+        // Di mode konflik, dropdown ini dipakai sebagai filter tingkat eskalasi
+        el.innerHTML = `<option value="">${mode === 'konflik' ? 'Semua Tingkat' : 'Semua Status'}</option>`;
         const OPTIONS = {
+            konflik:  [{ value: 'KRISIS', label: 'Krisis' }, { value: 'MEMANAS', label: 'Memanas' },
+                       { value: 'LATEN', label: 'Laten' }, { value: 'PASCA', label: 'Pascakonflik' }],
             kriminal: [{ value: 'PROSES', label: 'Proses' }, { value: 'SELESAI', label: 'Selesai' }],
             bencana:  [{ value: 'AKTIF', label: 'Aktif' }, { value: 'NON AKTIF', label: 'Non Aktif' }],
             lalin:    [{ value: 'PROSES', label: 'Proses' }, { value: 'SELESAI', label: 'Selesai' }],
@@ -534,8 +559,8 @@ export class DashboardMap extends Component {
         const el = this.filterSummaryRef.el;
         if (!el) return;
 
-        const hasTahunFilter  = !['umum', 'lokasi', 'patroli'].includes(mode);
-        const hasDateFilter   = !['umum', 'lokasi'].includes(mode);
+        const hasTahunFilter  = !['umum', 'lokasi', 'patroli', 'konflik'].includes(mode);
+        const hasDateFilter   = !['umum', 'lokasi', 'konflik'].includes(mode);
 
         const chip = (icon, text) =>
             `<span class="petapantau-filter-summary-chip"><i class="fa ${icon}"></i>${text}</span>`;
@@ -582,6 +607,12 @@ export class DashboardMap extends Component {
             const stEl = this.filterState?.el;
             if (stEl && stEl.value) {
                 chips.push(chip('fa-circle', stEl.options[stEl.selectedIndex]?.text || stEl.value));
+            }
+        }
+
+        if (mode === 'konflik') {
+            for (const select of [this.filterVerifikasi?.el, this.filterPenanganan?.el]) {
+                if (select) chips.push(chip('fa-circle-o', select.options[select.selectedIndex].text));
             }
         }
 
@@ -818,6 +849,8 @@ export class DashboardMap extends Component {
                 ];
             }
 
+            if (mode === 'konflik') cards = await konflikKpiCards(this);
+
             if (this._modeVersion !== myVersion) return;
             row.setAttribute('data-cols', cards.length);
             row.innerHTML = cards.map((c, i) => `
@@ -873,6 +906,8 @@ export class DashboardMap extends Component {
             updateLalinTable(this, mode),
             updateLokasiTable(this, mode),
             updatePatroliTable(this, mode),
+            updateKonflikCharts(this, mode),
+            updateKonflikTable(this, mode),
         ]);
     }
     _disposeCharts() {
@@ -881,6 +916,7 @@ export class DashboardMap extends Component {
         disposeLalinCharts(this);
         disposeLokasiCharts(this);
         disposePatroliCharts(this);
+        disposeKonflikCharts(this);
     }
 
     // ─────────────────────────────────────────────
@@ -996,6 +1032,7 @@ export class DashboardMap extends Component {
         removeLalinLegend(this);
         removeLokasiLegend(this);
         removePatroliLegend(this);
+        removeKonflikLayer(this);
         removeLokasiOverlay(this);
     }
 

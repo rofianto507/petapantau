@@ -1,0 +1,364 @@
+/** @odoo-module **/
+
+/**
+ * Peta Potensi Konflik
+ *
+ * Yang diwarnai hanya bentuk area asli tiap isu (warna = tingkat eskalasi). Wilayah tampil
+ * sebagai garis batas saja, tanpa arsiran dan angka, agar tidak bersaing dengan area isu.
+ * Satu data hasil query dipakai bersama oleh peta, KPI, grafik, dan tabel.
+ */
+
+export const TINGKAT_KONFLIK = {
+    KRISIS:  { label: 'Krisis',       color: '#B00020', rank: 4 },
+    MEMANAS: { label: 'Memanas',      color: '#F26A00', rank: 3 },
+    LATEN:   { label: 'Laten',        color: '#E0A800', rank: 2 },
+    PASCA:   { label: 'Pascakonflik', color: '#607D8B', rank: 1 },
+};
+export const VERIFIKASI_KONFLIK = {
+    BELUM: 'Belum Diverifikasi', TERVERIFIKASI: 'Terverifikasi', TIDAK_TERBUKTI: 'Tidak Terbukti',
+};
+export const STATUS_KONFLIK = { DIPANTAU: 'Dipantau', DITANGANI: 'Ditangani', SELESAI: 'Selesai' };
+
+const AREA_PANE = 'petapantauKonflikPane';
+const LEVELS = {
+    kabupaten: { model: 'petapantau.kabupaten', key: 'kabupaten_id', group: 'kabupatenLayerGroup', labels: 'kabupatenLabelGroup' },
+    kecamatan: { model: 'petapantau.kecamatan', key: 'kecamatan_id', group: 'kecamatanLayerGroup', labels: 'kecamatanLabelGroup' },
+    desa:      { model: 'petapantau.desa',      key: 'desa_id',      group: 'desaLayerGroup',      labels: 'desaLabelGroup' },
+};
+
+// Semua teks isian pengguna harus lewat sini sebelum masuk ke HTML
+export function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function konflikFilters(ctx) {
+    const verifikasi = ctx.filterVerifikasi?.el?.value || '';
+    const status = ctx.filterPenanganan?.el?.value || '';
+    return {
+        kategori_id: parseInt(ctx.filterKategori?.el?.value) || false,
+        tingkat: ctx.filterState?.el?.value || '',
+        verifikasi,   // '' = tanpa yang tidak terbukti, 'SEMUA' = semua
+        status,       // '' = belum selesai, 'SEMUA' = semua
+    };
+}
+
+// Satu query per kombinasi mode+filter; dipakai bersama peta, KPI, grafik, dan tabel
+export function fetchKonflik(ctx) {
+    const filters = konflikFilters(ctx);
+    const key = `${ctx._modeVersion}|${JSON.stringify(filters)}`;
+    if (ctx._konflikKey !== key) {
+        ctx._konflikKey = key;
+        ctx._konflikPromise = ctx.orm.call('petapantau.potensi_konflik', 'get_dashboard_data', [filters])
+            .catch((error) => {
+                ctx._konflikKey = null;
+                throw error;
+            });
+    }
+    return ctx._konflikPromise;
+}
+
+// Isu dalam wilayah drill-down saat ini
+export function inScope(ctx, items) {
+    if (ctx.drillKecamatanId) {
+        return items.filter((it) => it.wilayah.some((w) => w.kecamatan_id === ctx.drillKecamatanId));
+    }
+    if (ctx.drillKabupatenId) {
+        return items.filter((it) => it.wilayah.some((w) => w.kabupaten_id === ctx.drillKabupatenId));
+    }
+    return items;
+}
+
+export function highestFirst(items) {
+    return [...items].sort((a, b) =>
+        TINGKAT_KONFLIK[b.tingkat].rank - TINGKAT_KONFLIK[a.tingkat].rank
+        || (b.tanggal || '').localeCompare(a.tanggal || ''));
+}
+
+export function openKonflik(ctx, id) {
+    ctx.action.doAction({
+        type: 'ir.actions.act_window', res_model: 'petapantau.potensi_konflik',
+        res_id: id, views: [[false, 'form']], target: 'current',
+    });
+}
+
+// ── Legenda ──────────────────────────────────────────────────────────────────
+function _addLegend(ctx) {
+    const Legend = L.Control.extend({
+        onAdd() {
+            const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--konflik');
+            div.innerHTML = `
+                <div class="petapantau-legend-title"><i class="fa fa-comments"></i> Tingkat Eskalasi</div>
+                <ul class="petapantau-legend-list">
+                    ${Object.values(TINGKAT_KONFLIK).map((t) => `
+                        <li><span class="petapantau-legend-swatch" style="background:${t.color};"></span>
+                            <span class="petapantau-legend-label">${t.label}</span></li>`).join('')}
+                    <li><span class="petapantau-legend-swatch petapantau-konflik-dashed"></span>
+                        <span class="petapantau-legend-label">Belum diverifikasi</span></li>
+                </ul>
+`;
+            L.DomEvent.disableClickPropagation(div);
+            L.DomEvent.disableScrollPropagation(div);
+            return div;
+        },
+    });
+    ctx._konflikLegend = new Legend({ position: 'bottomright' });
+    ctx._konflikLegend.addTo(ctx.map);
+}
+
+export function removeKonflikLayer(ctx) {
+    if (ctx._konflikAreas) { ctx._konflikAreas.remove(); ctx._konflikAreas = null; }
+    if (ctx._konflikLegend) { ctx._konflikLegend.remove(); ctx._konflikLegend = null; }
+}
+
+// ── Titik di dalam area (untuk area bertumpuk) ───────────────────────────────
+function _inRing(x, y, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+}
+
+function _contains(geometry, latlng) {
+    const polygons = geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates];
+    return polygons.some((rings) => _inRing(latlng.lng, latlng.lat, rings[0])
+        && !rings.slice(1).some((hole) => _inRing(latlng.lng, latlng.lat, hole)));
+}
+
+// ── Popup isu pada titik yang diklik ─────────────────────────────────────────
+function _showAreaPopup(ctx, latlng, items, drill) {
+    const hits = highestFirst(items.filter((it) => _contains(it.shape, latlng)));
+    if (!hits.length) return;
+
+    const box = L.DomUtil.create('div', 'petapantau-popup petapantau-konflik-popup');
+    box.innerHTML = `
+        <div class="petapantau-popup-header">
+            <i class="fa fa-comments"></i>
+            <strong>${hits.length > 1 ? `${hits.length} isu di titik ini` : escapeHtml(hits[0].code)}</strong>
+        </div>
+        <div class="petapantau-konflik-list">
+            ${hits.map((it) => `
+                <button type="button" class="petapantau-konflik-item" data-id="${it.id}">
+                    <span class="petapantau-konflik-tag" style="background:${TINGKAT_KONFLIK[it.tingkat].color};">
+                        ${TINGKAT_KONFLIK[it.tingkat].label}</span>
+                    <strong>${escapeHtml(it.name)}</strong>
+                    <span>${escapeHtml(it.kategori)} · ${VERIFIKASI_KONFLIK[it.verifikasi]} · ${STATUS_KONFLIK[it.status]}</span>
+                    <span><i class="fa fa-shield"></i> ${escapeHtml(it.penanggung_jawab)}</span>
+                    <span><i class="fa fa-map-marker"></i> ${escapeHtml(it.wilayah_ringkas)}</span>
+                </button>`).join('')}
+        </div>`;
+    box.querySelectorAll('.petapantau-konflik-item').forEach((button) => {
+        L.DomEvent.on(button, 'click', () => openKonflik(ctx, parseInt(button.dataset.id)));
+    });
+
+    // Area menutupi poligon wilayah: sediakan jalan drill-down dari popup
+    if (drill) {
+        const target = drill.targets.find((t) => _contains(t.geometry, latlng));
+        if (target) {
+            const button = L.DomUtil.create('button', 'petapantau-btn-detail', box);
+            button.type = 'button';
+            button.textContent = `Rincian wilayah ${target.name}`;
+            L.DomEvent.on(button, 'click', () => {
+                ctx.map.closePopup();
+                drill.open(target);
+            });
+        }
+    }
+
+    L.popup({ maxWidth: 320, className: 'petapantau-leaflet-popup' })
+        .setLatLng(latlng).setContent(box).openOn(ctx.map);
+}
+
+function _drawAreas(ctx, items, drill) {
+    if (!ctx.map.getPane(AREA_PANE)) {
+        const pane = ctx.map.createPane(AREA_PANE);
+        pane.style.zIndex = 420;   // di atas wilayah, di bawah label dan marker
+    }
+    if (ctx._konflikAreas) ctx._konflikAreas.remove();
+    ctx._konflikAreas = L.featureGroup().addTo(ctx.map);
+
+    // Tingkat terendah digambar lebih dulu agar yang tertinggi berada paling atas
+    for (const item of highestFirst(items).reverse()) {
+        const tingkat = TINGKAT_KONFLIK[item.tingkat];
+        L.geoJSON(item.shape, {
+            pane: AREA_PANE,
+            style: {
+                pane: AREA_PANE,
+                color: tingkat.color,
+                weight: 2.5,
+                fillColor: tingkat.color,
+                fillOpacity: 0.38,
+                dashArray: item.verifikasi === 'TERVERIFIKASI' ? null : '6 5',
+            },
+            onEachFeature: (_feature, layer) => {
+                layer.bindTooltip(`${escapeHtml(item.name)} (${tingkat.label})`, { sticky: true });
+                layer.on('click', (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    _showAreaPopup(ctx, e.latlng, items, drill);
+                });
+            },
+        }).addTo(ctx._konflikAreas);
+    }
+}
+
+// ── Lapisan wilayah satu tingkat ─────────────────────────────────────────────
+async function _renderLevel(ctx, level, domain, ver) {
+    const config = LEVELS[level];
+    const [all, regions] = await Promise.all([
+        fetchKonflik(ctx),
+        ctx.orm.searchRead(config.model, domain, ['id', 'name', 'geometry']),
+    ]);
+    if (ctx._modeVersion !== ver) return null;
+
+    const items = inScope(ctx, all).map((it) => {
+        try {
+            return { ...it, shape: JSON.parse(it.geometry) };
+        } catch (_) {
+            return null;
+        }
+    }).filter(Boolean);
+
+    const features = regions.filter((region) => region.geometry).map((region) => ({
+        type: 'Feature',
+        geometry: JSON.parse(region.geometry),
+        properties: { id: region.id, name: region.name },
+    }));
+
+    for (const other of Object.values(LEVELS)) {
+        ctx[other.group].clearLayers();
+        ctx[other.labels].clearLayers();
+    }
+    ctx.summaryMarkerGroup.clearLayers();
+    ctx.markerLayerGroup.clearLayers();
+
+    const next = { kabupaten: _openKabupaten, kecamatan: _openKecamatan }[level];
+    const geoLayer = L.geoJSON({ type: 'FeatureCollection', features }, {
+        // Isian transparan (bukan dimatikan) agar seluruh bidang wilayah tetap bisa diklik
+        style: () => ({ color: '#555555', weight: 1.5, opacity: 1, fillOpacity: 0 }),
+        onEachFeature: (feature, layer) => {
+            const props = feature.properties;
+            layer.on('add', () => {
+                const bounds = layer.getBounds();
+                const label = L.marker(bounds.getCenter(), {
+                    icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
+                    interactive: false, zIndexOffset: -100,
+                });
+                label._polygonBounds = bounds;
+                ctx[config.labels].addLayer(label);
+            });
+            layer.on('mouseover', () => layer.setStyle({ weight: 3 }));
+            layer.on('mouseout', () => layer.setStyle({ weight: 1.5 }));
+            if (next) layer.on('click', () => next(ctx, { id: props.id, name: props.name, bounds: layer.getBounds() }));
+        },
+    });
+    ctx[config.group].addLayer(geoLayer);
+
+    const drill = next && {
+        targets: features.map((f) => ({
+            id: f.properties.id, name: f.properties.name, geometry: f.geometry,
+            bounds: L.geoJSON(f.geometry).getBounds(),
+        })),
+        open: (target) => next(ctx, target),
+    };
+    _drawAreas(ctx, items, drill);
+    return geoLayer;
+}
+
+// ── Navigasi antar tingkat ───────────────────────────────────────────────────
+function _setBreadcrumb(ctx, trail) {
+    ctx._updateBreadcrumb('<i class="fa fa-comments"></i> Peta Potensi Konflik');
+    for (const text of trail) ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${escapeHtml(text)}`);
+}
+
+function _setBackButton(ctx, label, onBack) {
+    if (ctx.backButton) { ctx.backButton.remove(); ctx.backButton = null; }
+    if (!label) return;
+    const BackControl = L.Control.extend({
+        onAdd: () => {
+            const button = L.DomUtil.create('button', 'petapantau-btn-back');
+            button.type = 'button';
+            button.innerHTML = `<i class="fa fa-arrow-left"></i> ${label}`;
+            L.DomEvent.on(button, 'click', (ev) => {
+                L.DomEvent.stop(ev);
+                ctx.map.closePopup();
+                onBack();
+            });
+            return button;
+        },
+    });
+    ctx.backButton = new BackControl({ position: 'topleft' });
+    ctx.backButton.addTo(ctx.map);
+}
+
+function _refreshPanels(ctx) {
+    ctx._konflikPage = 1;
+    ctx._updateKpiCards(ctx.currentMode);
+    ctx._updateCharts(ctx.currentMode);
+}
+
+async function _showProvince(ctx) {
+    const ver = ctx._modeVersion;
+    ctx.drillKabupatenId = null;
+    ctx.drillKecamatanId = null;
+    ctx.currentLevel = 'kabupaten';
+    _setBreadcrumb(ctx, []);
+    _setBackButton(ctx, null);
+    try {
+        const geoLayer = await _renderLevel(ctx, 'kabupaten', [], ver);
+        if (geoLayer?.getLayers().length) ctx._fitBoundsZoomedIn(geoLayer.getBounds());
+    } catch (error) {
+        console.error('Gagal memuat peta potensi konflik:', error);
+    }
+}
+
+async function _openKabupaten(ctx, kabupaten) {
+    const ver = ctx._modeVersion;
+    ctx.drillKabupatenId = kabupaten.id;
+    ctx.drillKecamatanId = null;
+    ctx.currentLevel = 'kecamatan';
+    ctx.map.closePopup();
+    ctx._fitBoundsZoomedIn(kabupaten.bounds, { padding: [40, 40] });
+    _setBreadcrumb(ctx, [kabupaten.name]);
+    _setBackButton(ctx, 'Kembali ke Peta Kabupaten', async () => {
+        await _showProvince(ctx);
+        _refreshPanels(ctx);
+    });
+    try {
+        await _renderLevel(ctx, 'kecamatan', [['kabupaten_id', '=', kabupaten.id]], ver);
+        _refreshPanels(ctx);
+    } catch (error) {
+        console.error('Gagal memuat kecamatan potensi konflik:', error);
+    }
+}
+
+async function _openKecamatan(ctx, kecamatan) {
+    const ver = ctx._modeVersion;
+    const kabupatenId = ctx.drillKabupatenId;
+    ctx.drillKecamatanId = kecamatan.id;
+    ctx.currentLevel = 'desa';
+    ctx.map.closePopup();
+    ctx.map.fitBounds(kecamatan.bounds, { padding: [40, 40] });
+    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(kecamatan.name)}`);
+    _setBackButton(ctx, 'Kembali ke Peta Kecamatan', async () => {
+        const [record] = await ctx.orm.searchRead('petapantau.kabupaten', [['id', '=', kabupatenId]], ['name', 'geometry']);
+        if (!record) return _showProvince(ctx);
+        await _openKabupaten(ctx, {
+            id: kabupatenId, name: record.name, bounds: L.geoJSON(JSON.parse(record.geometry)).getBounds(),
+        });
+    });
+    try {
+        await _renderLevel(ctx, 'desa', [['kecamatan_id', '=', kecamatan.id]], ver);
+        _refreshPanels(ctx);
+    } catch (error) {
+        console.error('Gagal memuat desa potensi konflik:', error);
+    }
+}
+
+export async function loadModeKonflik(ctx) {
+    ctx._konflikPage = 1;
+    _addLegend(ctx);
+    await _showProvince(ctx);
+}

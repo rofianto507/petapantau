@@ -279,6 +279,63 @@ class PotensiKonflik(models.Model):
         if record.level_pj == 'POLRES' and record.pj_polres_id.id not in {r['polres_id'] for r in rows}:
             raise ValidationError('Area harus mengenai wilayah hukum %s.' % record.pj_polres_id.name)
 
+    # ── Data dashboard ───────────────────────────────────────────────────────
+    @api.model
+    def _dashboard_domain(self, filters):
+        domain = []
+        if filters.get('kategori_id'):
+            domain.append(('kategori_id', '=', int(filters['kategori_id'])))
+        if filters.get('tingkat') in dict(TINGKAT):
+            domain.append(('tingkat', '=', filters['tingkat']))
+        verifikasi = filters.get('verifikasi') or 'RELEVAN'
+        if verifikasi == 'RELEVAN':
+            domain.append(('verifikasi', '!=', 'TIDAK_TERBUKTI'))
+        elif verifikasi in ('BELUM', 'TERVERIFIKASI', 'TIDAK_TERBUKTI'):
+            domain.append(('verifikasi', '=', verifikasi))
+        status = filters.get('status') or 'BERJALAN'
+        if status == 'BERJALAN':
+            domain.append(('status_penanganan', '!=', 'SELESAI'))
+        elif status in ('DIPANTAU', 'DITANGANI', 'SELESAI'):
+            domain.append(('status_penanganan', '=', status))
+        return domain
+
+    @api.model
+    def get_dashboard_data(self, filters=None):
+        """Isu yang boleh dilihat pengguna beserta wilayah terdampaknya.
+
+        Daftar isu disaring oleh record rule (search biasa). Baris wilayah dibaca dengan sudo,
+        HANYA untuk isu yang lolos saringan itu, karena pengguna Polres/Polsek tidak boleh
+        membaca data wilayah satuan lain secara langsung.
+        """
+        self.check_access('read')
+        records = self.search(self._dashboard_domain(filters or {}))
+        lines = self.env['petapantau.konflik_wilayah'].sudo().search([('konflik_id', 'in', records.ids)])
+        wilayah = {}
+        for line in lines:
+            wilayah.setdefault(line.konflik_id.id, []).append({
+                'desa_id': line.desa_id.id,
+                'kecamatan_id': line.kecamatan_id.id,
+                'kabupaten_id': line.kabupaten_id.id,
+                'desa': line.nama_desa,
+                'kecamatan': line.nama_kecamatan,
+                'kabupaten': line.nama_kabupaten,
+            })
+        return [{
+            'id': rec.id,
+            'code': rec.code,
+            'name': rec.name,
+            'kategori': rec.kategori_id.name,
+            'tingkat': rec.tingkat,
+            'verifikasi': rec.verifikasi,
+            'status': rec.status_penanganan,
+            'penanggung_jawab': rec.pj_label,
+            'wilayah_ringkas': rec.wilayah_ringkas or '',
+            'tanggal': fields.Date.to_string(rec.tanggal_identifikasi),
+            'luas_ha': rec.luas_ha,
+            'geometry': rec.area_geojson,
+            'wilayah': wilayah.get(rec.id, []),
+        } for rec in records]
+
     # ── Create / write ───────────────────────────────────────────────────────
     @api.model_create_multi
     def create(self, vals_list):
