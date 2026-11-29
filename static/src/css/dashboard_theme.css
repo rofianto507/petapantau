@@ -431,35 +431,138 @@
     white-space: nowrap;
     text-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
 }
-.petapantau-konflik-list {
-    max-height: 240px;
-    overflow-y: auto;
+.petapantau-konflik-leaflet-popup .leaflet-popup-content {
+    width: 300px !important;
 }
+/* Tombol tutup sejajar dengan baris judul */
+.petapantau-konflik-leaflet-popup a.leaflet-popup-close-button {
+    top: 7px;
+    right: 6px;
+    color: #fff;
+}
+.petapantau-konflik-popup,
+.petapantau-konflik-popup * {
+    box-sizing: border-box;
+}
+.petapantau-konflik-popup .petapantau-popup-header {
+    padding-right: 36px;
+}
+.petapantau-konflik-list {
+    max-height: 270px;
+    overflow-y: auto;
+    background: #fff;
+}
+.petapantau-konflik-single,
 .petapantau-konflik-item {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
+    gap: 5px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 12px 14px;
+    color: var(--pp-brown);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
+}
+.petapantau-konflik-item {
     border: 0;
     border-bottom: 1px solid var(--pp-line);
     background: #fff;
-    color: var(--pp-brown);
-    font-size: 11px;
-    text-align: left;
     cursor: pointer;
 }
-.petapantau-konflik-item strong {
-    font-size: 12px;
+.petapantau-konflik-item:last-child {
+    border-bottom: 0;
 }
 .petapantau-konflik-item:hover,
 .petapantau-konflik-item:focus-visible {
     background: var(--pp-gold-tint);
 }
-.petapantau-konflik-popup > .petapantau-btn-detail {
-    margin: 8px 12px;
+.petapantau-konflik-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.petapantau-konflik-chips .petapantau-konflik-tag,
+.petapantau-konflik-chip {
+    padding: 1px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.petapantau-konflik-chip {
+    background: #F1EEE6;
+    color: #4A4338;
+    white-space: nowrap;
+}
+.petapantau-konflik-chip.is-verified {
+    background: #E3F1E4;
+    color: #1E5B27;
+}
+/* garis putus-putus: sama dengan tanda "belum diverifikasi" pada peta */
+.petapantau-konflik-chip.is-unverified {
+    background: #fff;
+    border: 1px dashed #8A8173;
+}
+.petapantau-konflik-title {
+    margin: 2px 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.petapantau-konflik-info {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    column-gap: 6px;
+    align-items: start;
+}
+.petapantau-konflik-info i {
+    color: var(--pp-gold-deep);
+    line-height: 1.4;
+    text-align: center;
+}
+.petapantau-konflik-more {
+    margin-top: 2px;
+    color: var(--pp-gold-deep);
+    font-size: 11px;
+    font-weight: 600;
+}
+.petapantau-konflik-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--pp-line);
+    background: #FBFAF7;
+}
+.petapantau-konflik-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--pp-brown);
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+}
+.petapantau-konflik-action.is-primary {
+    background: var(--pp-brown);
     color: #fff;
+}
+.petapantau-konflik-action.is-primary:hover {
+    background: #3B2A16;
+}
+.petapantau-konflik-action.is-secondary {
+    background: #fff;
+    color: var(--pp-brown);
+}
+.petapantau-konflik-action.is-secondary:hover {
+    background: var(--pp-gold-tint);
 }
 .petapantau-konflik-tip {
     min-width: 150px;

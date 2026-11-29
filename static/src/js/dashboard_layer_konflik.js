@@ -130,51 +130,94 @@ function _contains(geometry, latlng) {
 
 // ── Popup isu pada titik yang diklik ─────────────────────────────────────────
 // Catatan: jangan menyarangkan template string. Pemadat JS Odoo membuang spasi di dalamnya.
-function _popupEntry(it) {
+function _popupInfo(icon, label, value) {
+    return `
+        <span class="petapantau-konflik-info" title="${label}">
+            <i class="fa ${icon}" aria-hidden="true"></i>
+            <span>${escapeHtml(value)}</span>
+        </span>`;
+}
+
+// Isi satu isu: label status, judul, lalu rincian berikon yang sejajar
+function _popupSummary(it) {
     const tingkat = TINGKAT_KONFLIK[it.tingkat];
+    const verifikasiClass = it.verifikasi === 'TERVERIFIKASI' ? 'is-verified' : 'is-unverified';
+    const rows = [
+        _popupInfo('fa-tag', 'Kategori', it.kategori),
+        _popupInfo('fa-shield', 'Penanggung jawab', it.penanggung_jawab),
+        _popupInfo('fa-map-marker', 'Wilayah terdampak', it.wilayah_ringkas),
+    ].join('');
+    return `
+        <span class="petapantau-konflik-chips">
+            <span class="petapantau-konflik-tag" style="background:${tingkat.color};">${tingkat.label}</span>
+            <span class="petapantau-konflik-chip ${verifikasiClass}">${VERIFIKASI_KONFLIK[it.verifikasi]}</span>
+            <span class="petapantau-konflik-chip">${STATUS_KONFLIK[it.status]}</span>
+        </span>
+        <span class="petapantau-konflik-title">${escapeHtml(it.name)}</span>
+        ${rows}`;
+}
+
+function _popupSingle(it) {
+    const summary = _popupSummary(it);
+    return `<div class="petapantau-konflik-single">${summary}</div>`;
+}
+
+function _popupEntry(it) {
+    const summary = _popupSummary(it);
     return `
         <button type="button" class="petapantau-konflik-item" data-id="${it.id}">
-            <span class="petapantau-konflik-tag" style="background:${tingkat.color};">${tingkat.label}</span>
-            <strong>${escapeHtml(it.name)}</strong>
-            <span>${escapeHtml(it.kategori)} · ${VERIFIKASI_KONFLIK[it.verifikasi]} · ${STATUS_KONFLIK[it.status]}</span>
-            <span><i class="fa fa-shield"></i> ${escapeHtml(it.penanggung_jawab)}</span>
-            <span><i class="fa fa-map-marker"></i> ${escapeHtml(it.wilayah_ringkas)}</span>
+            ${summary}
+            <span class="petapantau-konflik-more">${escapeHtml(it.code)} · Lihat detail <i class="fa fa-angle-right"></i></span>
         </button>`;
+}
+
+function _addAction(footer, variant, icon, label, onClick) {
+    const button = L.DomUtil.create('button', `petapantau-konflik-action is-${variant}`, footer);
+    button.type = 'button';
+    const iconEl = L.DomUtil.create('i', `fa ${icon}`, button);
+    iconEl.setAttribute('aria-hidden', 'true');
+    L.DomUtil.create('span', '', button).textContent = label;
+    L.DomEvent.on(button, 'click', onClick);
 }
 
 function _showAreaPopup(ctx, latlng, items, drill) {
     const hits = highestFirst(items.filter((it) => _contains(it.shape, latlng)));
     if (!hits.length) return;
 
+    const single = hits.length === 1;
     const box = L.DomUtil.create('div', 'petapantau-popup petapantau-konflik-popup');
-    const heading = hits.length > 1 ? `${hits.length} isu di titik ini` : escapeHtml(hits[0].code);
-    const entries = hits.map(_popupEntry).join('');
+    const heading = single ? escapeHtml(hits[0].code) : `${hits.length} isu di titik ini`;
+    const content = single ? _popupSingle(hits[0]) : hits.map(_popupEntry).join('');
     box.innerHTML = `
         <div class="petapantau-popup-header">
             <i class="fa fa-comments"></i>
             <strong>${heading}</strong>
         </div>
-        <div class="petapantau-konflik-list">${entries}</div>`;
+        <div class="petapantau-konflik-list">${content}</div>`;
     box.querySelectorAll('.petapantau-konflik-item').forEach((button) => {
         L.DomEvent.on(button, 'click', () => openKonflik(ctx, parseInt(button.dataset.id)));
     });
 
     // Area menutupi poligon wilayah: sediakan jalan drill-down dari popup
-    if (drill) {
-        const target = drill.targets.find((t) => _contains(t.geometry, latlng));
+    const target = drill && drill.targets.find((t) => _contains(t.geometry, latlng));
+    if (single || target) {
+        const footer = L.DomUtil.create('div', 'petapantau-konflik-actions', box);
+        if (single) {
+            _addAction(footer, 'primary', 'fa-external-link', 'Lihat Detail Isu',
+                () => openKonflik(ctx, hits[0].id));
+        }
         if (target) {
-            const button = L.DomUtil.create('button', 'petapantau-btn-detail', box);
-            button.type = 'button';
-            button.textContent = `Rincian wilayah ${target.name}`;
-            L.DomEvent.on(button, 'click', () => {
+            _addAction(footer, 'secondary', 'fa-search-plus', `Rincian wilayah ${target.name}`, () => {
                 ctx.map.closePopup();
                 drill.open(target);
             });
         }
     }
 
-    L.popup({ maxWidth: 320, className: 'petapantau-leaflet-popup' })
-        .setLatLng(latlng).setContent(box).openOn(ctx.map);
+    L.popup({
+        minWidth: 300, maxWidth: 300, autoPanPadding: [16, 16],
+        className: 'petapantau-leaflet-popup petapantau-konflik-leaflet-popup',
+    }).setLatLng(latlng).setContent(box).openOn(ctx.map);
 }
 
 function _drawAreas(ctx, items, drill) {
