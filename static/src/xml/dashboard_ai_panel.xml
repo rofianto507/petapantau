@@ -89,6 +89,11 @@
                                 </p>
 
                                 <div class="petapantau-ai-actions">
+                                    <button type="button" class="petapantau-ai-link" t-on-click="() => this.onDownloadPdf(report.id)"
+                                            t-att-disabled="state.pdfId !== null">
+                                        <t t-if="state.pdfId === report.id"><i class="fa fa-spinner fa-spin"/> Menyiapkan PDF…</t>
+                                        <t t-else=""><i class="fa fa-file-pdf-o"/> Unduh PDF</t>
+                                    </button>
                                     <button type="button" class="petapantau-ai-link" t-on-click="() => this.onCopy(report)"><i class="fa fa-copy"/> Salin</button>
                                     <button type="button" class="petapantau-ai-link" t-on-click="() => this.onToggleData(report.id)"><i class="fa fa-database"/> Data yang dikirim</button>
                                     <button t-if="state.info and state.info.boleh_hapus" type="button" class="petapantau-ai-link is-danger"

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PDF hasil Analisis AI. Seluruh teks (termasuk jawaban AI) ditulis lewat t-out sehingga
+    di-escape. Style sengaja inline agar hasil cetak tidak bergantung pada aset web.
+-->
+<odoo>
+    <record id="paperformat_ai_analisis" model="report.paperformat">
+        <field name="name">PetaPantau - Analisis AI (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">14</field>
+        <field name="margin_bottom">28</field>
+        <field name="margin_left">14</field>
+        <field name="margin_right">14</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <template id="report_ai_analisis_document">
+        <t t-set="d" t-value="doc.data_laporan()"/>
+        <t t-set="r" t-value="d['hasil']"/>
+        <div class="article" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #1D1A15; line-height: 1.5; letter-spacing: 0.15px; word-spacing: 1.2px;">
+
+            <!-- Kop dan info memakai blok biasa (bukan tabel) agar tidak diberi bingkai oleh gaya dokumen company -->
+            <div style="overflow:hidden; border-bottom:3px solid #8A6410; padding-bottom:8px;">
+                <div style="float:right; margin-top:18px; font-size:11px; color:#6B6256;">Analisis Dashboard dengan AI</div>
+                <div style="font-size:20px; font-weight:bold;">PetaPantau</div>
+                <div style="font-size:10px; color:#8A6410; text-transform:uppercase;" t-out="d['company']"/>
+            </div>
+
+            <h2 style="font-weight:bold !important; font-size:17px; margin:14px 0 6px 0;" t-out="doc.judul"/>
+
+            <div style="font-size:11px; margin-bottom:10px;">
+                <div style="overflow:hidden; padding:2px 0;">
+                    <div style="float:left; width:110px; color:#6B6256;">Cakupan</div>
+                    <div style="margin-left:110px;"><t t-out="doc.cakupan"/></div>
+                </div>
+                <div style="overflow:hidden; padding:2px 0;">
+                    <div style="float:left; width:110px; color:#6B6256;">Periode data</div>
+                    <div style="margin-left:110px;"><t t-out="d['periode']"/></div>
+                </div>
+                <div style="overflow:hidden; padding:2px 0;">
+                    <div style="float:left; width:110px; color:#6B6256;">Dibuat</div>
+                    <div style="margin-left:110px;"><t t-out="d['dibuat']"/> oleh <t t-out="d['peminta']"/></div>
+                </div>
+                <div style="overflow:hidden; padding:2px 0;">
+                    <div style="float:left; width:110px; color:#6B6256;">Model AI</div>
+                    <div style="margin-left:110px;"><t t-out="doc.model_ai or '-'"/></div>
+                </div>
+            </div>
+
+            <div
+                 t-attf-style="border:1px solid #DDD6CB; border-left:6px solid #{d['warna_status']}; padding:8px 12px; page-break-inside:avoid;">
+                <strong>Status: <t t-out="d['status']"/></strong>
+                <div t-out="r.get('alasan_status') or ''"/>
+            </div>
+
+            <h3 style="font-weight:bold !important; page-break-after:avoid; font-size:13px; border-bottom:1px solid #DDD6CB; padding-bottom:3px; margin:16px 0 6px 0;">Ringkasan</h3>
+            <div style="white-space:pre-line;" t-out="r.get('ringkasan') or '-'"/>
+
+            <t t-if="r.get('temuan')">
+                <h3 style="font-weight:bold !important; page-break-after:avoid; font-size:13px; border-bottom:1px solid #DDD6CB; padding-bottom:3px; margin:16px 0 6px 0;">Temuan</h3>
+                <div t-foreach="r['temuan']" t-as="item"
+                     t-attf-style="margin-bottom:7px; padding-left:9px; page-break-inside:avoid; border-left:4px solid #{d['warna_temuan'].get(item.get('tingkat'), '#BDB5A8')};">
+                    <strong t-out="item.get('judul')"/>
+                    <span style="font-size:10px; color:#6B6256;"> (<t t-out="d['label_temuan'].get(item.get('tingkat'), 'Netral')"/>)</span>
+                    <div t-out="item.get('detail')"/>
+                </div>
+            </t>
+
+            <t t-if="r.get('wilayah_prioritas')">
+                <h3 style="font-weight:bold !important; page-break-after:avoid; font-size:13px; border-bottom:1px solid #DDD6CB; padding-bottom:3px; margin:16px 0 6px 0;">Wilayah Prioritas</h3>
+                <table class="o_ignore_layout_styling" style="width:100%; border-collapse:collapse;">
+                    <tr t-foreach="r['wilayah_prioritas']" t-as="item" style="page-break-inside:avoid;">
+                        <td style="width:28%; vertical-align:top; border:1px solid #DDD6CB; padding:5px 7px; font-weight:bold;" t-out="item.get('wilayah')"/>
+                        <td style="vertical-align:top; border:1px solid #DDD6CB; padding:5px 7px;" t-out="item.get('alasan')"/>
+                    </tr>
+                </table>
+            </t>
+
+            <t t-if="r.get('rekomendasi')">
+                <h3 style="font-weight:bold !important; page-break-after:avoid; font-size:13px; border-bottom:1px solid #DDD6CB; padding-bottom:3px; margin:16px 0 6px 0;">Rekomendasi</h3>
+                <table class="o_ignore_layout_styling" style="width:100%; border-collapse:collapse;">
+                    <tr style="background:#F4F1EA;">
+                        <th style="font-weight:bold !important; width:28px; border:1px solid #DDD6CB; padding:5px 7px;">No</th>
+                        <th style="font-weight:bold !important; border:1px solid #DDD6CB; padding:5px 7px; text-align:left;">Langkah dan alasan</th>
+                        <th style="font-weight:bold !important; width:70px; border:1px solid #DDD6CB; padding:5px 7px;">Prioritas</th>
+                    </tr>
+                    <tr t-foreach="r['rekomendasi']" t-as="item" style="page-break-inside:avoid;">
+                        <td style="vertical-align:top; text-align:center; border:1px solid #DDD6CB; padding:5px 7px;" t-out="item_index + 1"/>
+                        <td style="vertical-align:top; border:1px solid #DDD6CB; padding:5px 7px;">
+                            <strong t-out="item.get('aksi')"/>
+                            <div t-out="item.get('alasan')"/>
+                        </td>
+                        <td style="vertical-align:top; text-align:center; border:1px solid #DDD6CB; padding:5px 7px; text-transform:capitalize;"
+                            t-out="item.get('prioritas')"/>
+                    </tr>
+                </table>
+            </t>
+
+            <div style="page-break-inside:avoid;">
+            <t t-if="r.get('catatan_data')">
+                <h3 style="font-weight:bold !important; page-break-after:avoid; font-size:13px; border-bottom:1px solid #DDD6CB; padding-bottom:3px; margin:16px 0 6px 0;">Catatan Keterbatasan Data</h3>
+                <div t-out="r['catatan_data']"/>
+            </t>
+
+            <div style="margin-top:18px; padding:8px 10px; background:#FFF3CD; font-size:10.5px; page-break-inside:avoid;">
+                Dokumen ini dibuat dengan bantuan AI dari data rekap dan dapat keliru. Periksa kembali angka dan
+                kesimpulannya sebelum dipakai sebagai dasar keputusan.
+            </div>
+            </div>
+            <div style="margin-top:8px; font-size:10px; color:#6B6256;">
+                Diunduh oleh <t t-out="user.name"/> pada <t t-out="d['dicetak']"/>.
+            </div>
+        </div>
+        <div class="footer" style="font-family: Arial, Helvetica, sans-serif; font-size:9px; color:#6B6256; text-align:right;">
+            Halaman <span class="page"/> dari <span class="topage"/>
+        </div>
+    </template>
+
+    <template id="report_ai_analisis">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="petapantau.report_ai_analisis_document"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_ai_analisis" model="ir.actions.report">
+        <field name="name">Analisis AI (PDF)</field>
+        <field name="model">petapantau.ai_analisis</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">petapantau.report_ai_analisis</field>
+        <field name="report_file">petapantau.report_ai_analisis</field>
+        <field name="print_report_name">object.nama_berkas()</field>
+        <field name="paperformat_id" ref="paperformat_ai_analisis"/>
+    </record>
+</odoo>

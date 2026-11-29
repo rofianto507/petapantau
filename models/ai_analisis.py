@@ -26,6 +26,8 @@ BATAS_PER_JAM = 20
 STATUS = ('baik', 'perlu_perhatian', 'kritis')
 TINGKAT_TEMUAN = ('positif', 'netral', 'perhatian', 'kritis')
 PRIORITAS = ('tinggi', 'sedang', 'rendah')
+NAMA_BULAN = ('Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September',
+              'Oktober', 'November', 'Desember')
 
 
 def _s(**kw):
@@ -210,6 +212,45 @@ class AiAnalisis(models.Model):
             'hasil': json.loads(r.hasil_json or '{}'),
             'data_json': r.data_json,
         } for r in records]
+
+    # ── Laporan PDF (dipanggil template; hak baca record diperiksa Odoo saat field diakses) ──
+    def _waktu_lokal(self, value):
+        zona = self.env.user.tz or 'Asia/Jakarta'
+        lokal = fields.Datetime.context_timestamp(self.with_context(tz=zona), value)
+        return '%d %s %d, %s %s' % (lokal.day, NAMA_BULAN[lokal.month - 1], lokal.year,
+                                    lokal.strftime('%H.%M'), lokal.tzname())
+
+    def data_laporan(self):
+        self.ensure_one()
+        self.check_access('read')
+        try:
+            hasil = json.loads(self.hasil_json or '{}')
+            data = json.loads(self.data_json or '{}')
+        except ValueError:
+            hasil, data = {}, {}
+        label_status = dict(self._fields['status'].selection)
+        return {
+            'hasil': _rapikan(hasil),
+            'periode': data.get('periode') or '-',
+            'company': self.env.company.name,
+            'peminta': self.user_id.sudo().name,
+            'dibuat': self._waktu_lokal(self.create_date),
+            'dicetak': self._waktu_lokal(fields.Datetime.now()),
+            'status': label_status.get(self.status, '-'),
+            'warna_status': {'baik': '#2E7D32', 'perlu_perhatian': '#F26A00', 'kritis': '#B00020'}.get(
+                self.status, '#BDB5A8'),
+            'warna_temuan': {'positif': '#2E7D32', 'netral': '#BDB5A8', 'perhatian': '#F26A00',
+                             'kritis': '#B00020'},
+            'label_temuan': {'positif': 'Positif', 'netral': 'Netral', 'perhatian': 'Perhatian',
+                             'kritis': 'Kritis'},
+        }
+
+    def nama_berkas(self):
+        self.ensure_one()
+        tanggal = fields.Datetime.context_timestamp(
+            self.with_context(tz=self.env.user.tz or 'Asia/Jakarta'), self.create_date)
+        nama = 'Analisis AI - %s - %s' % (MODE_LABEL.get(self.mode, self.mode), tanggal.strftime('%Y-%m-%d %H%M'))
+        return re.sub(r'[\\/:*?"<>|]+', ' ', nama)
 
     @api.model
     def _call_gemini(self, api_key, model, data):

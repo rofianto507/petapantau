@@ -20,7 +20,7 @@ export class DashboardAiPanel extends Component {
         this.action = useService("action");
         this.state = useState({
             open: false, loading: false, error: "",
-            info: null, history: [], expandedId: null, dataId: null,
+            info: null, history: [], expandedId: null, dataId: null, pdfId: null,
             mode: "umum", scope: "", preview: "",
         });
         const onContext = () => {
@@ -138,6 +138,22 @@ export class DashboardAiPanel extends Component {
             await navigator.clipboard.writeText(lines.join("\n"));
         } catch (_) {
             this.state.error = "Tidak dapat menyalin otomatis di browser ini.";
+        }
+    }
+
+    // Laporan bawaan Odoo: server memeriksa bahwa pengguna memang boleh membaca analisis ini
+    async onDownloadPdf(id) {
+        if (this.state.pdfId) return;
+        this.state.pdfId = id;
+        this.state.error = "";
+        try {
+            await this.action.doAction("petapantau.action_report_ai_analisis", {
+                additionalContext: { active_id: id, active_ids: [id], active_model: "petapantau.ai_analisis" },
+            });
+        } catch (error) {
+            this.state.error = `Gagal membuat PDF. ${this._message(error)}`;
+        } finally {
+            this.state.pdfId = null;
         }
     }
 

@@ -58,6 +58,7 @@ Akses berbasis peran: Admin, Subdit, Subdit Patroli, Polres, Polsek, User, Dashb
         'views/mobile_app_templates.xml',
         'views/res_users_views.xml',
         'views/ai_settings_views.xml',
+        'report/ai_analisis_report.xml',
         'views/menu.xml',
         'views/menu_restrictions.xml',
     ],

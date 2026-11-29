@@ -171,6 +171,36 @@ class TestAiAnalisis(TransactionCase):
         with self.assertRaises(AccessError):
             self.Ai.with_user(self.orang_luar).analisis({'mode': 'umum'})
 
+    def _html_laporan(self, user, record):
+        html, _jenis = self.env['ir.actions.report'].with_user(user)._render_qweb_html(
+            'petapantau.report_ai_analisis', record.ids)
+        return html.decode() if isinstance(html, bytes) else str(html)
+
+    def test_laporan_pdf_isi_dan_escape(self):
+        record = self.Ai.browse(self.jalankan(self.viewer)[0]['id'])
+        self.env.invalidate_all()
+        html = self._html_laporan(self.viewer, record)
+        for teks in ('Judul uji', 'Peta Kriminalitas', 'Rekomendasi', 'dibuat dengan bantuan AI'):
+            self.assertIn(teks, html)
+        # jawaban AI berisi tag HTML harus tampil sebagai teks, bukan menjadi elemen
+        self.assertIn('&lt;img src=x onerror=1&gt;', html)
+        self.assertNotIn('<img src=x', html)
+        nama = record.with_user(self.viewer).nama_berkas()
+        self.assertTrue(nama.startswith('Analisis AI - Peta Kriminalitas - '), nama)
+        self.assertNotIn('/', nama)
+
+    def test_laporan_pdf_milik_orang_lain_ditolak(self):
+        record = self.Ai.browse(self.jalankan(self.viewer)[0]['id'])
+        for user in (self.polsek_user, self.orang_luar):
+            self.env.invalidate_all()
+            with self.assertRaises(Exception) as konteks:
+                self._html_laporan(user, record)
+            sebab = konteks.exception
+            self.assertTrue(isinstance(sebab, AccessError) or 'AccessError' in repr(sebab) + str(sebab.__cause__)
+                            or 'access' in str(sebab).lower(), repr(sebab))
+        self.env.invalidate_all()
+        self.assertIn('Judul uji', self._html_laporan(self.admin, record))
+
     def test_batas_per_jam(self):
         self.Ai.create([{'judul': 'x', 'mode': 'umum', 'hasil_json': '{}', 'data_json': '{}',
                          'user_id': self.viewer.id, 'create_date': fields.Datetime.now()} for _i in range(20)])
