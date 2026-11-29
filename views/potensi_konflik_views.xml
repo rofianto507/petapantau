@@ -44,9 +44,7 @@
                     <filter string="Memanas" name="filter_memanas" domain="[('tingkat', '=', 'MEMANAS')]"/>
                     <separator/>
                     <filter string="Antrean Verifikasi" name="filter_antrean_verifikasi"
-                            domain="[('verifikasi', '=', 'BELUM'), ('status_penanganan', '!=', 'SELESAI')]"
-                            groups="petapantau.group_admin,petapantau.group_subdit_intel"/>
-                    <filter string="Belum Diverifikasi" name="filter_belum_verifikasi" domain="[('verifikasi', '=', 'BELUM')]"/>
+                            domain="[('verifikasi', '=', 'BELUM'), ('status_penanganan', '!=', 'SELESAI')]"/>
                     <separator/>
                     <filter string="Terlantar" name="filter_terlantar" domain="[('terlantar', '=', True)]"/>
                     <filter string="Ada Tindakan Terlambat" name="filter_tindakan_terlambat"

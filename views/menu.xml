@@ -76,7 +76,7 @@
         <!-- Configuration: admin + polres + polsek (masing2 hanya lihat menu yang sesuai haknya) -->
         <menuitem
             id="menu_petapantau_configuration"
-            name="Configuration"
+            name="Konfigurasi"
             parent="menu_petapantau_root"
             groups="petapantau.group_admin,petapantau.group_polres,petapantau.group_polsek,petapantau.group_subdit_patroli"
             sequence="99"/>
