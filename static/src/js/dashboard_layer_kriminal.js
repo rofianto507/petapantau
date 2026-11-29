@@ -34,17 +34,14 @@ export function addKriminalLegend(ctx) {
     const KriminalLegend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--kriminal');
+            const legendItems = KRIMINAL_COLORS.map(tier => `
+                <li> <span class="petapantau-legend-swatch" style="background:${tier.color};"></span> <span class="petapantau-legend-label">${tier.label}</span> </li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title">
                     <i class="fa fa-exclamation-triangle"></i> Legenda Kriminalitas
                 </div>
                 <ul class="petapantau-legend-list">
-                    ${KRIMINAL_COLORS.map(tier => `
-                        <li>
-                            <span class="petapantau-legend-swatch" style="background:${tier.color};"></span>
-                            <span class="petapantau-legend-label">${tier.label}</span>
-                        </li>
-                    `).join('')}
+                    ${legendItems}
                 </ul>
             `;
             L.DomEvent.disableClickPropagation(div);

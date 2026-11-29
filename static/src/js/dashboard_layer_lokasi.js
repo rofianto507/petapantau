@@ -29,17 +29,14 @@ export function addLokasiLegend(ctx) {
     const LokasiLegend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--lokasi');
+            const legendItems = LOKASI_COLORS.map(t => `
+                <li> <span class="petapantau-legend-swatch" style="background:${t.color};"></span> <span class="petapantau-legend-label">${t.label}</span> </li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title">
                     <i class="fa fa-map-marker"></i> Legenda Lokasi Penting
                 </div>
                 <ul class="petapantau-legend-list">
-                    ${LOKASI_COLORS.map(t => `
-                        <li>
-                            <span class="petapantau-legend-swatch" style="background:${t.color};"></span>
-                            <span class="petapantau-legend-label">${t.label}</span>
-                        </li>
-                    `).join('')}
+                    ${legendItems}
                 </ul>`;
             L.DomEvent.disableClickPropagation(div);
             L.DomEvent.disableScrollPropagation(div);

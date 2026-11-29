@@ -682,15 +682,17 @@ export class DashboardMap extends Component {
             const firstTrunc = first.length > CHAR_LIMIT ? first.slice(0, CHAR_LIMIT) + '…' : first;
             const hasMore   = names.length > 1 || first.length > CHAR_LIMIT;
             const shortTxt  = names.length > 1
-                ? `${firstTrunc}${names.length > 1 ? ` (+${names.length - 1})` : ''}`
+                ? `${firstTrunc} (+${names.length - 1})`
                 : firstTrunc;
             const uid       = 'sd-' + Math.random().toString(36).slice(2, 7);
 
+            const toggleHtml = `<button class="petapantau-sumber-toggle" id="${uid}-btn" title="${joined}"><i class="fa fa-chevron-down"></i></button>`;
+            const moreButton = hasMore ? toggleHtml : '';
             el.innerHTML = `
                 <i class="fa fa-file-text-o"></i>
                 <span class="petapantau-sumber-label">Sumber:</span>
                 <span class="petapantau-sumber-text" id="${uid}-text">${shortTxt}</span>
-                ${hasMore ? `<button class="petapantau-sumber-toggle" id="${uid}-btn" title="${joined}"><i class="fa fa-chevron-down"></i></button>` : ''}
+                ${moreButton}
             `;
 
             if (hasMore) {

@@ -461,6 +461,36 @@
     margin: 8px 12px;
     color: #fff;
 }
+.petapantau-konflik-tip {
+    min-width: 150px;
+    color: var(--pp-brown);
+    font-size: 12px;
+}
+.petapantau-konflik-tip-total {
+    margin: 2px 0 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--pp-line);
+}
+.petapantau-konflik-tip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.6;
+}
+.petapantau-konflik-tip-row i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+.petapantau-konflik-tip-row b {
+    margin-left: auto;
+    padding-left: 12px;
+}
+.petapantau-konflik-tip-note {
+    margin-top: 4px;
+    font-size: 11px;
+    opacity: 0.75;
+}
 .petapantau-legend-swatch.petapantau-konflik-dashed {
     background: transparent;
     border: 2px dashed #555;

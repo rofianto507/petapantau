@@ -171,11 +171,16 @@ export async function updateKonflikTable(ctx, mode, page) {
             <td class="petapantau-td petapantau-td--wrap">${escapeHtml(it.wilayah_ringkas)}</td>
         </tr>`).join('');
 
+    const lastRow = Math.min(offset + PAGE_SIZE, items.length);
+    const infoHtml = `Menampilkan&nbsp;<b>${offset + 1}–${lastRow}</b>&nbsp;dari&nbsp;<b>${items.length}</b>&nbsp;isu`;
+    const info = items.length ? infoHtml : 'Tidak ada data';
+    const headerCells = headers.map((h) => `<th class="petapantau-th">${h}</th>`).join('');
+    const emptyRow = `<tr><td colspan="${headers.length}" style="text-align:center;padding:24px;">Tidak ada data</td></tr>`;
+    const tableRows = rows || emptyRow;
+
     body.innerHTML = `
         <div class="petapantau-table-toolbar">
-            <span class="petapantau-table-info">${items.length
-                ? `Menampilkan&nbsp;<b>${offset + 1}–${Math.min(offset + PAGE_SIZE, items.length)}</b>&nbsp;dari&nbsp;<b>${items.length}</b>&nbsp;isu`
-                : 'Tidak ada data'}</span>
+            <span class="petapantau-table-info">${info}</span>
             <div class="petapantau-table-pagination">
                 <button class="petapantau-page-btn" data-action="prev" ${current <= 1 ? 'disabled' : ''}><i class="fa fa-chevron-left"></i></button>
                 <span class="petapantau-page-info">Hal. ${current} / ${pages}</span>
@@ -184,8 +189,8 @@ export async function updateKonflikTable(ctx, mode, page) {
         </div>
         <div class="petapantau-table-wrapper">
             <table class="petapantau-table">
-                <thead><tr>${headers.map((h) => `<th class="petapantau-th">${h}</th>`).join('')}</tr></thead>
-                <tbody>${rows || `<tr><td colspan="${headers.length}" style="text-align:center;padding:24px;">Tidak ada data</td></tr>`}</tbody>
+                <thead><tr>${headerCells}</tr></thead>
+                <tbody>${tableRows}</tbody>
             </table>
         </div>`;
 

@@ -30,17 +30,14 @@ export function addBencanaLegend(ctx) {
     const BencanaLegend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--bencana');
+            const legendItems = BENCANA_COLORS.map(t => `
+                <li> <span class="petapantau-legend-swatch" style="background:${t.color};"></span> <span class="petapantau-legend-label">${t.label}</span> </li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title">
                     <i class="fa fa-bolt"></i> Legenda Bencana
                 </div>
                 <ul class="petapantau-legend-list">
-                    ${BENCANA_COLORS.map(t => `
-                        <li>
-                            <span class="petapantau-legend-swatch" style="background:${t.color};"></span>
-                            <span class="petapantau-legend-label">${t.label}</span>
-                        </li>
-                    `).join('')}
+                    ${legendItems}
                 </ul>`;
             L.DomEvent.disableClickPropagation(div);
             L.DomEvent.disableScrollPropagation(div);

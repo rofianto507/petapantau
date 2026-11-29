@@ -17,17 +17,14 @@ function _addPatroliLegend(ctx) {
     const PatroliLegend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--patroli');
+            const legendItems = KRIMINAL_COLORS.map(t => `
+                <li> <span class="petapantau-legend-swatch" style="background:${t.color};"></span> <span class="petapantau-legend-label">${t.label}</span> </li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title">
                     <i class="fa fa-exclamation-triangle"></i> Arsiran Kriminalitas
                 </div>
                 <ul class="petapantau-legend-list">
-                    ${KRIMINAL_COLORS.map(t => `
-                        <li>
-                            <span class="petapantau-legend-swatch" style="background:${t.color};"></span>
-                            <span class="petapantau-legend-label">${t.label}</span>
-                        </li>
-                    `).join('')}
+                    ${legendItems}
                 </ul>
                 <div class="petapantau-legend-title" style="margin-top:8px;">
                     <i class="fa fa-binoculars" style="color:#1D1A15;"></i> Kegiatan Patroli
@@ -200,6 +197,14 @@ async function _loadPatroliMarkers(ctx, filters, geoConditions = []) {
         });
         const marker = L.marker([r.latitude, r.longitude], { icon });
 
+        const footerHtml = `
+            <div class="petapantau-popup-footer">
+                <button class="petapantau-btn-detail" style="background:${color};" id="btn-detail-patroli-${r.id}">
+                    <i class="fa fa-external-link"></i> Lihat Detail Patroli
+                </button>
+            </div>`;
+        const detailFooter = patroliId ? footerHtml : '';
+
         marker.bindPopup(`
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:${color};">
@@ -219,12 +224,7 @@ async function _loadPatroliMarkers(ctx, filters, geoConditions = []) {
                         <tr><td><i class="fa fa-sticky-note-o"></i> Catatan</td><td><strong>${r.catatan || '-'}</strong></td></tr>
                     </table>
                 </div>
-                ${patroliId ? `
-                <div class="petapantau-popup-footer">
-                    <button class="petapantau-btn-detail" style="background:${color};" id="btn-detail-patroli-${r.id}">
-                        <i class="fa fa-external-link"></i> Lihat Detail Patroli
-                    </button>
-                </div>` : ''}
+                ${detailFooter}
             </div>
         `, { maxWidth: 320, className: 'petapantau-leaflet-popup' });
 

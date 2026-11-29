@@ -30,17 +30,14 @@ export function addLalinLegend(ctx) {
     const LalinLegend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--lalin');
+            const legendItems = LALIN_COLORS.map(t => `
+                <li> <span class="petapantau-legend-swatch" style="background:${t.color};"></span> <span class="petapantau-legend-label">${t.label}</span> </li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title">
                     <i class="fa fa-car"></i> Legenda Lalu Lintas
                 </div>
                 <ul class="petapantau-legend-list">
-                    ${LALIN_COLORS.map(t => `
-                        <li>
-                            <span class="petapantau-legend-swatch" style="background:${t.color};"></span>
-                            <span class="petapantau-legend-label">${t.label}</span>
-                        </li>
-                    `).join('')}
+                    ${legendItems}
                 </ul>`;
             L.DomEvent.disableClickPropagation(div);
             L.DomEvent.disableScrollPropagation(div);

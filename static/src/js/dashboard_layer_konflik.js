@@ -87,12 +87,12 @@ function _addLegend(ctx) {
     const Legend = L.Control.extend({
         onAdd() {
             const div = L.DomUtil.create('div', 'petapantau-legend petapantau-legend--konflik');
+            const legendItems = Object.values(TINGKAT_KONFLIK).map((t) => `
+                <li><span class="petapantau-legend-swatch" style="background:${t.color};"></span> <span class="petapantau-legend-label">${t.label}</span></li>`).join('');
             div.innerHTML = `
                 <div class="petapantau-legend-title"><i class="fa fa-comments"></i> Tingkat Eskalasi</div>
                 <ul class="petapantau-legend-list">
-                    ${Object.values(TINGKAT_KONFLIK).map((t) => `
-                        <li><span class="petapantau-legend-swatch" style="background:${t.color};"></span>
-                            <span class="petapantau-legend-label">${t.label}</span></li>`).join('')}
+                    ${legendItems}
                     <li><span class="petapantau-legend-swatch petapantau-konflik-dashed"></span>
                         <span class="petapantau-legend-label">Belum diverifikasi</span></li>
                 </ul>
@@ -129,27 +129,32 @@ function _contains(geometry, latlng) {
 }
 
 // ── Popup isu pada titik yang diklik ─────────────────────────────────────────
+// Catatan: jangan menyarangkan template string. Pemadat JS Odoo membuang spasi di dalamnya.
+function _popupEntry(it) {
+    const tingkat = TINGKAT_KONFLIK[it.tingkat];
+    return `
+        <button type="button" class="petapantau-konflik-item" data-id="${it.id}">
+            <span class="petapantau-konflik-tag" style="background:${tingkat.color};">${tingkat.label}</span>
+            <strong>${escapeHtml(it.name)}</strong>
+            <span>${escapeHtml(it.kategori)} · ${VERIFIKASI_KONFLIK[it.verifikasi]} · ${STATUS_KONFLIK[it.status]}</span>
+            <span><i class="fa fa-shield"></i> ${escapeHtml(it.penanggung_jawab)}</span>
+            <span><i class="fa fa-map-marker"></i> ${escapeHtml(it.wilayah_ringkas)}</span>
+        </button>`;
+}
+
 function _showAreaPopup(ctx, latlng, items, drill) {
     const hits = highestFirst(items.filter((it) => _contains(it.shape, latlng)));
     if (!hits.length) return;
 
     const box = L.DomUtil.create('div', 'petapantau-popup petapantau-konflik-popup');
+    const heading = hits.length > 1 ? `${hits.length} isu di titik ini` : escapeHtml(hits[0].code);
+    const entries = hits.map(_popupEntry).join('');
     box.innerHTML = `
         <div class="petapantau-popup-header">
             <i class="fa fa-comments"></i>
-            <strong>${hits.length > 1 ? `${hits.length} isu di titik ini` : escapeHtml(hits[0].code)}</strong>
+            <strong>${heading}</strong>
         </div>
-        <div class="petapantau-konflik-list">
-            ${hits.map((it) => `
-                <button type="button" class="petapantau-konflik-item" data-id="${it.id}">
-                    <span class="petapantau-konflik-tag" style="background:${TINGKAT_KONFLIK[it.tingkat].color};">
-                        ${TINGKAT_KONFLIK[it.tingkat].label}</span>
-                    <strong>${escapeHtml(it.name)}</strong>
-                    <span>${escapeHtml(it.kategori)} · ${VERIFIKASI_KONFLIK[it.verifikasi]} · ${STATUS_KONFLIK[it.status]}</span>
-                    <span><i class="fa fa-shield"></i> ${escapeHtml(it.penanggung_jawab)}</span>
-                    <span><i class="fa fa-map-marker"></i> ${escapeHtml(it.wilayah_ringkas)}</span>
-                </button>`).join('')}
-        </div>`;
+        <div class="petapantau-konflik-list">${entries}</div>`;
     box.querySelectorAll('.petapantau-konflik-item').forEach((button) => {
         L.DomEvent.on(button, 'click', () => openKonflik(ctx, parseInt(button.dataset.id)));
     });
@@ -204,6 +209,32 @@ function _drawAreas(ctx, items, drill) {
     }
 }
 
+// ── Ringkasan isu per wilayah (muncul saat kursor di atas wilayah) ───────────
+function _tooltipRow(tingkat, count) {
+    return `
+        <div class="petapantau-konflik-tip-row">
+            <i style="background:${tingkat.color};"></i><span>${tingkat.label}</span><b>${count}</b>
+        </div>`;
+}
+
+function _regionTooltip(name, items) {
+    const rows = Object.entries(TINGKAT_KONFLIK).map(([key, tingkat]) => {
+        const count = items.filter((it) => it.tingkat === key).length;
+        return count ? _tooltipRow(tingkat, count) : '';
+    }).join('');
+    const total = items.length ? `${items.length} isu konflik` : 'Tidak ada isu konflik';
+    const unverified = items.filter((it) => it.verifikasi === 'BELUM').length;
+    const noteHtml = `<div class="petapantau-konflik-tip-note">${unverified} belum diverifikasi</div>`;
+    const note = unverified ? noteHtml : '';
+    return `
+        <div class="petapantau-konflik-tip">
+            <strong>${escapeHtml(name)}</strong>
+            <div class="petapantau-konflik-tip-total">${total}</div>
+            ${rows}
+            ${note}
+        </div>`;
+}
+
 // ── Lapisan wilayah satu tingkat ─────────────────────────────────────────────
 async function _renderLevel(ctx, level, domain, ver) {
     const config = LEVELS[level];
@@ -240,6 +271,9 @@ async function _renderLevel(ctx, level, domain, ver) {
         style: () => ({ color: '#555555', weight: 1.5, opacity: 1, fillOpacity: 0 }),
         onEachFeature: (feature, layer) => {
             const props = feature.properties;
+            // Satu isu dihitung sekali per wilayah, sesuai filter yang sedang aktif
+            const inside = items.filter((it) => it.wilayah.some((w) => w[config.key] === props.id));
+            layer.bindTooltip(_regionTooltip(props.name, inside), { sticky: true, direction: 'top', offset: [0, -8] });
             layer.on('add', () => {
                 const bounds = layer.getBounds();
                 const label = L.marker(bounds.getCenter(), {

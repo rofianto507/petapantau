@@ -254,6 +254,7 @@ export async function updateBencanaTable(ctx, mode, page) {
         }).join('');
 
         if (ctx._modeVersion !== ver) return;
+        const tableRows = rows || `<tr><td colspan="8" style="text-align:center;padding:24px;color:#bbb;font-size:13px;">Tidak ada data</td></tr>`;
         bodyEl.innerHTML = `
             <div class="petapantau-table-toolbar">
                 <span class="petapantau-table-info">
@@ -280,7 +281,7 @@ export async function updateBencanaTable(ctx, mode, page) {
                         <th class="petapantau-th">Status</th>
                     </tr></thead>
                     <tbody>
-                        ${rows || `<tr><td colspan="8" style="text-align:center;padding:24px;color:#bbb;font-size:13px;">Tidak ada data</td></tr>`}
+                        ${tableRows}
                     </tbody>
                 </table>
             </div>`;
