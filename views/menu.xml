@@ -55,6 +55,15 @@
             action="action_petapantau_patroli"
             groups="petapantau.group_admin,petapantau.group_polres,petapantau.group_polsek,petapantau.group_subdit_patroli,petapantau.group_viewer"
             sequence="5"/>
+        <!-- Potensi Konflik: Admin, Subdit Satintel, Polres, Polsek -->
+        <menuitem
+            id="menu_potensi_konflik"
+            name="Potensi Konflik"
+            parent="menu_petapantau_maps"
+            action="action_petapantau_potensi_konflik"
+            groups="petapantau.group_admin,petapantau.group_subdit_intel,petapantau.group_polres,petapantau.group_polsek"
+            sequence="2"/>
+
         <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"
@@ -183,5 +192,12 @@
             action="action_petapantau_sub_status_perkara"
             groups="petapantau.group_admin"
             sequence="170"/>
+        <menuitem
+            id="menu_config_kategori_konflik"
+            name="Kategori Potensi Konflik"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_kategori_konflik"
+            groups="petapantau.group_admin"
+            sequence="185"/>
     </data>
 </odoo>

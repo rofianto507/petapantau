@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_petapantau_kategori_konflik_list" model="ir.ui.view">
+            <field name="name">kategori_konflik.list.petapantau</field>
+            <field name="model">petapantau.kategori_konflik</field>
+            <field name="arch" type="xml">
+                <list string="Kategori Potensi Konflik" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="keterangan" optional="show"/>
+                    <field name="active" widget="boolean_toggle" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_petapantau_kategori_konflik" model="ir.actions.act_window">
+            <field name="name">Kategori Potensi Konflik</field>
+            <field name="res_model">petapantau.kategori_konflik</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+    </data>
+</odoo>

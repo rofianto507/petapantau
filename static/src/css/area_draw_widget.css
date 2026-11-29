@@ -1,0 +1,11 @@
+/* Selector berlapis + !important: mengalahkan aturan .leaflet-container global di modul ini */
+.o_petapantau_area_draw .o_petapantau_area_map.leaflet-container {
+    width: 100% !important;
+    height: 480px !important;
+    border-radius: 8px;
+    border: 1px solid #DDD6CB;
+    z-index: 0;
+}
+.o_field_widget.o_field_area_draw {
+    width: 100%;
+}

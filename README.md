@@ -72,7 +72,7 @@ Sumber batas wilayah: [COD-AB Indonesia](https://data.humdata.org/dataset/cod-ab
 1. Salin folder `petapantau` ke direktori addons Odoo 19.
 2. Pasang dependensi Python:
    ```bash
-   pip install python-docx
+   pip install python-docx "shapely>=2.0"
    ```
 3. Instal modul (tambahkan `--with-demo` untuk data contoh):
    ```bash

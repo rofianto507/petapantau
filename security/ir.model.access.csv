@@ -69,3 +69,23 @@ access_lokasi_penting_viewer,lokasi_penting viewer,model_petapantau_lokasi_penti
 access_patroli_viewer,patroli viewer,model_petapantau_patroli,petapantau.group_viewer,1,0,0,0
 access_personel_patroli_viewer,personel_patroli viewer,model_petapantau_personel_patroli,petapantau.group_viewer,1,0,0,0
 access_lokasi_patroli_viewer,lokasi_patroli viewer,model_petapantau_lokasi_patroli,petapantau.group_viewer,1,0,0,0
+access_potensi_konflik_admin,potensi konflik admin,model_petapantau_potensi_konflik,petapantau.group_admin,1,1,1,1
+access_potensi_konflik_intel,potensi konflik intel,model_petapantau_potensi_konflik,petapantau.group_subdit_intel,1,1,1,0
+access_potensi_konflik_polres,potensi konflik polres,model_petapantau_potensi_konflik,petapantau.group_polres,1,1,1,0
+access_potensi_konflik_polsek,potensi konflik polsek,model_petapantau_potensi_konflik,petapantau.group_polsek,1,1,1,0
+access_konflik_wilayah_admin,konflik wilayah admin,model_petapantau_konflik_wilayah,petapantau.group_admin,1,0,0,0
+access_konflik_wilayah_intel,konflik wilayah intel,model_petapantau_konflik_wilayah,petapantau.group_subdit_intel,1,0,0,0
+access_konflik_wilayah_polres,konflik wilayah polres,model_petapantau_konflik_wilayah,petapantau.group_polres,1,0,0,0
+access_konflik_wilayah_polsek,konflik wilayah polsek,model_petapantau_konflik_wilayah,petapantau.group_polsek,1,0,0,0
+access_konflik_riwayat_admin,konflik riwayat admin,model_petapantau_konflik_riwayat,petapantau.group_admin,1,0,0,0
+access_konflik_riwayat_intel,konflik riwayat intel,model_petapantau_konflik_riwayat,petapantau.group_subdit_intel,1,0,0,0
+access_konflik_riwayat_polres,konflik riwayat polres,model_petapantau_konflik_riwayat,petapantau.group_polres,1,0,0,0
+access_konflik_riwayat_polsek,konflik riwayat polsek,model_petapantau_konflik_riwayat,petapantau.group_polsek,1,0,0,0
+access_kategori_konflik_admin,kategori konflik admin,model_petapantau_kategori_konflik,petapantau.group_admin,1,1,1,1
+access_kategori_konflik_intel,kategori konflik intel,model_petapantau_kategori_konflik,petapantau.group_subdit_intel,1,0,0,0
+access_kategori_konflik_polres,kategori konflik polres,model_petapantau_kategori_konflik,petapantau.group_polres,1,0,0,0
+access_kategori_konflik_polsek,kategori konflik polsek,model_petapantau_kategori_konflik,petapantau.group_polsek,1,0,0,0
+access_konflik_tingkat_wizard_admin,konflik tingkat wizard admin,model_petapantau_konflik_tingkat_wizard,petapantau.group_admin,1,1,1,0
+access_konflik_tingkat_wizard_intel,konflik tingkat wizard intel,model_petapantau_konflik_tingkat_wizard,petapantau.group_subdit_intel,1,1,1,0
+access_konflik_tingkat_wizard_polres,konflik tingkat wizard polres,model_petapantau_konflik_tingkat_wizard,petapantau.group_polres,1,1,1,0
+access_konflik_tingkat_wizard_polsek,konflik tingkat wizard polsek,model_petapantau_konflik_tingkat_wizard,petapantau.group_polsek,1,1,1,0

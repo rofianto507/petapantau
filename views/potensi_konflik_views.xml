@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_petapantau_potensi_konflik_list" model="ir.ui.view">
+            <field name="name">potensi_konflik.list.petapantau</field>
+            <field name="model">petapantau.potensi_konflik</field>
+            <field name="arch" type="xml">
+                <list string="Potensi Konflik">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="kategori_id"/>
+                    <field name="tingkat" widget="badge"
+                           decoration-info="tingkat == 'LATEN'"
+                           decoration-warning="tingkat == 'MEMANAS'"
+                           decoration-danger="tingkat == 'KRISIS'"
+                           decoration-muted="tingkat == 'PASCA'"/>
+                    <field name="verifikasi" widget="badge"
+                           decoration-warning="verifikasi == 'BELUM'"
+                           decoration-success="verifikasi == 'TERVERIFIKASI'"
+                           decoration-muted="verifikasi == 'TIDAK_TERBUKTI'"/>
+                    <field name="status_penanganan"/>
+                    <field name="pj_label"/>
+                    <field name="wilayah_ringkas" optional="show"/>
+                    <field name="tanggal_identifikasi" optional="show"/>
+                    <field name="luas_ha" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_petapantau_potensi_konflik_search" model="ir.ui.view">
+            <field name="name">potensi_konflik.search.petapantau</field>
+            <field name="model">petapantau.potensi_konflik</field>
+            <field name="arch" type="xml">
+                <search string="Cari Potensi Konflik">
+                    <field name="name" string="Judul / Kode" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                    <field name="wilayah_ringkas" string="Wilayah"/>
+                    <field name="kategori_id"/>
+                    <filter string="Belum Selesai" name="filter_belum_selesai" domain="[('status_penanganan', '!=', 'SELESAI')]"/>
+                    <separator/>
+                    <filter string="Krisis" name="filter_krisis" domain="[('tingkat', '=', 'KRISIS')]"/>
+                    <filter string="Memanas" name="filter_memanas" domain="[('tingkat', '=', 'MEMANAS')]"/>
+                    <separator/>
+                    <filter string="Belum Diverifikasi" name="filter_belum_verifikasi" domain="[('verifikasi', '=', 'BELUM')]"/>
+                    <group>
+                        <filter string="Tingkat" name="groupby_tingkat" context="{'group_by': 'tingkat'}"/>
+                        <filter string="Kategori" name="groupby_kategori" context="{'group_by': 'kategori_id'}"/>
+                        <filter string="Tingkat Penanggung Jawab" name="groupby_level" context="{'group_by': 'level_pj'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_petapantau_potensi_konflik_form" model="ir.ui.view">
+            <field name="name">potensi_konflik.form.petapantau</field>
+            <field name="model">petapantau.potensi_konflik</field>
+            <field name="arch" type="xml">
+                <form string="Potensi Konflik">
+                    <header>
+                        <button name="action_ubah_tingkat" string="Ubah Tingkat" type="object"
+                                class="btn-primary" invisible="not id"/>
+                        <button name="action_verifikasi" string="Verifikasi" type="object" class="btn-secondary"
+                                invisible="not id or not ui_is_verifikator or verifikasi == 'TERVERIFIKASI'"/>
+                        <button name="action_tidak_terbukti" string="Tidak Terbukti" type="object" class="btn-secondary"
+                                invisible="not id or not ui_is_verifikator or verifikasi == 'TIDAK_TERBUKTI'"/>
+                        <button name="action_batal_verifikasi" string="Batalkan Verifikasi" type="object" class="btn-secondary"
+                                invisible="not id or not ui_is_verifikator or verifikasi == 'BELUM'"/>
+                        <field name="status_penanganan" widget="statusbar" options="{'clickable': '1'}"/>
+                    </header>
+                    <sheet>
+                        <field name="ui_is_verifikator" invisible="1"/>
+                        <field name="ui_is_polres" invisible="1"/>
+                        <field name="ui_is_polsek" invisible="1"/>
+                        <div class="oe_title">
+                            <div class="text-muted"><field name="code" readonly="1"/></div>
+                            <h1><field name="name" placeholder="Judul isu"/></h1>
+                        </div>
+                        <group>
+                            <group string="Isu">
+                                <field name="kategori_id" options="{'no_create': True}"/>
+                                <field name="tanggal_identifikasi"/>
+                                <field name="tingkat" readonly="id" force_save="1"/>
+                                <field name="verifikasi" readonly="1" widget="badge"
+                                       decoration-warning="verifikasi == 'BELUM'"
+                                       decoration-success="verifikasi == 'TERVERIFIKASI'"
+                                       decoration-muted="verifikasi == 'TIDAK_TERBUKTI'"/>
+                            </group>
+                            <group string="Penanggung Jawab">
+                                <field name="level_pj" readonly="ui_is_polsek" force_save="1"/>
+                                <field name="pj_polres_id" force_save="1"
+                                       invisible="level_pj == 'POLDA'"
+                                       required="level_pj != 'POLDA'"
+                                       readonly="ui_is_polsek or ui_is_polres"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="pj_polsek_id" force_save="1"
+                                       invisible="level_pj != 'POLSEK'"
+                                       required="level_pj == 'POLSEK'"
+                                       readonly="ui_is_polsek"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="akses_info" readonly="1"/>
+                            </group>
+                        </group>
+
+                        <separator string="Area Konflik"/>
+                        <field name="area_geojson" widget="area_draw" nolabel="1"/>
+                        <div class="mt-3">
+                            <field name="wilayah_preview" readonly="1" nolabel="1"/>
+                        </div>
+
+                        <notebook>
+                            <page string="Uraian" name="uraian">
+                                <group>
+                                    <field name="uraian" placeholder="Fokus pada isu dan peristiwa. Hindari data pribadi."/>
+                                    <field name="pemicu"/>
+                                    <field name="sumber_informasi"/>
+                                </group>
+                            </page>
+                            <page string="Riwayat Tingkat" name="riwayat">
+                                <field name="riwayat_ids" readonly="1">
+                                    <list>
+                                        <field name="tanggal"/>
+                                        <field name="tingkat_lama"/>
+                                        <field name="tingkat_baru"/>
+                                        <field name="alasan"/>
+                                        <field name="user_id"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_petapantau_konflik_tingkat_wizard_form" model="ir.ui.view">
+            <field name="name">konflik_tingkat_wizard.form.petapantau</field>
+            <field name="model">petapantau.konflik.tingkat.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Ubah Tingkat Eskalasi">
+                    <group>
+                        <field name="konflik_id" options="{'no_open': True}"/>
+                        <field name="tingkat_saat_ini" readonly="1"/>
+                        <field name="tingkat_baru"/>
+                        <field name="alasan" placeholder="Perkembangan yang mendasari perubahan"/>
+                    </group>
+                    <footer>
+                        <button name="action_simpan" string="Simpan" type="object" class="btn-primary"/>
+                        <button string="Batal" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_potensi_konflik" model="ir.actions.act_window">
+            <field name="name">Potensi Konflik</field>
+            <field name="res_model">petapantau.potensi_konflik</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_petapantau_potensi_konflik_search"/>
+        </record>
+    </data>
+</odoo>

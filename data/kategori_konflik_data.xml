@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Kategori awal, mengikuti kelompok sumber konflik pada UU No. 7 Tahun 2012 tentang
+    Penanganan Konflik Sosial. Cocokkan dengan ketentuan yang berlaku sebelum dibakukan.
+    noupdate: perubahan lewat menu Configuration tidak ditimpa saat modul diupdate.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="kategori_konflik_politik" model="petapantau.kategori_konflik">
+            <field name="sequence">10</field>
+            <field name="name">Politik</field>
+        </record>
+        <record id="kategori_konflik_ekonomi" model="petapantau.kategori_konflik">
+            <field name="sequence">20</field>
+            <field name="name">Ekonomi</field>
+        </record>
+        <record id="kategori_konflik_sosbud" model="petapantau.kategori_konflik">
+            <field name="sequence">30</field>
+            <field name="name">Sosial Budaya</field>
+        </record>
+        <record id="kategori_konflik_agama" model="petapantau.kategori_konflik">
+            <field name="sequence">40</field>
+            <field name="name">Antarumat / Interumat Beragama</field>
+        </record>
+        <record id="kategori_konflik_suku" model="petapantau.kategori_konflik">
+            <field name="sequence">50</field>
+            <field name="name">Antarsuku / Antaretnis</field>
+        </record>
+        <record id="kategori_konflik_batas" model="petapantau.kategori_konflik">
+            <field name="sequence">60</field>
+            <field name="name">Sengketa Batas Wilayah</field>
+        </record>
+        <record id="kategori_konflik_sda" model="petapantau.kategori_konflik">
+            <field name="sequence">70</field>
+            <field name="name">Sengketa Sumber Daya Alam</field>
+        </record>
+        <record id="kategori_konflik_distribusi_sda" model="petapantau.kategori_konflik">
+            <field name="sequence">80</field>
+            <field name="name">Distribusi Sumber Daya Alam Tidak Seimbang</field>
+        </record>
+        <record id="kategori_konflik_lainnya" model="petapantau.kategori_konflik">
+            <field name="sequence">90</field>
+            <field name="name">Lainnya</field>
+        </record>
+    </data>
+</odoo>
