@@ -43,6 +43,9 @@
                     <filter string="Krisis" name="filter_krisis" domain="[('tingkat', '=', 'KRISIS')]"/>
                     <filter string="Memanas" name="filter_memanas" domain="[('tingkat', '=', 'MEMANAS')]"/>
                     <separator/>
+                    <filter string="Antrean Verifikasi" name="filter_antrean_verifikasi"
+                            domain="[('verifikasi', '=', 'BELUM'), ('status_penanganan', '!=', 'SELESAI')]"
+                            groups="petapantau.group_admin,petapantau.group_subdit_intel"/>
                     <filter string="Belum Diverifikasi" name="filter_belum_verifikasi" domain="[('verifikasi', '=', 'BELUM')]"/>
                     <separator/>
                     <filter string="Terlantar" name="filter_terlantar" domain="[('terlantar', '=', True)]"/>
@@ -269,17 +272,6 @@
                         <button string="Batal" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
-            </field>
-        </record>
-
-        <record id="action_petapantau_antrean_verifikasi" model="ir.actions.act_window">
-            <field name="name">Antrean Verifikasi</field>
-            <field name="res_model">petapantau.potensi_konflik</field>
-            <field name="view_mode">list,form</field>
-            <field name="domain">[('verifikasi', '=', 'BELUM'), ('status_penanganan', '!=', 'SELESAI')]</field>
-            <field name="search_view_id" ref="view_petapantau_potensi_konflik_search"/>
-            <field name="help" type="html">
-                <p class="o_view_nocontent_smiling_face">Tidak ada isu yang menunggu verifikasi</p>
             </field>
         </record>
 

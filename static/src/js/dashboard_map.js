@@ -211,6 +211,11 @@ export class DashboardMap extends Component {
         });
     }
 
+    // Nama company yang sedang aktif, ditampilkan di bawah merek pada sidebar
+    get companyName() {
+        return user.activeCompany?.name || '';
+    }
+
     // Getter: ID polres yang aktif sebagai filter (handle semua role)
     get _polresFilterId() {
         if (this._isPolsekUser) return this._userPolresId || null;

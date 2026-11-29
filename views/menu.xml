@@ -16,13 +16,22 @@
             groups="petapantau.group_petapantau_user"
             sequence="1"/>
 
-        <!-- Maps: semua grup petapantau -->
+        <!-- Pemetaan: semua grup petapantau -->
         <menuitem
             id="menu_petapantau_maps"
-            name="Maps"
+            name="Pemetaan"
             parent="menu_petapantau_root"
             groups="petapantau.group_petapantau_user"
             sequence="10"/>
+
+        <!-- Potensi Konflik: Admin, Subdit Satintel, Polres, Polsek -->
+        <menuitem
+            id="menu_potensi_konflik"
+            name="Potensi Konflik"
+            parent="menu_petapantau_maps"
+            action="action_petapantau_potensi_konflik"
+            groups="petapantau.group_admin,petapantau.group_subdit_intel,petapantau.group_polres,petapantau.group_polsek"
+            sequence="0"/>
 
         <!-- Kriminalitas: semua grup (termasuk subdit) -->
         <menuitem
@@ -55,23 +64,6 @@
             action="action_petapantau_patroli"
             groups="petapantau.group_admin,petapantau.group_polres,petapantau.group_polsek,petapantau.group_subdit_patroli,petapantau.group_viewer"
             sequence="5"/>
-        <!-- Potensi Konflik: Admin, Subdit Satintel, Polres, Polsek -->
-        <menuitem
-            id="menu_potensi_konflik"
-            name="Potensi Konflik"
-            parent="menu_petapantau_maps"
-            action="action_petapantau_potensi_konflik"
-            groups="petapantau.group_admin,petapantau.group_subdit_intel,petapantau.group_polres,petapantau.group_polsek"
-            sequence="2"/>
-
-        <menuitem
-            id="menu_antrean_verifikasi_konflik"
-            name="Antrean Verifikasi Konflik"
-            parent="menu_petapantau_maps"
-            action="action_petapantau_antrean_verifikasi"
-            groups="petapantau.group_admin,petapantau.group_subdit_intel"
-            sequence="2"/>
-
         <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"

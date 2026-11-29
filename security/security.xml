@@ -83,7 +83,7 @@
         ]"/>
     </record>
 
-    <!-- Dashboard Viewer: hanya baca semua data dashboard, menu Maps saja. -->
+    <!-- Dashboard Viewer: hanya baca semua data dashboard, menu Pemetaan saja. -->
     <record id="group_viewer" model="res.groups">
         <field name="name">Dashboard Viewer</field>
         <field name="privilege_id" ref="privilege_petapantau_access"/>

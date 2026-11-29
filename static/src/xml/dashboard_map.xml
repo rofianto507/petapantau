@@ -10,7 +10,7 @@
                     <img class="petapantau-brand-logo" src="/petapantau/static/img/logo/petapantau-mark.svg" alt="PetaPantau"/>
                     <div class="petapantau-brand-text">
                         <span class="petapantau-brand-name">PetaPantau</span>
-                        <span class="petapantau-brand-tag">Polisi bersama masyarakat</span>
+                        <span class="petapantau-brand-tag" t-att-title="companyName" t-esc="companyName"/>
                     </div>
                     <!-- Minimalkan / perluas sidebar -->
                     <button type="button" class="petapantau-collapse-btn" t-on-click="onToggleSidebar"
@@ -25,6 +25,10 @@
                     <a class="petapantau-nav-item active" data-mode="umum" title="Peta Umum" t-on-click="onNavClick">
                         <i class="fa fa-map"/>
                         <span>Peta Umum</span>
+                    </a>
+                    <a t-if="navSecurity.konflik" class="petapantau-nav-item" data-mode="konflik" title="Peta Potensi Konflik" t-on-click="onNavClick">
+                        <i class="fa fa-comments"/>
+                        <span>Potensi Konflik</span>
                     </a>
                     <a class="petapantau-nav-item" data-mode="kriminal" title="Peta Kriminalitas" t-on-click="onNavClick">
                         <i class="fa fa-exclamation-triangle"/>
@@ -41,10 +45,6 @@
                     <a class="petapantau-nav-item" data-mode="patroli" title="Peta Patroli" t-on-click="onNavClick">
                         <i class="fa fa-binoculars"/>
                         <span>Peta Patroli</span>
-                    </a>
-                    <a t-if="navSecurity.konflik" class="petapantau-nav-item" data-mode="konflik" title="Peta Potensi Konflik" t-on-click="onNavClick">
-                        <i class="fa fa-comments"/>
-                        <span>Potensi Konflik</span>
                     </a>
                     <a class="petapantau-nav-item" data-mode="lokasi" title="Lokasi Penting" t-on-click="onNavClick">
                         <i class="fa fa-map-marker"/>
