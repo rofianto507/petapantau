@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { fmtTanggalJam, wibDateStartUtc, wibDateEndUtc } from "./dashboard_helpers";
 
 const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -18,7 +20,7 @@ function _renderBarChart(ctx, names, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total Patroli: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total Patroli: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 10, bottom: 55, containLabel: true },
@@ -65,7 +67,7 @@ function _renderTrendChart(ctx, months, patroliData, lokasiData) {
             formatter: params => {
                 const pat = params.find(p => p.seriesName === 'Patroli');
                 const lok = params.find(p => p.seriesName === 'Titik Lokasi');
-                return `<b>${params[0]?.name}</b><br/>`
+                return `<b>${escapeHtml(params[0]?.name)}</b><br/>`
                     + `<span style="color:#1D1A15">&#9632;</span> Patroli: <b>${(pat?.value || 0).toLocaleString('id-ID')}</b><br/>`
                     + `<span style="color:#8C6A3A">&#9632;</span> Titik Lokasi: <b>${(lok?.value || 0).toLocaleString('id-ID')}</b>`;
             },
@@ -162,7 +164,7 @@ function _renderWaktuChart(ctx, patroliSlots, krimSlots) {
             formatter: params => {
                 const pat  = params.find(p => p.seriesName === 'Patroli');
                 const krim = params.find(p => p.seriesName === 'Kriminalitas');
-                return `<b>${params[0]?.name}</b><br/>`
+                return `<b>${escapeHtml(params[0]?.name)}</b><br/>`
                     + `<span style="color:#1D1A15">&#9632;</span> Patroli: <b>${(pat?.value || 0).toLocaleString('id-ID')}</b><br/>`
                     + `<span style="color:#B07F10">&#9632;</span> Kriminalitas: <b>${(krim?.value || 0).toLocaleString('id-ID')}</b>`;
             },
@@ -438,17 +440,17 @@ export async function updatePatroliTable(ctx, mode, page) {
             return `
                 <tr class="petapantau-table-row" data-id="${r.id}" style="cursor:pointer;">
                     <td class="petapantau-td">${offset + i + 1}</td>
-                    <td class="petapantau-td petapantau-td--mono">${r.code || '-'}</td>
+                    <td class="petapantau-td petapantau-td--mono">${escapeHtml(r.code || '-')}</td>
                     <td class="petapantau-td" style="white-space:nowrap;">${fmtTanggalJam(r.tanggal_mulai)}</td>
                     <td class="petapantau-td" style="white-space:nowrap;">${fmtTanggalJam(r.tanggal_selesai)}</td>
-                    <td class="petapantau-td">${polres}</td>
-                    <td class="petapantau-td">${polsek}</td>
-                    <td class="petapantau-td">${kab}</td>
-                    <td class="petapantau-td">${kec}</td>
-                    <td class="petapantau-td">${desa}</td>
+                    <td class="petapantau-td">${escapeHtml(polres)}</td>
+                    <td class="petapantau-td">${escapeHtml(polsek)}</td>
+                    <td class="petapantau-td">${escapeHtml(kab)}</td>
+                    <td class="petapantau-td">${escapeHtml(kec)}</td>
+                    <td class="petapantau-td">${escapeHtml(desa)}</td>
                     <td class="petapantau-td" style="text-align:center;">${r.personel_count || 0}</td>
                     <td class="petapantau-td" style="text-align:center;">${r.lokasi_count || 0}</td>
-                    <td class="petapantau-td"><span class="${statusClass}">${r.state || '-'}</span></td>
+                    <td class="petapantau-td"><span class="${statusClass}">${escapeHtml(r.state || '-')}</span></td>
                 </tr>`;
         }).join('');
 

@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { Component, onWillUnmount, useRef, useEffect } from "@odoo/owl";
@@ -93,7 +95,7 @@ export class LatLongMapPicker extends Component {
             el.innerHTML =
                 '<div class="sp-map-info-icon"><i class="fa fa-map-pin"></i></div>'
                 + '<div class="sp-map-info-body">'
-                +   '<div class="sp-map-info-name">' + nama + '</div>'
+                +   '<div class="sp-map-info-name">' + escapeHtml(nama) + '</div>'
                 +   distHtml
                 + '</div>';
             el.style.display = 'flex';
@@ -173,7 +175,7 @@ export class LatLongMapPicker extends Component {
         if (lat && lng) {
             const popupHtml = '<div style="font-size:12px;min-width:140px;">'
                 + '<i class="fa fa-map-pin" style="color:#71639e;margin-right:4px;"></i>'
-                + '<b>' + nama + '</b>'
+                + '<b>' + escapeHtml(nama) + '</b>'
                 + '<br><small style="color:#666;">' + lat.toFixed(6) + ', ' + lng.toFixed(6) + '</small>'
                 + '</div>';
 

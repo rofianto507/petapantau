@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { initLokasiOverlay, updateLokasiOverlayMarkers } from './dashboard_overlay_lokasi';
 import { fmtTanggal, renderKabupatenSummaryMarkers, renderSummaryMarkers, wibDateStartUtc, wibDateEndUtc } from './dashboard_helpers';
 
@@ -180,7 +182,7 @@ async function _loadKriminalMarkers(ctx, domain, limit) {
         const icon = L.divIcon({
             className: '',
             html: `<div class="petapantau-crime-marker" style="border-color:${statusColor};">
-                       <i class="fa ${faIcon}" style="color:${statusColor};"></i>
+                       <i class="fa ${escapeHtml(faIcon)}" style="color:${statusColor};"></i>
                    </div>`,
             iconSize:   [24, 24],
             iconAnchor: [12, 12],
@@ -191,14 +193,14 @@ async function _loadKriminalMarkers(ctx, domain, limit) {
         marker.bindPopup(`
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#3B2A16;">
-                    <i class="fa ${faIcon}"></i>
-                    <strong>${r.code}</strong>
+                    <i class="fa ${escapeHtml(faIcon)}"></i>
+                    <strong>${escapeHtml(r.code)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
                         <tr>
                             <td><i class="fa fa-file-text-o"></i> No LP</td>
-                            <td><strong>${r.no_lp || '-'}</strong></td>
+                            <td><strong>${escapeHtml(r.no_lp || '-')}</strong></td>
                         </tr>
                         <tr>
                             <td><i class="fa fa-calendar"></i> Tanggal</td>
@@ -206,19 +208,19 @@ async function _loadKriminalMarkers(ctx, domain, limit) {
                         </tr>
                         <tr>
                             <td><i class="fa fa-map-marker"></i> TKP</td>
-                            <td><strong>${r.tempat_kejadian || '-'}</strong></td>
+                            <td><strong>${escapeHtml(r.tempat_kejadian || '-')}</strong></td>
                         </tr>
                         <tr>
                             <td><i class="fa fa-tag"></i> Jenis TKP</td>
-                            <td><strong>${jenisTkp}</strong></td>
+                            <td><strong>${escapeHtml(jenisTkp)}</strong></td>
                         </tr>
                         <tr>
                             <td><i class="fa fa-list"></i> Kategori</td>
-                            <td><strong>${kategori}</strong></td>
+                            <td><strong>${escapeHtml(kategori)}</strong></td>
                         </tr>
                         <tr>
                             <td><i class="fa fa-sitemap"></i> Sub Kategori</td>
-                            <td><strong>${subKategori}</strong></td>
+                            <td><strong>${escapeHtml(subKategori)}</strong></td>
                         </tr>
                         <tr>
                             <td><i class="fa fa-flag"></i> Status</td>
@@ -316,7 +318,7 @@ export async function loadModeKriminal(ctx) {
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -356,12 +358,12 @@ function _showKriminalKabupatenPopup(ctx, e, props, layer, filters) {
         <div class="petapantau-popup">
             <div class="petapantau-popup-header" style="background:#3B2A16;">
                 <i class="fa fa-exclamation-triangle"></i>
-                <strong>${tipeLabel} ${props.name}</strong>
+                <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
-                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                     <tr><td><i class="fa fa-list"></i> Kecamatan</td><td><strong>${props.jumlah_kecamatan} Kecamatan</strong></td></tr>
                     <tr><td><i class="fa fa-exclamation-circle" style="color:#B07F10;"></i> Kasus</td><td>${kasusLabel}</td></tr>
                 </table>
@@ -385,7 +387,7 @@ function _showKriminalKabupatenPopup(ctx, e, props, layer, filters) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
                     ctx._updateBreadcrumb(`<i class="fa fa-exclamation-triangle"></i> Peta Kriminal`);
-                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${tipeLabel} ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
                     drillDownKriminalKecamatan(ctx, props, layer, filters);
                 });
             }
@@ -465,7 +467,7 @@ export async function drillDownKriminalKecamatan(ctx, kabProps, kabLayer, filter
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -483,7 +485,7 @@ export async function drillDownKriminalKecamatan(ctx, kabProps, kabLayer, filter
 
         ctx.kecamatanLayerGroup.addLayer(geoLayer);
         renderSummaryMarkers(ctx, geoLayer, 'jumlah_kasus', (props, polygonLayer) => {
-            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
             drillDownKriminalDesa(ctx, props, polygonLayer, filters, kabProps, kabLayer);
         });
         _addKriminalBackButton(ctx, 'kabupaten', { kabProps, kabLayer, filters });
@@ -511,12 +513,12 @@ function _showKriminalKecamatanPopup(ctx, e, props, layer, filters, kabProps, ka
         <div class="petapantau-popup">
             <div class="petapantau-popup-header" style="background:#8A6410;">
                 <i class="fa fa-map"></i>
-                <strong>Kec. ${props.name}</strong>
+                <strong>Kec. ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
-                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                     <tr><td><i class="fa fa-home"></i> Desa/Kel.</td><td><strong>${props.jumlah_desa} Desa/Kelurahan</strong></td></tr>
                     <tr><td><i class="fa fa-exclamation-circle" style="color:#B07F10;"></i> Kasus</td><td>${kasusLabel}</td></tr>
                 </table>
@@ -539,7 +541,7 @@ function _showKriminalKecamatanPopup(ctx, e, props, layer, filters, kabProps, ka
             if (btn) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
-                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
                     drillDownKriminalDesa(ctx, props, layer, filters, kabProps, kabLayer);
                 });
             }
@@ -619,7 +621,7 @@ export async function drillDownKriminalDesa(ctx, kecProps, kecLayer, filters, ka
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -661,13 +663,13 @@ function _showKriminalDesaPopup(ctx, e, props, filters) {
         <div class="petapantau-popup">
             <div class="petapantau-popup-header" style="background:#3B2A16;">
                 <i class="fa fa-home"></i>
-                <strong>${tipeLabel} ${props.name}</strong>
+                <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
-                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                    <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${tipeLabel}</strong></td></tr>
-                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                    <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                    <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${escapeHtml(tipeLabel)}</strong></td></tr>
+                    <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                     <tr><td><i class="fa fa-exclamation-circle" style="color:#B07F10;"></i> Kasus</td><td>${kasusLabel}</td></tr>
                 </table>
             </div>

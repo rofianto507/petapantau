@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { addBackButton } from "./dashboard_helpers";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -56,7 +58,7 @@ export async function loadKabupatenLayer(ctx) {
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -87,17 +89,17 @@ function _showKabupatenPopup(ctx, e, props, layer) {
         <div class="petapantau-popup">
             <div class="petapantau-popup-header">
                 <i class="fa fa-map-marker"></i>
-                <strong>${tipeLabel} ${props.name}</strong>
+                <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
                     <tr>
                         <td><i class="fa fa-barcode"></i> Kode</td>
-                        <td><strong>${props.code}</strong></td>
+                        <td><strong>${escapeHtml(props.code)}</strong></td>
                     </tr>
                     <tr>
                         <td><i class="fa fa-tag"></i> Tipe</td>
-                        <td><strong>${tipeLabel}</strong></td>
+                        <td><strong>${escapeHtml(tipeLabel)}</strong></td>
                     </tr>
                     <tr>
                         <td><i class="fa fa-list"></i> Kecamatan</td>
@@ -124,7 +126,7 @@ function _showKabupatenPopup(ctx, e, props, layer) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
                     ctx._updateBreadcrumb(`<i class="fa fa-map"></i> Peta Umum`);
-                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${tipeLabel} ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
                     drillDownKecamatan(ctx, props, layer);
                 });
             }
@@ -194,7 +196,7 @@ export async function drillDownKecamatan(ctx, kabProps, kabLayer) {
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -230,13 +232,13 @@ function _showKecamatanPopup(ctx, e, props, layer, kabProps) {
         <div class="petapantau-popup">
             <div class="petapantau-popup-header petapantau-popup-header--kecamatan">
                 <i class="fa fa-map"></i>
-                <strong>Kec. ${props.name}</strong>
+                <strong>Kec. ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
                     <tr>
                         <td><i class="fa fa-barcode"></i> Kode</td>
-                        <td><strong>${props.code}</strong></td>
+                        <td><strong>${escapeHtml(props.code)}</strong></td>
                     </tr>
                     <tr>
                         <td><i class="fa fa-home"></i> Desa/Kel.</td>
@@ -262,7 +264,7 @@ function _showKecamatanPopup(ctx, e, props, layer, kabProps) {
             if (btn) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
-                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
                     drillDownDesa(ctx, props, layer, kabProps);
                 });
             }
@@ -327,7 +329,7 @@ export async function drillDownDesa(ctx, kecProps, kecLayer, kabProps) {
                     const label = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${props.name}</span>`,
+                            html: `<span>${escapeHtml(props.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,
@@ -366,17 +368,17 @@ function _showDesaPopup(ctx, e, props) {
         <div class="petapantau-popup">
             <div class="petapantau-popup-header petapantau-popup-header--desa">
                 <i class="fa fa-home"></i>
-                <strong>${tipeLabel} ${props.name}</strong>
+                <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
             </div>
             <div class="petapantau-popup-body">
                 <table>
                     <tr>
                         <td><i class="fa fa-barcode"></i> Kode</td>
-                        <td><strong>${props.code}</strong></td>
+                        <td><strong>${escapeHtml(props.code)}</strong></td>
                     </tr>
                     <tr>
                         <td><i class="fa fa-tag"></i> Tipe</td>
-                        <td><strong>${tipeLabel}</strong></td>
+                        <td><strong>${escapeHtml(tipeLabel)}</strong></td>
                     </tr>
                 </table>
             </div>

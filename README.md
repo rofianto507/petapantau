@@ -118,3 +118,19 @@ petapantau/
 ## Lisensi
 
 © 2026 [Cv Sel Studio](https://selstudio.id). Licensed under [LGPL-3](https://www.gnu.org/licenses/lgpl-3.0.html).
+
+## Tes
+
+Tes hak akses dan aturan data Potensi Konflik (akun uji dibuat sendiri, perubahan dibatalkan). Jalankan dari folder `server` setiap kali mengubah model, `security/`, atau aturan akses. Sebaiknya di database pengembangan, karena nomor urut tetap terpakai.
+
+```bash
+python odoo-bin -c odoo.conf -d <database> -u petapantau --test-enable --test-tags /petapantau --stop-after-init --http-port=8099
+```
+
+Pastikan log menyebut jumlah tes yang berjalan (`of 15 tests`); exit code 0 dengan `of 0 tests` berarti filter tidak cocok. Di Git Bash, awali perintah dengan `MSYS_NO_PATHCONV=1`.
+
+## Keamanan tampilan
+
+- Data (nama, catatan, alamat, dll.) wajib lewat `escapeHtml()` (`static/src/js/dashboard_helpers.js`) sebelum masuk ke HTML; di aplikasi mobile gunakan `_esc()`.
+- Jangan menyarangkan template string di JavaScript: pemadat aset Odoo membuang spasi di dalamnya.
+

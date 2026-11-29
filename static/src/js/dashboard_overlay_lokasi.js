@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 /**
  * Overlay Lokasi Penting — tampilkan marker lokasi di atas peta manapun.
  * Panel checkbox di sudut kiri bawah. Pilihan kategori persisten antar drill-down.
@@ -56,8 +58,8 @@ export async function initLokasiOverlay(ctx) {
                 const faIcon = cat.icon || 'fa-map-marker';
                 label.innerHTML = `
                     <input type="checkbox" value="${cat.id}" ${ctx.lokasiOverlaySelected.has(cat.id) ? 'checked' : ''}>
-                    <i class="fa ${faIcon}" style="color:${OVERLAY_COLOR}; width:14px; text-align:center; flex-shrink:0;"></i>
-                    <span title="${cat.name}">${cat.name}</span>
+                    <i class="fa ${escapeHtml(faIcon)}" style="color:${OVERLAY_COLOR}; width:14px; text-align:center; flex-shrink:0;"></i>
+                    <span title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</span>
                 `;
 
                 const cb = label.querySelector('input');
@@ -144,7 +146,7 @@ export async function updateLokasiOverlayMarkers(ctx) {
             const icon = L.divIcon({
                 className: '',
                 html: `<div class="petapantau-overlay-marker">
-                           <i class="fa ${faIcon}" style="color:${OVERLAY_COLOR};"></i>
+                           <i class="fa ${escapeHtml(faIcon)}" style="color:${OVERLAY_COLOR};"></i>
                        </div>`,
                 iconSize:   [22, 22],
                 iconAnchor: [11, 11],
@@ -154,14 +156,14 @@ export async function updateLokasiOverlayMarkers(ctx) {
             marker.bindPopup(`
                 <div class="petapantau-popup">
                     <div class="petapantau-popup-header" style="background:${OVERLAY_COLOR};">
-                        <i class="fa ${faIcon}"></i>
-                        <strong>${r.code}</strong>
+                        <i class="fa ${escapeHtml(faIcon)}"></i>
+                        <strong>${escapeHtml(r.code)}</strong>
                     </div>
                     <div class="petapantau-popup-body">
                         <table>
-                            <tr><td><i class="fa fa-building"></i> Nama</td><td><strong>${r.nama_lokasi || '-'}</strong></td></tr>
-                            <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${kategori}</strong></td></tr>
-                            <tr><td><i class="fa fa-map"></i> Alamat</td><td><strong>${alamat}</strong></td></tr>
+                            <tr><td><i class="fa fa-building"></i> Nama</td><td><strong>${escapeHtml(r.nama_lokasi || '-')}</strong></td></tr>
+                            <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${escapeHtml(kategori)}</strong></td></tr>
+                            <tr><td><i class="fa fa-map"></i> Alamat</td><td><strong>${escapeHtml(alamat)}</strong></td></tr>
                             <tr><td><i class="fa fa-flag"></i> Status</td>
                                 <td><strong style="color:${stateColor};">${stateLabel}</strong></td></tr>
                         </table>

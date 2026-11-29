@@ -1,6 +1,16 @@
 /** @odoo-module **/
 
 // ─────────────────────────────────────────────────────────────────────────────
+// KEAMANAN
+// Semua data (nama, catatan, alamat, dll.) WAJIB lewat escapeHtml() sebelum masuk ke HTML:
+// popup, tooltip (termasuk formatter ECharts), tabel, label, dan innerHTML.
+// ─────────────────────────────────────────────────────────────────────────────
+export function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // DATE FORMAT
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -210,7 +220,7 @@ export function renderKabupatenSummaryMarkers(ctx, geoLayer, filters, countProp,
     renderSummaryMarkers(ctx, geoLayer, countProp, (props, polygonLayer) => {
         const tipeLabel = props.type === 'KOTA' ? 'Kota' : 'Kabupaten';
         ctx._updateBreadcrumb(mainBreadcrumb);
-        ctx._appendBreadcrumb(`<i class="fa ${appendIcon}"></i> ${tipeLabel} ${props.name}`);
+        ctx._appendBreadcrumb(`<i class="fa ${appendIcon}"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
         drillDownFn(ctx, props, polygonLayer, filters);
     });
 }
@@ -251,7 +261,7 @@ export async function loadModeComingSoon(ctx, label, color) {
                     const lbl = L.marker(bounds.getCenter(), {
                         icon: L.divIcon({
                             className: 'kabupaten-label',
-                            html: `<span>${feature.properties.name}</span>`,
+                            html: `<span>${escapeHtml(feature.properties.name)}</span>`,
                             iconSize: null,
                         }),
                         interactive: false,

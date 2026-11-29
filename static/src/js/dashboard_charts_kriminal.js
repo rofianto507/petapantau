@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { fmtTanggal, wibDateStartUtc, wibDateEndUtc } from "./dashboard_helpers";
 
 // ─── Internal render functions ────────────────────────────────────────────────
@@ -18,7 +20,7 @@ function _renderBarChart(ctx, names, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total Kriminalitas: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total Kriminalitas: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 10, bottom: 55, containLabel: true },
@@ -162,7 +164,7 @@ function _renderSubKatChart(ctx, names, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 10, bottom: 60, containLabel: true },
@@ -289,7 +291,7 @@ function _renderWaktuChart(ctx, labels, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 12, right: 12, top: 24, bottom: 36, containLabel: true },
@@ -486,7 +488,7 @@ function _renderWaktuSubKatChart(ctx, elRef, chartKey, lineColor, areaColorStart
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 20, bottom: 55, containLabel: true },
@@ -680,7 +682,7 @@ export async function updateKriminalCharts(ctx, mode) {
         const wilayah  = polresEl?.value ? (polresEl.options[polresEl.selectedIndex]?.text || 'Semua Wilayah') : 'Semua Wilayah';
         const titleEl = ctx.chartDonutTitleRef?.el;
         if (titleEl) {
-            titleEl.innerHTML = `<i class="fa fa-pie-chart"></i> Grafik Kriminalitas Berdasarkan Kategori (${wilayah})`;
+            titleEl.innerHTML = `<i class="fa fa-pie-chart"></i> Grafik Kriminalitas Berdasarkan Kategori (${escapeHtml(wilayah)})`;
         }
 
         // Pie chart (jenis TKP / lokasi kejahatan)
@@ -824,15 +826,15 @@ export async function updateKriminalTable(ctx, mode, page) {
             return `
                 <tr class="petapantau-table-row" data-id="${r.id}" style="cursor:pointer;">
                     <td class="petapantau-td">${offset + i + 1}</td>
-                    <td class="petapantau-td petapantau-td--mono">${r.no_lp || '-'}</td>
-                    <td class="petapantau-td">${r.jenis_lp || '-'}</td>
+                    <td class="petapantau-td petapantau-td--mono">${escapeHtml(r.no_lp || '-')}</td>
+                    <td class="petapantau-td">${escapeHtml(r.jenis_lp || '-')}</td>
                     <td class="petapantau-td" style="white-space:nowrap;">${fmtTanggal(r.tanggal_kejadian)}</td>
-                    <td class="petapantau-td petapantau-td--wrap" title="${(r.tempat_kejadian || '').replace(/"/g, '&quot;')}">${tkp}</td>
-                    <td class="petapantau-td">${kab}</td>
-                    <td class="petapantau-td">${kec}</td>
-                    <td class="petapantau-td">${kat}</td>
-                    <td class="petapantau-td">${subk}</td>
-                    <td class="petapantau-td"><span class="${statusClass}">${r.status_perkara || '-'}</span></td>
+                    <td class="petapantau-td petapantau-td--wrap" title="${escapeHtml(r.tempat_kejadian)}">${escapeHtml(tkp)}</td>
+                    <td class="petapantau-td">${escapeHtml(kab)}</td>
+                    <td class="petapantau-td">${escapeHtml(kec)}</td>
+                    <td class="petapantau-td">${escapeHtml(kat)}</td>
+                    <td class="petapantau-td">${escapeHtml(subk)}</td>
+                    <td class="petapantau-td"><span class="${statusClass}">${escapeHtml(r.status_perkara || '-')}</span></td>
                 </tr>`;
         }).join('');
 

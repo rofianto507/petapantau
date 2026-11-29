@@ -4,8 +4,9 @@
 
 import {
     TINGKAT_KONFLIK, VERIFIKASI_KONFLIK, STATUS_KONFLIK,
-    escapeHtml, fetchKonflik, inScope, highestFirst, openKonflik,
+    fetchKonflik, inScope, highestFirst, openKonflik,
 } from './dashboard_layer_konflik';
+import { escapeHtml } from './dashboard_helpers';
 
 const PAGE_SIZE = 10;
 const CATEGORY_COLORS = ['#8A6410', '#C99A2E', '#3D3022', '#B07F10', '#8C6A3A',

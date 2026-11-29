@@ -18,7 +18,7 @@
     function showToast(msg, type) {
         var t = document.getElementById('sp-toast');
         if (!t) return;
-        t.innerHTML = '<i class="fa fa-' + (type === 'success' ? 'check' : type === 'error' ? 'times' : 'info-circle') + '"></i> ' + msg;
+        t.innerHTML = '<i class="fa fa-' + (type === 'success' ? 'check' : type === 'error' ? 'times' : 'info-circle') + '"></i> ' + _esc(msg);
         t.className = 'sp-toast sp-toast--' + (type || 'info') + ' sp-toast--show';
         clearTimeout(t._timer);
         t._timer = setTimeout(function () { t.classList.remove('sp-toast--show'); }, 3500);
@@ -34,7 +34,7 @@
         overlay.innerHTML = ''
             + '<div class="sp-confirm-box">'
             +   '<div class="sp-confirm-icon"><i class="fa fa-exclamation-triangle"></i></div>'
-            +   '<div class="sp-confirm-msg">' + msg + '</div>'
+            +   '<div class="sp-confirm-msg">' + _esc(msg) + '</div>'
             +   '<div class="sp-confirm-actions">'
             +     '<button class="sp-btn-secondary sp-confirm-cancel">Batal</button>'
             +     '<button class="sp-btn-hapus sp-confirm-ok"><i class="fa fa-trash"></i> Hapus</button>'
@@ -72,7 +72,7 @@
 
     // ── Escape HTML ──────────────────────────────────────────────────────────
     function _esc(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     // ── Initials avatar ──────────────────────────────────────────────────────

@@ -69,7 +69,7 @@ access_lokasi_penting_viewer,lokasi_penting viewer,model_petapantau_lokasi_penti
 access_patroli_viewer,patroli viewer,model_petapantau_patroli,petapantau.group_viewer,1,0,0,0
 access_personel_patroli_viewer,personel_patroli viewer,model_petapantau_personel_patroli,petapantau.group_viewer,1,0,0,0
 access_lokasi_patroli_viewer,lokasi_patroli viewer,model_petapantau_lokasi_patroli,petapantau.group_viewer,1,0,0,0
-access_potensi_konflik_admin,potensi konflik admin,model_petapantau_potensi_konflik,petapantau.group_admin,1,1,1,1
+access_potensi_konflik_admin,potensi konflik admin,model_petapantau_potensi_konflik,petapantau.group_admin,1,1,1,0
 access_potensi_konflik_intel,potensi konflik intel,model_petapantau_potensi_konflik,petapantau.group_subdit_intel,1,1,1,0
 access_potensi_konflik_polres,potensi konflik polres,model_petapantau_potensi_konflik,petapantau.group_polres,1,1,1,0
 access_potensi_konflik_polsek,potensi konflik polsek,model_petapantau_potensi_konflik,petapantau.group_polsek,1,1,1,0
@@ -89,3 +89,7 @@ access_konflik_tingkat_wizard_admin,konflik tingkat wizard admin,model_petapanta
 access_konflik_tingkat_wizard_intel,konflik tingkat wizard intel,model_petapantau_konflik_tingkat_wizard,petapantau.group_subdit_intel,1,1,1,0
 access_konflik_tingkat_wizard_polres,konflik tingkat wizard polres,model_petapantau_konflik_tingkat_wizard,petapantau.group_polres,1,1,1,0
 access_konflik_tingkat_wizard_polsek,konflik tingkat wizard polsek,model_petapantau_konflik_tingkat_wizard,petapantau.group_polsek,1,1,1,0
+access_konflik_area_riwayat_admin,konflik area riwayat admin,model_petapantau_konflik_area_riwayat,petapantau.group_admin,1,0,0,0
+access_konflik_area_riwayat_intel,konflik area riwayat intel,model_petapantau_konflik_area_riwayat,petapantau.group_subdit_intel,1,0,0,0
+access_konflik_area_riwayat_polres,konflik area riwayat polres,model_petapantau_konflik_area_riwayat,petapantau.group_polres,1,0,0,0
+access_konflik_area_riwayat_polsek,konflik area riwayat polsek,model_petapantau_konflik_area_riwayat,petapantau.group_polsek,1,0,0,0

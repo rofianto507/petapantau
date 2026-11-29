@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { fmtTanggal, wibDateStartUtc, wibDateEndUtc } from "./dashboard_helpers";
 
 // ─── Bar chart: total per kabupaten ──────────────────────────────────────────
@@ -17,7 +19,7 @@ function _renderBencanaBarChart(ctx, names, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total Kejadian: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total Kejadian: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 10, bottom: 55, containLabel: true },
@@ -172,7 +174,7 @@ export async function updateBencanaCharts(ctx, mode) {
                     : kabupatenId
                         ? 'Kabupaten Terpilih'
                         : 'Semua Wilayah';
-            donutEl.innerHTML = `<i class="fa fa-pie-chart"></i> Bencana Berdasarkan Kategori (${loc})`;
+            donutEl.innerHTML = `<i class="fa fa-pie-chart"></i> Bencana Berdasarkan Kategori (${escapeHtml(loc)})`;
         }
 
         _renderBencanaDonutChart(ctx, donutData);
@@ -243,13 +245,13 @@ export async function updateBencanaTable(ctx, mode, page) {
             return `
                 <tr class="petapantau-table-row" data-id="${r.id}" style="cursor:pointer;">
                     <td class="petapantau-td">${offset + i + 1}</td>
-                    <td class="petapantau-td petapantau-td--mono">${r.code || '-'}</td>
-                    <td class="petapantau-td">${r.nama_bencana || '-'}</td>
+                    <td class="petapantau-td petapantau-td--mono">${escapeHtml(r.code || '-')}</td>
+                    <td class="petapantau-td">${escapeHtml(r.nama_bencana || '-')}</td>
                     <td class="petapantau-td" style="white-space:nowrap;">${fmtTanggal(r.tanggal_kejadian)}</td>
-                    <td class="petapantau-td">${kab}</td>
-                    <td class="petapantau-td">${kec}</td>
-                    <td class="petapantau-td">${kat}</td>
-                    <td class="petapantau-td"><span class="petapantau-badge petapantau-badge${cls}">${r.state || '-'}</span></td>
+                    <td class="petapantau-td">${escapeHtml(kab)}</td>
+                    <td class="petapantau-td">${escapeHtml(kec)}</td>
+                    <td class="petapantau-td">${escapeHtml(kat)}</td>
+                    <td class="petapantau-td"><span class="petapantau-badge petapantau-badge${cls}">${escapeHtml(r.state || '-')}</span></td>
                 </tr>`;
         }).join('');
 

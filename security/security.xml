@@ -523,5 +523,33 @@
         <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
     </record>
 
+    <record id="rule_konflik_area_riwayat_admin" model="ir.rule">
+        <field name="name">Konflik Area Riwayat: akses admin</field>
+        <field name="model_id" ref="model_petapantau_konflik_area_riwayat"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <record id="rule_konflik_area_riwayat_intel" model="ir.rule">
+        <field name="name">Konflik Area Riwayat: akses intel</field>
+        <field name="model_id" ref="model_petapantau_konflik_area_riwayat"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_intel'))]"/>
+    </record>
+
+    <record id="rule_konflik_area_riwayat_polres" model="ir.rule">
+        <field name="name">Konflik Area Riwayat: akses polres</field>
+        <field name="model_id" ref="model_petapantau_konflik_area_riwayat"/>
+        <field name="domain_force">[('konflik_id.pj_polres_id', '!=', False), ('konflik_id.pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+    </record>
+
+    <record id="rule_konflik_area_riwayat_polsek" model="ir.rule">
+        <field name="name">Konflik Area Riwayat: akses polsek</field>
+        <field name="model_id" ref="model_petapantau_konflik_area_riwayat"/>
+        <field name="domain_force">[('konflik_id.pj_polsek_id', '!=', False), ('konflik_id.pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+    </record>
+
     </data>
 </odoo>

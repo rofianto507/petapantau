@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { renderKabupatenSummaryMarkers, renderSummaryMarkers } from './dashboard_helpers';
 
 /**
@@ -110,7 +112,7 @@ async function _loadLokasiMarkers(ctx, domain) {
         const icon = L.divIcon({
             className: '',
             html: `<div class="petapantau-bencana-marker" style="border-color:${stateColor};">
-                       <i class="fa ${faIcon}" style="color:${stateColor};"></i>
+                       <i class="fa ${escapeHtml(faIcon)}" style="color:${stateColor};"></i>
                    </div>`,
             iconSize:   [24, 24],
             iconAnchor: [12, 12],
@@ -120,16 +122,16 @@ async function _loadLokasiMarkers(ctx, domain) {
         marker.bindPopup(`
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#8A6410;">
-                    <i class="fa ${faIcon}"></i>
-                    <strong>${r.code}</strong>
+                    <i class="fa ${escapeHtml(faIcon)}"></i>
+                    <strong>${escapeHtml(r.code)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-building"></i> Nama</td><td><strong>${r.nama_lokasi || '-'}</strong></td></tr>
-                        <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${kategori}</strong></td></tr>
-                        <tr><td><i class="fa fa-map"></i> Alamat</td><td><strong>${alamat}</strong></td></tr>
-                        <tr><td><i class="fa fa-phone"></i> Kontak</td><td><strong>${r.hp_kontak || '-'}</strong></td></tr>
-                        <tr><td><i class="fa fa-info-circle"></i> Keterangan</td><td><strong>${keterangan}</strong></td></tr>
+                        <tr><td><i class="fa fa-building"></i> Nama</td><td><strong>${escapeHtml(r.nama_lokasi || '-')}</strong></td></tr>
+                        <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${escapeHtml(kategori)}</strong></td></tr>
+                        <tr><td><i class="fa fa-map"></i> Alamat</td><td><strong>${escapeHtml(alamat)}</strong></td></tr>
+                        <tr><td><i class="fa fa-phone"></i> Kontak</td><td><strong>${escapeHtml(r.hp_kontak || '-')}</strong></td></tr>
+                        <tr><td><i class="fa fa-info-circle"></i> Keterangan</td><td><strong>${escapeHtml(keterangan)}</strong></td></tr>
                         <tr><td><i class="fa fa-flag"></i> Status</td><td><strong style="color:${stateColor};">${stateLabel}</strong></td></tr>
                     </table>
                 </div>
@@ -218,7 +220,7 @@ export async function loadModeLokasi(ctx) {
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -255,11 +257,11 @@ function _showLokasiKabupatenPopup(ctx, e, props, layer, filters) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#8A6410;">
                     <i class="fa fa-map-marker"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
                         <tr><td><i class="fa fa-list"></i> Kecamatan</td><td><strong>${props.jumlah_kecamatan} Kecamatan</strong></td></tr>
                         <tr><td><i class="fa fa-map-marker" style="color:#B07F10;"></i> Lokasi</td><td>${lokasiLabel}</td></tr>
                     </table>
@@ -279,7 +281,7 @@ function _showLokasiKabupatenPopup(ctx, e, props, layer, filters) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
                     ctx._updateBreadcrumb(`<i class="fa fa-map-marker"></i> Peta Lokasi Penting`);
-                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${tipeLabel} ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
                     drillDownLokasiKecamatan(ctx, props, layer, filters);
                 });
             }
@@ -353,7 +355,7 @@ export async function drillDownLokasiKecamatan(ctx, kabProps, kabLayer, filters)
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -368,7 +370,7 @@ export async function drillDownLokasiKecamatan(ctx, kabProps, kabLayer, filters)
 
         ctx.kecamatanLayerGroup.addLayer(geoLayer);
         renderSummaryMarkers(ctx, geoLayer, 'jumlah_lokasi', (props, polygonLayer) => {
-            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
             drillDownLokasiKelurahan(ctx, props, polygonLayer, filters, kabProps, kabLayer);
         });
         _addLokasiBackButton(ctx, 'kabupaten', { kabProps, kabLayer, filters });
@@ -396,11 +398,11 @@ function _showLokasiKecamatanPopup(ctx, e, props, layer, filters, kabProps, kabL
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#8A6410;">
                     <i class="fa fa-map"></i>
-                    <strong>Kec. ${props.name}</strong>
+                    <strong>Kec. ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
                         <tr><td><i class="fa fa-home"></i> Desa/Kel.</td><td><strong>${props.jumlah_desa} Desa/Kelurahan</strong></td></tr>
                         <tr><td><i class="fa fa-map-marker" style="color:#B07F10;"></i> Lokasi</td><td>${lokasiLabel}</td></tr>
                     </table>
@@ -419,7 +421,7 @@ function _showLokasiKecamatanPopup(ctx, e, props, layer, filters, kabProps, kabL
             if (btn) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
-                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
                     drillDownLokasiKelurahan(ctx, props, layer, filters, kabProps, kabLayer);
                 });
             }
@@ -492,7 +494,7 @@ export async function drillDownLokasiKelurahan(ctx, kecProps, kecLayer, filters,
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -530,12 +532,12 @@ function _showLokasiDesaPopup(ctx, e, props) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#8A6410;">
                     <i class="fa fa-home"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${tipeLabel}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${escapeHtml(tipeLabel)}</strong></td></tr>
                         <tr><td><i class="fa fa-map-marker" style="color:#B07F10;"></i> Lokasi</td><td>${lokasiLabel}</td></tr>
                     </table>
                 </div>

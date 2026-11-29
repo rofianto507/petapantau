@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 // lokasi_penting tidak punya tanggal_kejadian / sumber_dokumen_id,
 // jadi domain hanya pakai kabupaten_id, kategori_id, state.
 
@@ -18,7 +20,7 @@ function _renderLokasiBarChart(ctx, names, values) {
             textStyle: { color: '#26211A', fontSize: 12 },
             formatter: params => {
                 const p = params[0];
-                return `${p.name}<br/><b>Total Lokasi: ${p.value.toLocaleString('id-ID')}</b>`;
+                return `${escapeHtml(p.name)}<br/><b>Total Lokasi: ${p.value.toLocaleString('id-ID')}</b>`;
             },
         },
         grid: { left: 10, right: 16, top: 10, bottom: 55, containLabel: true },
@@ -164,7 +166,7 @@ export async function updateLokasiCharts(ctx, mode) {
                 : ctx.drillKabupatenId || kabupatenId
                     ? 'Kabupaten Terpilih'
                     : 'Semua Wilayah';
-            titleEl.innerHTML = `<i class="fa fa-pie-chart"></i> Lokasi Penting Berdasarkan Kategori (${loc})`;
+            titleEl.innerHTML = `<i class="fa fa-pie-chart"></i> Lokasi Penting Berdasarkan Kategori (${escapeHtml(loc)})`;
         }
         _renderLokasiDonutChart(ctx, donutData);
 
@@ -232,13 +234,13 @@ export async function updateLokasiTable(ctx, mode, page) {
             return `
                 <tr class="petapantau-table-row" data-id="${r.id}" style="cursor:pointer;">
                     <td class="petapantau-td">${offset + i + 1}</td>
-                    <td class="petapantau-td petapantau-td--mono">${r.code || '-'}</td>
-                    <td class="petapantau-td">${r.nama_lokasi || '-'}</td>
-                    <td class="petapantau-td petapantau-td--wrap" title="${(r.alamat_lengkap || '').replace(/"/g, '&quot;')}">${alamat}</td>
-                    <td class="petapantau-td">${kab}</td>
-                    <td class="petapantau-td">${kec}</td>
-                    <td class="petapantau-td">${kat}</td>
-                    <td class="petapantau-td"><span class="petapantau-badge petapantau-badge${cls}">${r.state || '-'}</span></td>
+                    <td class="petapantau-td petapantau-td--mono">${escapeHtml(r.code || '-')}</td>
+                    <td class="petapantau-td">${escapeHtml(r.nama_lokasi || '-')}</td>
+                    <td class="petapantau-td petapantau-td--wrap" title="${escapeHtml(r.alamat_lengkap)}">${escapeHtml(alamat)}</td>
+                    <td class="petapantau-td">${escapeHtml(kab)}</td>
+                    <td class="petapantau-td">${escapeHtml(kec)}</td>
+                    <td class="petapantau-td">${escapeHtml(kat)}</td>
+                    <td class="petapantau-td"><span class="petapantau-badge petapantau-badge${cls}">${escapeHtml(r.state || '-')}</span></td>
                 </tr>`;
         }).join('');
 

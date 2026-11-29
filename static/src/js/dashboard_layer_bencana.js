@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { initLokasiOverlay, updateLokasiOverlayMarkers } from './dashboard_overlay_lokasi';
 import { fmtTanggal, renderKabupatenSummaryMarkers, renderSummaryMarkers, wibDateStartUtc, wibDateEndUtc } from './dashboard_helpers';
 
@@ -142,7 +144,7 @@ async function _loadBencanaMarkers(ctx, domain, limit) {
         const icon = L.divIcon({
             className: '',
             html: `<div class="petapantau-bencana-marker" style="border-color:${stateColor};">
-                       <i class="fa ${faIcon}" style="color:${stateColor};"></i>
+                       <i class="fa ${escapeHtml(faIcon)}" style="color:${stateColor};"></i>
                    </div>`,
             iconSize:   [24, 24],
             iconAnchor: [12, 12],
@@ -152,8 +154,8 @@ async function _loadBencanaMarkers(ctx, domain, limit) {
         marker.bindPopup(`
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#3B2A16;">
-                    <i class="fa ${faIcon}"></i>
-                    <strong>${r.code}</strong>
+                    <i class="fa ${escapeHtml(faIcon)}"></i>
+                    <strong>${escapeHtml(r.code)}</strong>
                 </div>
                 <div id="bencana-foto-wrap-${r.id}" class="petapantau-popup-foto">
                     <div class="petapantau-popup-foto-spinner">
@@ -162,10 +164,10 @@ async function _loadBencanaMarkers(ctx, domain, limit) {
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-tag"></i> Nama</td><td><strong>${r.nama_bencana || '-'}</strong></td></tr>
+                        <tr><td><i class="fa fa-tag"></i> Nama</td><td><strong>${escapeHtml(r.nama_bencana || '-')}</strong></td></tr>
                         <tr><td><i class="fa fa-calendar"></i> Tanggal</td><td><strong>${tglKejadian}</strong></td></tr>
-                        <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${kategori}</strong></td></tr>
-                        <tr><td><i class="fa fa-info-circle"></i> Penyebab</td><td><strong>${penyebab}</strong></td></tr>
+                        <tr><td><i class="fa fa-list"></i> Kategori</td><td><strong>${escapeHtml(kategori)}</strong></td></tr>
+                        <tr><td><i class="fa fa-info-circle"></i> Penyebab</td><td><strong>${escapeHtml(penyebab)}</strong></td></tr>
                         <tr><td><i class="fa fa-flag"></i> Status</td><td><strong style="color:${stateColor};">${stateLabel}</strong></td></tr>
                     </table>
                 </div>
@@ -274,7 +276,7 @@ export async function loadModeBencana(ctx) {
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -313,12 +315,12 @@ function _showBencanaKabupatenPopup(ctx, e, props, layer, filters) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#5C4000;">
                     <i class="fa fa-bolt"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                         <tr><td><i class="fa fa-list"></i> Kecamatan</td><td><strong>${props.jumlah_kecamatan} Kecamatan</strong></td></tr>
                         <tr><td><i class="fa fa-bolt" style="color:#8A6410;"></i> Kejadian</td><td>${kasusLabel}</td></tr>
                     </table>
@@ -338,7 +340,7 @@ function _showBencanaKabupatenPopup(ctx, e, props, layer, filters) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
                     ctx._updateBreadcrumb(`<i class="fa fa-bolt"></i> Peta Bencana`);
-                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${tipeLabel} ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map-marker"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
                     drillDownBencanaKecamatan(ctx, props, layer, filters);
                 });
             }
@@ -412,7 +414,7 @@ export async function drillDownBencanaKecamatan(ctx, kabProps, kabLayer, filters
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -427,7 +429,7 @@ export async function drillDownBencanaKecamatan(ctx, kabProps, kabLayer, filters
 
         ctx.kecamatanLayerGroup.addLayer(geoLayer);
         renderSummaryMarkers(ctx, geoLayer, 'jumlah_kasus', (props, polygonLayer) => {
-            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
             drillDownBencanaKelurahan(ctx, props, polygonLayer, filters, kabProps, kabLayer);
         });
         _addBencanaBackButton(ctx, 'kabupaten', { kabProps, kabLayer, filters });
@@ -456,12 +458,12 @@ function _showBencanaKecamatanPopup(ctx, e, props, layer, filters, kabProps, kab
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#8A6410;">
                     <i class="fa fa-map"></i>
-                    <strong>Kec. ${props.name}</strong>
+                    <strong>Kec. ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                         <tr><td><i class="fa fa-home"></i> Desa/Kel.</td><td><strong>${props.jumlah_desa} Desa/Kelurahan</strong></td></tr>
                         <tr><td><i class="fa fa-bolt" style="color:#8A6410;"></i> Kejadian</td><td>${kasusLabel}</td></tr>
                     </table>
@@ -480,7 +482,7 @@ function _showBencanaKecamatanPopup(ctx, e, props, layer, filters, kabProps, kab
             if (btn) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
-                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
                     drillDownBencanaKelurahan(ctx, props, layer, filters, kabProps, kabLayer);
                 });
             }
@@ -553,7 +555,7 @@ export async function drillDownBencanaKelurahan(ctx, kecProps, kecLayer, filters
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -592,13 +594,13 @@ function _showBencanaDesaPopup(ctx, e, props, filters) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#5C4000;">
                     <i class="fa fa-home"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${tipeLabel}</strong></td></tr>
-                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${_periodeLabel(filters)}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${escapeHtml(tipeLabel)}</strong></td></tr>
+                        <tr><td><i class="fa fa-calendar"></i> Periode</td><td><strong>${escapeHtml(_periodeLabel(filters))}</strong></td></tr>
                         <tr><td><i class="fa fa-bolt" style="color:#8A6410;"></i> Kejadian</td><td>${kasusLabel}</td></tr>
                     </table>
                 </div>

@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 /**
  * Peta Potensi Konflik
  *
@@ -25,12 +27,6 @@ const LEVELS = {
     kecamatan: { model: 'petapantau.kecamatan', key: 'kecamatan_id', group: 'kecamatanLayerGroup', labels: 'kecamatanLabelGroup' },
     desa:      { model: 'petapantau.desa',      key: 'desa_id',      group: 'desaLayerGroup',      labels: 'desaLabelGroup' },
 };
-
-// Semua teks isian pengguna harus lewat sini sebelum masuk ke HTML
-export function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g,
-        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
 export function konflikFilters(ctx) {
     const verifikasi = ctx.filterVerifikasi?.el?.value || '';

@@ -5,7 +5,7 @@
             <field name="name">potensi_konflik.list.petapantau</field>
             <field name="model">petapantau.potensi_konflik</field>
             <field name="arch" type="xml">
-                <list string="Potensi Konflik">
+                <list string="Potensi Konflik" delete="0">
                     <field name="code"/>
                     <field name="name"/>
                     <field name="kategori_id"/>
@@ -41,6 +41,8 @@
                     <filter string="Memanas" name="filter_memanas" domain="[('tingkat', '=', 'MEMANAS')]"/>
                     <separator/>
                     <filter string="Belum Diverifikasi" name="filter_belum_verifikasi" domain="[('verifikasi', '=', 'BELUM')]"/>
+                    <separator/>
+                    <filter string="Diarsipkan" name="filter_arsip" domain="[('active', '=', False)]"/>
                     <group>
                         <filter string="Tingkat" name="groupby_tingkat" context="{'group_by': 'tingkat'}"/>
                         <filter string="Kategori" name="groupby_kategori" context="{'group_by': 'kategori_id'}"/>
@@ -54,7 +56,7 @@
             <field name="name">potensi_konflik.form.petapantau</field>
             <field name="model">petapantau.potensi_konflik</field>
             <field name="arch" type="xml">
-                <form string="Potensi Konflik">
+                <form string="Potensi Konflik" delete="0">
                     <header>
                         <button name="action_ubah_tingkat" string="Ubah Tingkat" type="object"
                                 class="btn-primary" invisible="not id"/>
@@ -67,6 +69,8 @@
                         <field name="status_penanganan" widget="statusbar" options="{'clickable': '1'}"/>
                     </header>
                     <sheet>
+                        <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                        <field name="active" invisible="1"/>
                         <field name="ui_is_verifikator" invisible="1"/>
                         <field name="ui_is_polres" invisible="1"/>
                         <field name="ui_is_polsek" invisible="1"/>
@@ -123,6 +127,37 @@
                                         <field name="alasan"/>
                                         <field name="user_id"/>
                                     </list>
+                                </field>
+                            </page>
+                            <page string="Riwayat Area" name="riwayat_area">
+                                <p class="text-muted">Tercatat otomatis setiap kali bentuk area diubah. Klik baris untuk membandingkan.</p>
+                                <field name="area_riwayat_ids" readonly="1">
+                                    <list>
+                                        <field name="tanggal"/>
+                                        <field name="user_id"/>
+                                        <field name="luas_lama"/>
+                                        <field name="luas_baru"/>
+                                        <field name="wilayah_lama"/>
+                                        <field name="wilayah_baru"/>
+                                    </list>
+                                    <form string="Perubahan Area">
+                                        <group>
+                                            <field name="tanggal"/>
+                                            <field name="user_id"/>
+                                        </group>
+                                        <separator string="Sebelum"/>
+                                        <group>
+                                            <field name="luas_lama"/>
+                                            <field name="wilayah_lama"/>
+                                        </group>
+                                        <field name="area_lama" widget="area_draw" readonly="1" nolabel="1"/>
+                                        <separator string="Sesudah"/>
+                                        <group>
+                                            <field name="luas_baru"/>
+                                            <field name="wilayah_baru"/>
+                                        </group>
+                                        <field name="area_baru" widget="area_draw" readonly="1" nolabel="1"/>
+                                    </form>
                                 </field>
                             </page>
                         </notebook>

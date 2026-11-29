@@ -31,6 +31,8 @@ class PotensiKonflik(models.Model):
     _rec_name = 'name'
 
     code = fields.Char('Kode', readonly=True, copy=False, default='New')
+    # Isu tidak dapat dihapus, hanya diarsipkan, agar jejaknya tidak hilang
+    active = fields.Boolean('Aktif', default=True, copy=False, tracking=True)
     name = fields.Char('Judul Isu', required=True, tracking=True)
     kategori_id = fields.Many2one('petapantau.kategori_konflik', string='Kategori',
                                   required=True, tracking=True)
@@ -75,6 +77,8 @@ class PotensiKonflik(models.Model):
 
     riwayat_ids = fields.One2many('petapantau.konflik_riwayat', 'konflik_id',
                                   string='Riwayat Tingkat', readonly=True)
+    area_riwayat_ids = fields.One2many('petapantau.konflik_area_riwayat', 'konflik_id',
+                                       string='Riwayat Area', readonly=True)
 
     # Penentu tampilan form sesuai peran pengguna
     ui_is_verifikator = fields.Boolean(compute='_compute_ui_role')
@@ -341,6 +345,8 @@ class PotensiKonflik(models.Model):
     def create(self, vals_list):
         verifikator = self._is_verifikator()
         for vals in vals_list:
+            if not verifikator and not vals.get('active', True):
+                raise AccessError('Hanya Admin atau Subdit Satintel yang boleh mengarsipkan isu.')
             if not verifikator and vals.get('verifikasi', 'BELUM') != 'BELUM':
                 raise AccessError('Hanya Admin atau Subdit Satintel yang boleh memverifikasi.')
             level = vals.get('level_pj') or self.default_get(['level_pj']).get('level_pj')
@@ -358,6 +364,17 @@ class PotensiKonflik(models.Model):
         verifikator = self._is_verifikator()
         if not verifikator and 'verifikasi' in vals and any(r.verifikasi != vals['verifikasi'] for r in self):
             raise AccessError('Hanya Admin atau Subdit Satintel yang boleh mengubah status verifikasi.')
+
+        if not verifikator and 'active' in vals and any(r.active != bool(vals['active']) for r in self):
+            raise AccessError('Hanya Admin atau Subdit Satintel yang boleh mengarsipkan atau memulihkan isu.')
+
+        # Simpan keadaan area sebelum diubah, untuk riwayat area
+        area_sebelum = {}
+        if 'area_geojson' in vals:
+            area_sebelum = {
+                r.id: (r.area_geojson, r.luas_ha, r.wilayah_ringkas)
+                for r in self if not self._same_area(r.area_geojson, vals['area_geojson'])
+            }
 
         old_tingkat = {rec.id: rec.tingkat for rec in self}
         tingkat_berubah = 'tingkat' in vals and any(t != vals['tingkat'] for t in old_tingkat.values())
@@ -384,11 +401,39 @@ class PotensiKonflik(models.Model):
             self.check_access('write')
         if {'area_geojson', 'level_pj', 'pj_polres_id', 'pj_polsek_id'} & vals.keys():
             self._sync_wilayah()
+        if area_sebelum:
+            self.browse(area_sebelum)._log_area(area_sebelum)
         if batal_verifikasi:
             super(PotensiKonflik, batal_verifikasi).write({'verifikasi': 'BELUM'})
         if tingkat_berubah:
             self._log_tingkat(old_tingkat, alasan)
         return result
+
+    @staticmethod
+    def _same_area(old, new):
+        try:
+            return json.loads(old or 'null') == json.loads(new or 'null')
+        except ValueError:
+            return old == new
+
+    def _log_area(self, sebelum):
+        # Dibuat dengan sudo: pengguna hanya punya hak baca atas riwayat
+        self.env['petapantau.konflik_area_riwayat'].sudo().create([{
+            'konflik_id': rec.id,
+            'user_id': self.env.uid,
+            'area_lama': sebelum[rec.id][0],
+            'luas_lama': sebelum[rec.id][1],
+            'wilayah_lama': sebelum[rec.id][2],
+            'area_baru': rec.area_geojson,
+            'luas_baru': rec.sudo().luas_ha,
+            'wilayah_baru': rec.sudo().wilayah_ringkas,
+        } for rec in self])
+
+    @api.ondelete(at_uninstall=False)
+    def _block_delete(self):
+        # Pengecualian hanya untuk proses sistem (superuser), mis. membersihkan data demo lewat shell
+        if not self.env.su:
+            raise UserError('Isu potensi konflik tidak dapat dihapus. Gunakan Arsipkan agar riwayatnya tetap ada.')
 
     def _log_tingkat(self, old_tingkat, alasan):
         self.env['petapantau.konflik_riwayat'].sudo().create([{
@@ -474,6 +519,23 @@ class KonflikRiwayat(models.Model):
     tingkat_baru = fields.Selection(TINGKAT, string='Menjadi', required=True)
     alasan = fields.Text('Alasan', required=True)
     user_id = fields.Many2one('res.users', string='Oleh')
+
+
+class KonflikAreaRiwayat(models.Model):
+    _name = 'petapantau.konflik_area_riwayat'
+    _description = 'Potensi Konflik: Riwayat Perubahan Area'
+    _order = 'tanggal desc, id desc'
+    _rec_name = 'tanggal'
+
+    konflik_id = fields.Many2one('petapantau.potensi_konflik', required=True, ondelete='cascade', index=True)
+    tanggal = fields.Datetime('Waktu', required=True, default=fields.Datetime.now)
+    user_id = fields.Many2one('res.users', string='Diubah Oleh')
+    area_lama = fields.Text('Area Sebelumnya')
+    area_baru = fields.Text('Area Sesudahnya')
+    luas_lama = fields.Float('Luas Sebelum (ha)', digits=(12, 2))
+    luas_baru = fields.Float('Luas Sesudah (ha)', digits=(12, 2))
+    wilayah_lama = fields.Char('Wilayah Sebelum')
+    wilayah_baru = fields.Char('Wilayah Sesudah')
 
 
 class KategoriKonflik(models.Model):

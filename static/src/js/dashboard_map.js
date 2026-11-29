@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
 
-import { initFilters, wibDateStartUtc, wibDateEndUtc } from "./dashboard_helpers";
+import { initFilters, wibDateStartUtc, wibDateEndUtc, escapeHtml } from "./dashboard_helpers";
 import { loadKabupatenLayer } from "./dashboard_layer_umum";
 import { loadModeKriminal, removeKriminalLegend } from "./dashboard_layer_kriminal";
 import { loadModeLalin, removeLalinLegend } from "./dashboard_layer_lalin";
@@ -563,7 +563,7 @@ export class DashboardMap extends Component {
         const hasDateFilter   = !['umum', 'lokasi', 'konflik'].includes(mode);
 
         const chip = (icon, text) =>
-            `<span class="petapantau-filter-summary-chip"><i class="fa ${icon}"></i>${text}</span>`;
+            `<span class="petapantau-filter-summary-chip"><i class="fa ${icon}"></i>${escapeHtml(text)}</span>`;
         const sep  = () => `<span class="petapantau-filter-summary-sep">•</span>`;
         const fmt  = d => { const [y,m,day] = d.split('-'); return `${day}/${m}/${y}`; };
 
@@ -686,12 +686,12 @@ export class DashboardMap extends Component {
                 : firstTrunc;
             const uid       = 'sd-' + Math.random().toString(36).slice(2, 7);
 
-            const toggleHtml = `<button class="petapantau-sumber-toggle" id="${uid}-btn" title="${joined}"><i class="fa fa-chevron-down"></i></button>`;
+            const toggleHtml = `<button class="petapantau-sumber-toggle" id="${uid}-btn" title="${escapeHtml(joined)}"><i class="fa fa-chevron-down"></i></button>`;
             const moreButton = hasMore ? toggleHtml : '';
             el.innerHTML = `
                 <i class="fa fa-file-text-o"></i>
                 <span class="petapantau-sumber-label">Sumber:</span>
-                <span class="petapantau-sumber-text" id="${uid}-text">${shortTxt}</span>
+                <span class="petapantau-sumber-text" id="${uid}-text">${escapeHtml(shortTxt)}</span>
                 ${moreButton}
             `;
 

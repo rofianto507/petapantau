@@ -1,5 +1,7 @@
 ﻿/** @odoo-module **/
 
+import { escapeHtml } from './dashboard_helpers';
+
 import { KRIMINAL_COLORS, getKriminalColor } from './dashboard_layer_kriminal';
 import { renderKabupatenSummaryMarkers, renderSummaryMarkers, fmtTanggalJam, wibDateStartUtc, wibDateEndUtc } from './dashboard_helpers';
 
@@ -218,10 +220,10 @@ async function _loadPatroliMarkers(ctx, filters, geoConditions = []) {
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-binoculars"></i> Patroli</td><td><strong>${patroli}</strong></td></tr>
+                        <tr><td><i class="fa fa-binoculars"></i> Patroli</td><td><strong>${escapeHtml(patroli)}</strong></td></tr>
                         <tr><td><i class="fa fa-calendar"></i> Tanggal</td><td><strong>${_fmtDt(r.tanggal)}</strong></td></tr>
                         <tr><td><i class="fa fa-map-pin"></i> Lat/Lng</td><td><strong>${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}</strong></td></tr>
-                        <tr><td><i class="fa fa-sticky-note-o"></i> Catatan</td><td><strong>${r.catatan || '-'}</strong></td></tr>
+                        <tr><td><i class="fa fa-sticky-note-o"></i> Catatan</td><td><strong>${escapeHtml(r.catatan || '-')}</strong></td></tr>
                     </table>
                 </div>
                 ${detailFooter}
@@ -386,7 +388,7 @@ export async function loadModePatroli(ctx) {
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -428,11 +430,11 @@ function _showPatroliKabupatenPopup(ctx, e, props, layer, filters) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#26211A;">
                     <i class="fa fa-binoculars"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
                         <tr><td><i class="fa fa-list"></i> Kecamatan</td><td><strong>${props.jumlah_kecamatan} Kecamatan</strong></td></tr>
                         <tr><td><i class="fa fa-exclamation-triangle" style="color:#B07F10;"></i> Kriminalitas</td><td>${krimLabel}</td></tr>
                         <tr><td><i class="fa fa-binoculars" style="color:#1D1A15;"></i> Patroli</td><td>${ptLabel}</td></tr>
@@ -453,7 +455,7 @@ function _showPatroliKabupatenPopup(ctx, e, props, layer, filters) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
                     ctx._updateBreadcrumb(`<i class="fa fa-binoculars"></i> Peta Patroli`);
-                    ctx._appendBreadcrumb(`<i class="fa fa-binoculars"></i> ${tipeLabel} ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-binoculars"></i> ${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}`);
                     drillDownPatroliKecamatan(ctx, props, layer, filters);
                 });
             }
@@ -537,7 +539,7 @@ export async function drillDownPatroliKecamatan(ctx, kabProps, kabLayer, filters
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -553,7 +555,7 @@ export async function drillDownPatroliKecamatan(ctx, kabProps, kabLayer, filters
         ctx.kecamatanLayerGroup.addLayer(geoLayer);
         if (ctx._patroliPolylineLayer) ctx._patroliPolylineLayer.clearLayers();
         renderSummaryMarkers(ctx, geoLayer, 'jumlah_patroli', (props, polygonLayer) => {
-            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+            ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
             drillDownPatroliKelurahan(ctx, props, polygonLayer, filters, kabProps, kabLayer);
         });
         _addPatroliBackButton(ctx, 'kabupaten', { kabProps, kabLayer, filters });
@@ -585,11 +587,11 @@ function _showPatroliKecamatanPopup(ctx, e, props, layer, filters, kabProps, kab
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#26211A;">
                     <i class="fa fa-map"></i>
-                    <strong>Kec. ${props.name}</strong>
+                    <strong>Kec. ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
                         <tr><td><i class="fa fa-home"></i> Desa/Kel.</td><td><strong>${props.jumlah_desa} Desa/Kelurahan</strong></td></tr>
                         <tr><td><i class="fa fa-exclamation-triangle" style="color:#B07F10;"></i> Kriminalitas</td><td>${krimLabel}</td></tr>
                         <tr><td><i class="fa fa-binoculars" style="color:#1D1A15;"></i> Patroli</td><td>${ptLabel}</td></tr>
@@ -609,7 +611,7 @@ function _showPatroliKecamatanPopup(ctx, e, props, layer, filters, kabProps, kab
             if (btn) {
                 btn.addEventListener('click', () => {
                     ctx.map.closePopup();
-                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${props.name}`);
+                    ctx._appendBreadcrumb(`<i class="fa fa-map"></i> Kec. ${escapeHtml(props.name)}`);
                     drillDownPatroliKelurahan(ctx, props, layer, filters, kabProps, kabLayer);
                 });
             }
@@ -692,7 +694,7 @@ export async function drillDownPatroliKelurahan(ctx, kecProps, kecLayer, filters
                 layer.on('add', () => {
                     const bounds = layer.getBounds();
                     const label = L.marker(bounds.getCenter(), {
-                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${props.name}</span>`, iconSize: null }),
+                        icon: L.divIcon({ className: 'kabupaten-label', html: `<span>${escapeHtml(props.name)}</span>`, iconSize: null }),
                         interactive: false, zIndexOffset: -100,
                     });
                     label._polygonBounds = bounds;
@@ -734,12 +736,12 @@ function _showPatroliDesaPopup(ctx, e, props) {
             <div class="petapantau-popup">
                 <div class="petapantau-popup-header" style="background:#26211A;">
                     <i class="fa fa-home"></i>
-                    <strong>${tipeLabel} ${props.name}</strong>
+                    <strong>${escapeHtml(tipeLabel)} ${escapeHtml(props.name)}</strong>
                 </div>
                 <div class="petapantau-popup-body">
                     <table>
-                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${props.code}</strong></td></tr>
-                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${tipeLabel}</strong></td></tr>
+                        <tr><td><i class="fa fa-barcode"></i> Kode</td><td><strong>${escapeHtml(props.code)}</strong></td></tr>
+                        <tr><td><i class="fa fa-tag"></i> Tipe</td><td><strong>${escapeHtml(tipeLabel)}</strong></td></tr>
                         <tr><td><i class="fa fa-exclamation-triangle" style="color:#B07F10;"></i> Kriminalitas</td><td>${krimLabel}</td></tr>
                         <tr><td><i class="fa fa-binoculars" style="color:#1D1A15;"></i> Patroli</td><td>${ptLabel}</td></tr>
                     </table>
