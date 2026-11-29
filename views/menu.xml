@@ -65,6 +65,14 @@
             sequence="2"/>
 
         <menuitem
+            id="menu_antrean_verifikasi_konflik"
+            name="Antrean Verifikasi Konflik"
+            parent="menu_petapantau_maps"
+            action="action_petapantau_antrean_verifikasi"
+            groups="petapantau.group_admin,petapantau.group_subdit_intel"
+            sequence="2"/>
+
+        <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"
             parent="menu_petapantau_maps"
@@ -192,6 +200,13 @@
             action="action_petapantau_sub_status_perkara"
             groups="petapantau.group_admin"
             sequence="170"/>
+        <menuitem
+            id="menu_config_jenis_tindakan"
+            name="Jenis Tindakan Konflik"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_jenis_tindakan"
+            groups="petapantau.group_admin"
+            sequence="186"/>
         <menuitem
             id="menu_config_kategori_konflik"
             name="Kategori Potensi Konflik"

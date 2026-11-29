@@ -4,7 +4,7 @@
 
 import {
     TINGKAT_KONFLIK, VERIFIKASI_KONFLIK, STATUS_KONFLIK,
-    fetchKonflik, inScope, highestFirst, openKonflik,
+    fetchKonflik, inScope, highestFirst, openKonflik, konflikFlags,
 } from './dashboard_layer_konflik';
 import { escapeHtml } from './dashboard_helpers';
 
@@ -31,6 +31,10 @@ export async function konflikKpiCards(ctx) {
             items.filter((it) => it.tingkat === 'MEMANAS')),
         card('fa-question-circle', '#1D1A15', 'Belum Diverifikasi',
             items.filter((it) => it.verifikasi === 'BELUM')),
+        card('fa-hourglass-end', TINGKAT_KONFLIK.KRISIS.color, 'Isu Terlantar',
+            items.filter((it) => it.terlantar)),
+        card('fa-calendar-times-o', TINGKAT_KONFLIK.MEMANAS.color, 'Isu Lewat Tenggat',
+            items.filter((it) => it.tindakan_terlambat)),
     ];
 }
 
@@ -131,6 +135,11 @@ export function disposeKonflikCharts(ctx) {
 }
 
 // ── Tabel ────────────────────────────────────────────────────────────────────
+function _activityCell(it) {
+    const age = it.hari_tanpa_aktivitas ? `${it.hari_tanpa_aktivitas} hari lalu` : 'Hari ini';
+    return `${age} ${konflikFlags(it)}`;
+}
+
 export async function updateKonflikTable(ctx, mode, page) {
     const row = ctx.tableKonflikRowRef?.el;
     const body = ctx.tableKonflikBodyRef?.el;
@@ -157,7 +166,7 @@ export async function updateKonflikTable(ctx, mode, page) {
     ctx._konflikPage = current;
     const offset = (current - 1) * PAGE_SIZE;
     const headers = ['#', 'Kode', 'Judul Isu', 'Kategori', 'Tingkat', 'Verifikasi', 'Penanganan',
-                     'Penanggung Jawab', 'Wilayah'];
+                     'Penanggung Jawab', 'Aktivitas Terakhir', 'Wilayah'];
     const rows = items.slice(offset, offset + PAGE_SIZE).map((it, i) => `
         <tr class="petapantau-table-row" data-id="${it.id}" style="cursor:pointer;">
             <td class="petapantau-td">${offset + i + 1}</td>
@@ -169,6 +178,7 @@ export async function updateKonflikTable(ctx, mode, page) {
             <td class="petapantau-td">${VERIFIKASI_KONFLIK[it.verifikasi]}</td>
             <td class="petapantau-td">${STATUS_KONFLIK[it.status]}</td>
             <td class="petapantau-td">${escapeHtml(it.penanggung_jawab)}</td>
+            <td class="petapantau-td">${_activityCell(it)}</td>
             <td class="petapantau-td petapantau-td--wrap">${escapeHtml(it.wilayah_ringkas)}</td>
         </tr>`).join('');
 

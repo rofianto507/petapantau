@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO PENANGANAN POTENSI KONFLIK - seluruhnya rekaan.
+    Sengaja berisi contoh isu terlantar (04, 07, 12) dan tindakan lewat tenggat (05, 07).
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="demo_konflik_kembang_01" model="petapantau.konflik_perkembangan">
+            <field name="konflik_id" ref="demo_konflik_01"/>
+            <field name="tanggal" eval="(DateTime.now() - relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="uraian">Data demo - pertemuan awal antar pihak, belum ada kesepakatan.</field>
+        </record>
+        <record id="demo_konflik_kembang_02" model="petapantau.konflik_perkembangan">
+            <field name="konflik_id" ref="demo_konflik_04"/>
+            <field name="tanggal" eval="(DateTime.now() - relativedelta(days=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="uraian">Data demo - situasi dilaporkan masih tegang.</field>
+        </record>
+        <record id="demo_konflik_kembang_03" model="petapantau.konflik_perkembangan">
+            <field name="konflik_id" ref="demo_konflik_13"/>
+            <field name="tanggal" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="uraian">Data demo - koordinasi lintas wilayah dimulai.</field>
+        </record>
+        <record id="demo_konflik_kembang_04" model="petapantau.konflik_perkembangan">
+            <field name="konflik_id" ref="demo_konflik_12"/>
+            <field name="tanggal" eval="(DateTime.now() - relativedelta(days=20)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="uraian">Data demo - menunggu data pendukung.</field>
+        </record>
+
+        <record id="demo_konflik_tindakan_01" model="petapantau.konflik_tindakan">
+            <field name="konflik_id" ref="demo_konflik_01"/>
+            <field name="jenis_id" ref="jenis_tindakan_mediasi"/>
+            <field name="name">Data demo - mediasi lanjutan</field>
+            <field name="pelaksana">Unit demo</field>
+            <field name="tenggat" eval="(DateTime.today() + relativedelta(days=5)).strftime('%Y-%m-%d')"/>
+            <field name="status">BERJALAN</field>
+        </record>
+        <record id="demo_konflik_tindakan_02" model="petapantau.konflik_tindakan">
+            <field name="konflik_id" ref="demo_konflik_05"/>
+            <field name="jenis_id" ref="jenis_tindakan_koordinasi"/>
+            <field name="name">Data demo - koordinasi dengan instansi terkait</field>
+            <field name="pelaksana">Unit demo</field>
+            <field name="tenggat" eval="(DateTime.today() - relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+            <field name="status">RENCANA</field>
+        </record>
+        <record id="demo_konflik_tindakan_03" model="petapantau.konflik_tindakan">
+            <field name="konflik_id" ref="demo_konflik_07"/>
+            <field name="jenis_id" ref="jenis_tindakan_sambang"/>
+            <field name="name">Data demo - sambang warga</field>
+            <field name="pelaksana">Unit demo</field>
+            <field name="tenggat" eval="(DateTime.today() - relativedelta(days=9)).strftime('%Y-%m-%d')"/>
+            <field name="status">BERJALAN</field>
+        </record>
+        <record id="demo_konflik_tindakan_04" model="petapantau.konflik_tindakan">
+            <field name="konflik_id" ref="demo_konflik_13"/>
+            <field name="jenis_id" ref="jenis_tindakan_pengamanan"/>
+            <field name="name">Data demo - pengamanan lokasi</field>
+            <field name="pelaksana">Unit demo</field>
+            <field name="tenggat" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+            <field name="status">BERJALAN</field>
+        </record>
+    </data>
+</odoo>

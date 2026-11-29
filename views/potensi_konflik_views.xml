@@ -20,6 +20,9 @@
                            decoration-muted="verifikasi == 'TIDAK_TERBUKTI'"/>
                     <field name="status_penanganan"/>
                     <field name="pj_label"/>
+                    <field name="hari_tanpa_aktivitas" optional="show"/>
+                    <field name="terlantar" widget="boolean" optional="show"/>
+                    <field name="tindakan_terlambat" optional="show"/>
                     <field name="wilayah_ringkas" optional="show"/>
                     <field name="tanggal_identifikasi" optional="show"/>
                     <field name="luas_ha" optional="hide"/>
@@ -42,6 +45,10 @@
                     <separator/>
                     <filter string="Belum Diverifikasi" name="filter_belum_verifikasi" domain="[('verifikasi', '=', 'BELUM')]"/>
                     <separator/>
+                    <filter string="Terlantar" name="filter_terlantar" domain="[('terlantar', '=', True)]"/>
+                    <filter string="Ada Tindakan Terlambat" name="filter_tindakan_terlambat"
+                            domain="[('ada_tindakan_terlambat', '=', True)]"/>
+                    <separator/>
                     <filter string="Diarsipkan" name="filter_arsip" domain="[('active', '=', False)]"/>
                     <group>
                         <filter string="Tingkat" name="groupby_tingkat" context="{'group_by': 'tingkat'}"/>
@@ -60,6 +67,8 @@
                     <header>
                         <button name="action_ubah_tingkat" string="Ubah Tingkat" type="object"
                                 class="btn-primary" invisible="not id"/>
+                        <button name="action_catat_perkembangan" string="Catat Perkembangan" type="object"
+                                class="btn-primary" invisible="not id"/>
                         <button name="action_verifikasi" string="Verifikasi" type="object" class="btn-secondary"
                                 invisible="not id or not ui_is_verifikator or verifikasi == 'TERVERIFIKASI'"/>
                         <button name="action_tidak_terbukti" string="Tidak Terbukti" type="object" class="btn-secondary"
@@ -74,6 +83,13 @@
                         <field name="ui_is_verifikator" invisible="1"/>
                         <field name="ui_is_polres" invisible="1"/>
                         <field name="ui_is_polsek" invisible="1"/>
+                        <field name="terlantar" invisible="1"/>
+                        <div class="alert alert-warning" role="alert" invisible="not terlantar">
+                            Isu terlantar: <field name="hari_tanpa_aktivitas" class="oe_inline"/> hari tanpa aktivitas penanganan.
+                        </div>
+                        <div class="alert alert-danger" role="alert" invisible="not tindakan_terlambat">
+                            <field name="tindakan_terlambat" class="oe_inline"/> tindakan melewati tenggat.
+                        </div>
                         <div class="oe_title">
                             <div class="text-muted"><field name="code" readonly="1"/></div>
                             <h1><field name="name" placeholder="Judul isu"/></h1>
@@ -87,6 +103,11 @@
                                        decoration-warning="verifikasi == 'BELUM'"
                                        decoration-success="verifikasi == 'TERVERIFIKASI'"
                                        decoration-muted="verifikasi == 'TIDAK_TERBUKTI'"/>
+                            </group>
+                            <group string="Keputusan Verifikasi" invisible="not diverifikasi_oleh and not catatan_verifikasi">
+                                <field name="diverifikasi_oleh" options="{'no_open': True}"/>
+                                <field name="tanggal_verifikasi"/>
+                                <field name="catatan_verifikasi" invisible="not catatan_verifikasi"/>
                             </group>
                             <group string="Penanggung Jawab">
                                 <field name="level_pj" readonly="ui_is_polsek" force_save="1"/>
@@ -117,6 +138,35 @@
                                     <field name="pemicu"/>
                                     <field name="sumber_informasi"/>
                                 </group>
+                            </page>
+                            <page string="Perkembangan" name="perkembangan">
+                                <p class="text-muted">Tambahkan lewat tombol "Catat Perkembangan". Catatan tidak dapat diubah atau dihapus.
+                                    Aktivitas terakhir: <field name="terakhir_aktivitas" class="oe_inline" readonly="1"/></p>
+                                <field name="perkembangan_ids" readonly="1">
+                                    <list>
+                                        <field name="tanggal"/>
+                                        <field name="uraian"/>
+                                        <field name="user_id"/>
+                                        <field name="attachment_ids" widget="many2many_binary"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Rencana Aksi" name="rencana_aksi">
+                                <field name="tindakan_ids">
+                                    <list editable="bottom" delete="0" decoration-danger="terlambat"
+                                          decoration-muted="status == 'BATAL'">
+                                        <field name="jenis_id" options="{'no_create': True, 'no_open': True}"/>
+                                        <field name="name"/>
+                                        <field name="pelaksana"/>
+                                        <field name="tenggat"/>
+                                        <field name="status"/>
+                                        <field name="hasil" required="status in ('SELESAI', 'BATAL')"/>
+                                        <field name="tanggal_selesai" optional="hide"/>
+                                        <field name="terlambat" column_invisible="1"/>
+                                    </list>
+                                </field>
+                                <p class="text-muted">Tindakan tidak dapat dihapus; gunakan status Dibatalkan disertai alasan.
+                                    Baris merah berarti lewat tenggat.</p>
                             </page>
                             <page string="Riwayat Tingkat" name="riwayat">
                                 <field name="riwayat_ids" readonly="1">
@@ -184,6 +234,71 @@
                     </footer>
                 </form>
             </field>
+        </record>
+
+        <record id="view_petapantau_konflik_perkembangan_wizard_form" model="ir.ui.view">
+            <field name="name">konflik_perkembangan_wizard.form.petapantau</field>
+            <field name="model">petapantau.konflik.perkembangan.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Catat Perkembangan">
+                    <group>
+                        <field name="konflik_id" options="{'no_open': True}"/>
+                        <field name="tanggal"/>
+                        <field name="uraian" placeholder="Apa yang terjadi atau sudah dilakukan. Hindari data pribadi."/>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                    </group>
+                    <footer>
+                        <button name="action_simpan" string="Simpan" type="object" class="btn-primary"/>
+                        <button string="Batal" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_petapantau_konflik_verifikasi_wizard_form" model="ir.ui.view">
+            <field name="name">konflik_verifikasi_wizard.form.petapantau</field>
+            <field name="model">petapantau.konflik.verifikasi.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Nyatakan Tidak Terbukti">
+                    <group>
+                        <field name="konflik_id" options="{'no_open': True}"/>
+                        <field name="alasan" placeholder="Terbaca oleh satuan penanggung jawab"/>
+                    </group>
+                    <footer>
+                        <button name="action_simpan" string="Simpan" type="object" class="btn-primary"/>
+                        <button string="Batal" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_antrean_verifikasi" model="ir.actions.act_window">
+            <field name="name">Antrean Verifikasi</field>
+            <field name="res_model">petapantau.potensi_konflik</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('verifikasi', '=', 'BELUM'), ('status_penanganan', '!=', 'SELESAI')]</field>
+            <field name="search_view_id" ref="view_petapantau_potensi_konflik_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Tidak ada isu yang menunggu verifikasi</p>
+            </field>
+        </record>
+
+        <record id="view_petapantau_jenis_tindakan_list" model="ir.ui.view">
+            <field name="name">jenis_tindakan.list.petapantau</field>
+            <field name="model">petapantau.jenis_tindakan</field>
+            <field name="arch" type="xml">
+                <list string="Jenis Tindakan Konflik" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="active" widget="boolean_toggle" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_petapantau_jenis_tindakan" model="ir.actions.act_window">
+            <field name="name">Jenis Tindakan Konflik</field>
+            <field name="res_model">petapantau.jenis_tindakan</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
         </record>
 
         <record id="action_petapantau_potensi_konflik" model="ir.actions.act_window">

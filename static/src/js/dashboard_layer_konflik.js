@@ -78,6 +78,18 @@ export function openKonflik(ctx, id) {
     });
 }
 
+// Tanda peringatan penanganan (dipakai di popup dan tabel)
+export function konflikFlags(it) {
+    const flags = [];
+    if (it.terlantar) flags.push(_flag('is-stale', `Terlantar ${it.hari_tanpa_aktivitas} hari`));
+    if (it.tindakan_terlambat) flags.push(_flag('is-late', `${it.tindakan_terlambat} tindakan lewat tenggat`));
+    return flags.join(' ');
+}
+
+function _flag(variant, text) {
+    return `<span class="petapantau-konflik-flag ${variant}">${text}</span>`;
+}
+
 // ── Legenda ──────────────────────────────────────────────────────────────────
 function _addLegend(ctx) {
     const Legend = L.Control.extend({
@@ -143,11 +155,13 @@ function _popupSummary(it) {
         _popupInfo('fa-shield', 'Penanggung jawab', it.penanggung_jawab),
         _popupInfo('fa-map-marker', 'Wilayah terdampak', it.wilayah_ringkas),
     ].join('');
+    const flags = konflikFlags(it);
     return `
         <span class="petapantau-konflik-chips">
             <span class="petapantau-konflik-tag" style="background:${tingkat.color};">${tingkat.label}</span>
             <span class="petapantau-konflik-chip ${verifikasiClass}">${VERIFIKASI_KONFLIK[it.verifikasi]}</span>
             <span class="petapantau-konflik-chip">${STATUS_KONFLIK[it.status]}</span>
+            ${flags}
         </span>
         <span class="petapantau-konflik-title">${escapeHtml(it.name)}</span>
         ${rows}`;

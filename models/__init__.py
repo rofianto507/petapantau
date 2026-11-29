@@ -22,4 +22,5 @@ from . import patroli
 from . import personel_patroli
 from . import lokasi_patroli
 from . import res_users
+from . import konflik_penanganan
 from . import potensi_konflik

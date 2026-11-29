@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, time, timedelta
 
 from markupsafe import Markup
 from shapely.geometry import shape
@@ -7,6 +8,7 @@ from odoo import models, fields, api
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .konflik_geo import AreaError, intersect_regions, parse_area, to_meter
+from .konflik_penanganan import TINDAKAN_TERBUKA
 
 TINGKAT = [
     ('LATEN', 'Laten'),
@@ -19,6 +21,11 @@ LEVEL_PJ = [
     ('POLRES', 'Polres'),
     ('POLSEK', 'Polsek'),
 ]
+# Isu dianggap terlantar bila sekian hari tanpa aktivitas penanganan
+BATAS_TERLANTAR = {'KRISIS': 7, 'MEMANAS': 14}
+# Diisi sistem; tidak boleh ditulis langsung oleh pengguna
+FIELDS_JEJAK_VERIFIKASI = ('catatan_verifikasi', 'diverifikasi_oleh', 'tanggal_verifikasi')
+FIELDS_SISTEM = FIELDS_JEJAK_VERIFIKASI + ('terakhir_aktivitas',)
 # Perubahan isi pada data terverifikasi oleh non-verifikator membatalkan verifikasinya
 FIELDS_VERIFIKASI = ('area_geojson', 'uraian')
 
@@ -49,6 +56,9 @@ class PotensiKonflik(models.Model):
         ('TERVERIFIKASI', 'Terverifikasi'),
         ('TIDAK_TERBUKTI', 'Tidak Terbukti'),
     ], string='Verifikasi', required=True, default='BELUM', copy=False, tracking=True)
+    catatan_verifikasi = fields.Text('Alasan Tidak Terbukti', readonly=True, copy=False, tracking=True)
+    diverifikasi_oleh = fields.Many2one('res.users', string='Diputuskan Oleh', readonly=True, copy=False)
+    tanggal_verifikasi = fields.Datetime('Waktu Keputusan', readonly=True, copy=False)
     status_penanganan = fields.Selection([
         ('DIPANTAU', 'Dipantau'),
         ('DITANGANI', 'Ditangani'),
@@ -79,6 +89,18 @@ class PotensiKonflik(models.Model):
                                   string='Riwayat Tingkat', readonly=True)
     area_riwayat_ids = fields.One2many('petapantau.konflik_area_riwayat', 'konflik_id',
                                        string='Riwayat Area', readonly=True)
+
+    # ── Penanganan ───────────────────────────────────────────────────────────
+    perkembangan_ids = fields.One2many('petapantau.konflik_perkembangan', 'konflik_id',
+                                       string='Perkembangan', readonly=True)
+    tindakan_ids = fields.One2many('petapantau.konflik_tindakan', 'konflik_id', string='Rencana Aksi')
+    terakhir_aktivitas = fields.Datetime('Aktivitas Terakhir', compute='_compute_terakhir_aktivitas',
+                                         store=True, copy=False)
+    hari_tanpa_aktivitas = fields.Integer('Hari Tanpa Aktivitas', compute='_compute_terlantar')
+    terlantar = fields.Boolean('Terlantar', compute='_compute_terlantar', search='_search_terlantar')
+    tindakan_terlambat = fields.Integer('Tindakan Terlambat', compute='_compute_tindakan_terlambat')
+    ada_tindakan_terlambat = fields.Boolean('Ada Tindakan Terlambat', compute='_compute_tindakan_terlambat',
+                                            search='_search_ada_tindakan_terlambat')
 
     # Penentu tampilan form sesuai peran pengguna
     ui_is_verifikator = fields.Boolean(compute='_compute_ui_role')
@@ -283,6 +305,93 @@ class PotensiKonflik(models.Model):
         if record.level_pj == 'POLRES' and record.pj_polres_id.id not in {r['polres_id'] for r in rows}:
             raise ValidationError('Area harus mengenai wilayah hukum %s.' % record.pj_polres_id.name)
 
+    # ── Aktivitas penanganan ─────────────────────────────────────────────────
+    @api.depends('tanggal_identifikasi', 'perkembangan_ids.tanggal', 'riwayat_ids.tanggal',
+                 'riwayat_ids.tingkat_lama', 'tindakan_ids.status', 'tindakan_ids.tanggal_selesai')
+    def _compute_terakhir_aktivitas(self):
+        # Yang dihitung: isu diidentifikasi, perkembangan dicatat, tingkat diubah, tindakan diselesaikan.
+        # Sekadar menyunting isian atau menyusun rencana tidak dianggap penanganan.
+        for rec in self:
+            waktu = [datetime.combine(rec.tanggal_identifikasi, time())] if rec.tanggal_identifikasi else []
+            waktu += rec.perkembangan_ids.mapped('tanggal')
+            waktu += [r.tanggal for r in rec.riwayat_ids if r.tingkat_lama]
+            waktu += [t.tanggal_selesai for t in rec.tindakan_ids if t.status == 'SELESAI' and t.tanggal_selesai]
+            rec.terakhir_aktivitas = max(waktu) if waktu else False
+
+    @api.depends('terakhir_aktivitas', 'tingkat', 'status_penanganan', 'verifikasi')
+    def _compute_terlantar(self):
+        now = fields.Datetime.now()
+        for rec in self:
+            selisih = now - rec.terakhir_aktivitas if rec.terakhir_aktivitas else timedelta()
+            rec.hari_tanpa_aktivitas = max(0, selisih.days)
+            batas = BATAS_TERLANTAR.get(rec.tingkat)
+            rec.terlantar = bool(batas and rec.status_penanganan != 'SELESAI'
+                                 and rec.verifikasi != 'TIDAK_TERBUKTI' and rec.hari_tanpa_aktivitas >= batas)
+
+    def _search_terlantar(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        now = fields.Datetime.now()
+        domain = []
+        for tingkat, hari in BATAS_TERLANTAR.items():
+            kriteria = [('tingkat', '=', tingkat), ('terakhir_aktivitas', '<=', now - timedelta(days=hari))]
+            domain = ['|'] + domain + ['&'] + kriteria if domain else ['&'] + kriteria
+        ids = self.search([('status_penanganan', '!=', 'SELESAI'),
+                           ('verifikasi', '!=', 'TIDAK_TERBUKTI')] + domain).ids
+        return [('id', 'in' if True in value else 'not in', ids)]
+
+    @api.depends('tindakan_ids.status', 'tindakan_ids.tenggat')
+    @api.depends_context('tz')
+    def _compute_tindakan_terlambat(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            jumlah = len(rec.tindakan_ids.filtered(
+                lambda t: t.status in TINDAKAN_TERBUKA and t.tenggat and t.tenggat < today))
+            rec.tindakan_terlambat = jumlah
+            rec.ada_tindakan_terlambat = bool(jumlah)
+
+    def _search_ada_tindakan_terlambat(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        Tindakan = self.env['petapantau.konflik_tindakan']
+        ids = Tindakan.search(Tindakan._domain_terlambat()).konflik_id.ids
+        return [('id', 'in' if True in value else 'not in', ids)]
+
+    def catat_perkembangan(self, uraian, tanggal=None, attachment_ids=()):
+        """Satu-satunya jalur pengguna menambah perkembangan. Hanya bagi yang boleh mengubah isu."""
+        self.ensure_one()
+        self.check_access('read')
+        self.check_access('write')
+        if not (uraian or '').strip():
+            raise UserError('Uraian perkembangan wajib diisi.')
+        lampiran = self.env['ir.attachment'].sudo().browse(list(attachment_ids)).exists()
+        # Hanya berkas yang baru diunggah pengguna ini: id lampiran lain tidak boleh "dipindahkan" ke sini
+        sementara = (False, 'petapantau.konflik.perkembangan.wizard')
+        if any(a.create_uid.id != self.env.uid or a.res_model not in sementara for a in lampiran):
+            raise AccessError('Lampiran tidak valid.')
+        lampiran.write({'res_model': self._name, 'res_id': self.id})
+        return self.env['petapantau.konflik_perkembangan'].sudo().create({
+            'konflik_id': self.id,
+            'tanggal': tanggal or fields.Datetime.now(),
+            'uraian': uraian.strip(),
+            'user_id': self.env.uid,
+            'attachment_ids': [fields.Command.set(lampiran.ids)],
+        })
+
+    def action_catat_perkembangan(self):
+        self.ensure_one()
+        return self._action_wizard('Catat Perkembangan', 'petapantau.konflik.perkembangan.wizard')
+
+    def _action_wizard(self, name, model):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': name,
+            'res_model': model,
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_konflik_id': self.id},
+        }
+
     # ── Data dashboard ───────────────────────────────────────────────────────
     @api.model
     def _dashboard_domain(self, filters):
@@ -337,6 +446,9 @@ class PotensiKonflik(models.Model):
             'tanggal': fields.Date.to_string(rec.tanggal_identifikasi),
             'luas_ha': rec.luas_ha,
             'geometry': rec.area_geojson,
+            'terlantar': rec.terlantar,
+            'hari_tanpa_aktivitas': rec.hari_tanpa_aktivitas,
+            'tindakan_terlambat': rec.tindakan_terlambat,
             'wilayah': wilayah.get(rec.id, []),
         } for rec in records]
 
@@ -345,6 +457,8 @@ class PotensiKonflik(models.Model):
     def create(self, vals_list):
         verifikator = self._is_verifikator()
         for vals in vals_list:
+            if not self.env.su and any(f in vals and vals[f] for f in FIELDS_SISTEM):
+                raise AccessError('Kolom jejak diisi otomatis oleh sistem.')
             if not verifikator and not vals.get('active', True):
                 raise AccessError('Hanya Admin atau Subdit Satintel yang boleh mengarsipkan isu.')
             if not verifikator and vals.get('verifikasi', 'BELUM') != 'BELUM':
@@ -376,6 +490,15 @@ class PotensiKonflik(models.Model):
                 for r in self if not self._same_area(r.area_geojson, vals['area_geojson'])
             }
 
+        if not self.env.su and set(FIELDS_SISTEM) & vals.keys():
+            raise AccessError('Kolom jejak diisi otomatis oleh sistem.')
+        verifikasi_berubah = self.browse()
+        alasan_verifikasi = (self.env.context.get('konflik_alasan_verifikasi') or '').strip()
+        if 'verifikasi' in vals:
+            verifikasi_berubah = self.filtered(lambda r: r.verifikasi != vals['verifikasi'])
+            if verifikasi_berubah and vals['verifikasi'] == 'TIDAK_TERBUKTI' and not alasan_verifikasi:
+                raise UserError('Gunakan tombol "Tidak Terbukti" dan isi alasannya.')
+
         old_tingkat = {rec.id: rec.tingkat for rec in self}
         tingkat_berubah = 'tingkat' in vals and any(t != vals['tingkat'] for t in old_tingkat.values())
         alasan = (self.env.context.get('konflik_alasan') or '').strip()
@@ -403,8 +526,17 @@ class PotensiKonflik(models.Model):
             self._sync_wilayah()
         if area_sebelum:
             self.browse(area_sebelum)._log_area(area_sebelum)
+        if verifikasi_berubah:
+            diputuskan = vals['verifikasi'] != 'BELUM'
+            super(PotensiKonflik, verifikasi_berubah.sudo()).write({
+                'catatan_verifikasi': alasan_verifikasi if vals['verifikasi'] == 'TIDAK_TERBUKTI' else False,
+                'diverifikasi_oleh': self.env.uid if diputuskan else False,
+                'tanggal_verifikasi': fields.Datetime.now() if diputuskan else False,
+            })
         if batal_verifikasi:
             super(PotensiKonflik, batal_verifikasi).write({'verifikasi': 'BELUM'})
+            super(PotensiKonflik, batal_verifikasi.sudo()).write(
+                dict.fromkeys(FIELDS_JEJAK_VERIFIKASI, False))
         if tingkat_berubah:
             self._log_tingkat(old_tingkat, alasan)
         return result
@@ -454,7 +586,10 @@ class PotensiKonflik(models.Model):
         self._set_verifikasi('TERVERIFIKASI')
 
     def action_tidak_terbukti(self):
-        self._set_verifikasi('TIDAK_TERBUKTI')
+        self.ensure_one()
+        if not self._is_verifikator():
+            raise AccessError('Hanya Admin atau Subdit Satintel yang boleh mengubah status verifikasi.')
+        return self._action_wizard('Nyatakan Tidak Terbukti', 'petapantau.konflik.verifikasi.wizard')
 
     def action_batal_verifikasi(self):
         self._set_verifikasi('BELUM')

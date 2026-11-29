@@ -8,16 +8,19 @@ Jalankan dari folder `server`:
         --test-enable --test-tags /petapantau --stop-after-init --http-port=8099
 """
 import json
+from datetime import timedelta
 
 from shapely.geometry import box, mapping, shape
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 from ..models.konflik_geo import AreaError
 
 DITOLAK = (AccessError, UserError, ValidationError)
-MODEL_TURUNAN = ('petapantau.konflik_wilayah', 'petapantau.konflik_riwayat', 'petapantau.konflik_area_riwayat')
+MODEL_TURUNAN = ('petapantau.konflik_wilayah', 'petapantau.konflik_riwayat', 'petapantau.konflik_area_riwayat',
+                 'petapantau.konflik_perkembangan', 'petapantau.konflik_tindakan')
 
 
 @tagged('post_install', '-at_install', 'petapantau')
@@ -163,6 +166,11 @@ class TestPotensiKonflik(TransactionCase):
         }
         for record in isu.values():
             record.sudo().write({'area_geojson': record.sudo().area_geojson})
+        jenis = self.env.ref('petapantau.jenis_tindakan_mediasi')
+        for record in isu.values():
+            record.with_user(self.intel).catat_perkembangan('perkembangan uji')
+            self.env['petapantau.konflik_tindakan'].with_user(self.intel).create(
+                {'konflik_id': record.id, 'jenis_id': jenis.id, 'name': 'tindakan uji', 'tenggat': fields.Date.today()})
         # satu perubahan area per isu agar ada baris riwayat area untuk diuji
         for record in isu.values():
             baru = self.area_lintas if record.sudo().area_geojson != self.area_lintas else self.area_a
@@ -262,6 +270,111 @@ class TestPotensiKonflik(TransactionCase):
         self.assertTrue(isu.sudo().riwayat_ids and isu.sudo().wilayah_ids)
         isu.with_user(self.admin).action_unarchive()
         self.assertTrue(self.api(self.intel).search([('id', '=', isu.id)]))
+
+    # ── Penanganan ───────────────────────────────────────────────────────────
+    def _tindakan(self, isu, user, **values):
+        data = {'konflik_id': isu.id, 'jenis_id': self.env.ref('petapantau.jenis_tindakan_mediasi').id,
+                'name': 'Mediasi uji', 'tenggat': fields.Date.today()}
+        data.update(values)
+        return self.env['petapantau.konflik_tindakan'].with_user(user).create(data)
+
+    def test_perkembangan_hanya_tambah(self):
+        isu = self.buat_polsek()
+        berkas = self.env['ir.attachment'].with_user(self.u_polsek_a).create({'name': 'a.txt', 'raw': b'isi'})
+        wizard = self.env['petapantau.konflik.perkembangan.wizard'].with_user(self.u_polsek_a).create(
+            {'konflik_id': isu.id, 'uraian': 'warga berkumpul', 'attachment_ids': [fields.Command.set(berkas.ids)]})
+        wizard.action_simpan()
+        catatan = isu.perkembangan_ids
+        self.assertEqual((catatan.uraian, catatan.sudo().user_id), ('warga berkumpul', self.u_polsek_a))
+        self.assertEqual((berkas.sudo().res_model, berkas.sudo().res_id), (self.Konflik._name, isu.id))
+        for user in (self.u_polsek_a, self.intel, self.admin):
+            self.assertDitolak(lambda: catatan.with_user(user).write({'uraian': 'x'}), AccessError)
+            self.assertDitolak(catatan.with_user(user).unlink, AccessError)
+            self.assertDitolak(berkas.with_user(user).unlink)
+            self.assertDitolak(lambda: berkas.with_user(user).write({'raw': b'diganti'}))
+        self.assertDitolak(lambda: self.env['petapantau.konflik_perkembangan'].with_user(self.u_polsek_a).create(
+            {'konflik_id': isu.id, 'uraian': 'jalur langsung'}), AccessError)
+        self.assertDitolak(lambda: isu.catat_perkembangan('masa depan', tanggal=fields.Datetime.now() + timedelta(days=1)))
+        self.assertDitolak(lambda: isu.with_user(self.u_polres_b).catat_perkembangan('satuan lain'), AccessError)
+
+    def test_lampiran_milik_isu_lain_tidak_bisa_dipindahkan(self):
+        isu = self.buat_polsek()
+        rahasia = self.api(self.intel).create(self.vals(self.area_b, level_pj='POLRES', pj_polres_id=self.polres_b.id))
+        berkas = self.env['ir.attachment'].with_user(self.intel).create(
+            {'name': 'r.txt', 'raw': b'rahasia', 'res_model': self.Konflik._name, 'res_id': rahasia.id})
+        self.assertDitolak(lambda: isu.catat_perkembangan('curi', attachment_ids=berkas.ids), AccessError)
+        self.assertEqual(berkas.sudo().res_id, rahasia.id)
+
+    def test_rencana_aksi(self):
+        isu = self.buat_polsek()
+        tindakan = self._tindakan(isu, self.u_polsek_a)
+        self.assertDitolak(lambda: tindakan.write({'status': 'SELESAI'}), ValidationError)
+        self.assertDitolak(lambda: tindakan.write({'tanggal_selesai': fields.Datetime.now()}), AccessError)
+        self.assertDitolak(tindakan.unlink, AccessError)
+        self.assertDitolak(lambda: isu.write({'tindakan_ids': [fields.Command.delete(tindakan.id)]}), AccessError)
+        tindakan.write({'status': 'SELESAI', 'hasil': 'disepakati'})
+        self.assertTrue(tindakan.tanggal_selesai)
+        self.assertDitolak(lambda: tindakan.write({'hasil': 'diubah'}), AccessError)
+        tindakan.with_user(self.intel).write({'status': 'BERJALAN'})
+        self.assertFalse(tindakan.sudo().tanggal_selesai)
+
+    def test_rencana_aksi_dibatasi_satuan(self):
+        isu = self.buat_polsek()
+        lain = self.api(self.intel).create(self.vals(self.area_b, level_pj='POLRES', pj_polres_id=self.polres_b.id))
+        self.assertDitolak(lambda: self._tindakan(lain, self.u_polsek_a), AccessError)
+        tindakan = self._tindakan(isu, self.u_polsek_a)
+        self.assertDitolak(lambda: tindakan.write({'konflik_id': lain.id}), AccessError)
+        self.assertDitolak(lambda: tindakan.with_user(self.u_polres_b).write({'name': 'x'}), AccessError)
+
+    def test_isu_terlantar_dan_tindakan_terlambat(self):
+        lama = fields.Date.today() - timedelta(days=30)
+        krisis = self.buat_polsek(tingkat='KRISIS', tanggal_identifikasi=lama)
+        memanas = self.buat_polsek(tingkat='MEMANAS', tanggal_identifikasi=lama)
+        laten = self.buat_polsek(tingkat='LATEN', tanggal_identifikasi=lama)
+        baru = self.buat_polsek(tingkat='KRISIS')
+        semua = krisis | memanas | laten | baru
+
+        def terlantar():
+            self.env.invalidate_all()
+            return set(self.api(self.u_polsek_a).search([('terlantar', '=', True), ('id', 'in', semua.ids)]).ids)
+
+        self.assertEqual(terlantar(), {krisis.id, memanas.id})
+        self.assertEqual({r.id for r in semua if r.terlantar}, {krisis.id, memanas.id})
+        # menyunting isian atau menyusun rencana bukan penanganan
+        krisis.write({'uraian': 'disunting'})
+        tindakan = self._tindakan(krisis, self.u_polsek_a, tenggat=fields.Date.today() - timedelta(days=2))
+        self.assertIn(krisis.id, terlantar())
+        self.assertEqual((krisis.tindakan_terlambat, tindakan.terlambat), (1, True))
+        self.assertIn(krisis, self.api(self.u_polsek_a).search([('ada_tindakan_terlambat', '=', True)]))
+        # ambang: Krisis 7 hari, Memanas 14 hari
+        waktu = fields.Datetime.now() - timedelta(days=8)
+        memanas.catat_perkembangan('8 hari lalu', tanggal=waktu)
+        self.assertNotIn(memanas.id, terlantar())
+        tindakan.write({'status': 'SELESAI', 'hasil': 'selesai'})
+        self.assertNotIn(krisis.id, terlantar())
+        self.assertFalse(krisis.tindakan_terlambat)
+        data = {d['id']: d for d in self.api(self.u_polsek_a).get_dashboard_data({})}
+        self.assertEqual(data[memanas.id]['hari_tanpa_aktivitas'], 8)
+
+    def test_alasan_tidak_terbukti_dan_jejak_verifikasi(self):
+        isu = self.buat_polsek()
+        dari_intel = isu.with_user(self.intel)
+        self.assertDitolak(lambda: dari_intel.write({'verifikasi': 'TIDAK_TERBUKTI'}), UserError)
+        self.assertDitolak(isu.action_tidak_terbukti, AccessError)
+        self.env['petapantau.konflik.verifikasi.wizard'].with_user(self.intel).create(
+            {'konflik_id': isu.id, 'alasan': 'tidak ditemukan di lapangan'}).action_simpan()
+        self.env.invalidate_all()
+        self.assertEqual((isu.verifikasi, isu.catatan_verifikasi), ('TIDAK_TERBUKTI', 'tidak ditemukan di lapangan'))
+        self.assertEqual(isu.sudo().diverifikasi_oleh, self.intel)
+        for kolom, nilai in [('catatan_verifikasi', 'x'), ('diverifikasi_oleh', self.u_polsek_a.id),
+                             ('terakhir_aktivitas', fields.Datetime.now())]:
+            self.assertDitolak(lambda: isu.write({kolom: nilai}), AccessError)
+        dari_intel.action_batal_verifikasi()
+        self.env.invalidate_all()
+        self.assertFalse(isu.sudo().diverifikasi_oleh or isu.sudo().catatan_verifikasi)
+        dari_intel.action_verifikasi()
+        isu.write({'uraian': 'isi baru'})
+        self.assertFalse(isu.sudo().diverifikasi_oleh)
 
     # ── Kebocoran lewat jalur samping ────────────────────────────────────────
     def test_lampiran_dan_notifikasi_tidak_bocor(self):
