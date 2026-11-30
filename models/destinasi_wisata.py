@@ -230,20 +230,31 @@ class DestinasiWisata(models.Model):
             rec.titik_lat = lokasi.latitude
             rec.titik_lng = lokasi.longitude
 
+    @api.model
+    def _boleh_geser_lewat_destinasi(self):
+        """Subdit Pamobvit boleh memindahkan POSISI lokasi yang tersambung ke destinasi, walau hanya
+        berhak membaca Lokasi Penting. Hak ini tidak berlaku di luar _ubah_titik_utama."""
+        return self.env.user.has_group('petapantau.group_subdit_pamobvit')
+
     @api.depends('lokasi_utama_id')
     @api.depends_context('uid')
     def _compute_titik_bisa_diubah(self):
-        # Mengikuti hak akses Lokasi Penting milik pengguna sendiri (tanpa sudo)
+        # Hak akses Lokasi Penting milik pengguna sendiri, atau hak khusus Pamobvit
+        pamobvit = self._boleh_geser_lewat_destinasi()
         Lokasi = self.env['petapantau.lokasi_penting']
         for rec in self:
             lokasi_id = rec.lokasi_utama_id._origin.id
-            rec.titik_bisa_diubah = bool(lokasi_id) and Lokasi.browse(lokasi_id).has_access('write')
+            rec.titik_bisa_diubah = bool(lokasi_id) and (
+                pamobvit or Lokasi.browse(lokasi_id).has_access('write'))
 
     def _ubah_titik_utama(self, titik):
         """Pindahkan titik Lokasi Penting yang menjadi titik utama, beserta desa/kecamatan/kabupatennya.
 
-        Seluruhnya memakai hak akses pengguna. Nilai yang tidak berubah diabaikan, karena form juga
-        mengirim titik saat pengguna hanya mengganti pilihan titik utama.
+        Memakai hak akses Lokasi Penting milik pengguna. Pengecualian: Subdit Pamobvit, yang ditulis
+        dengan sudo HANYA untuk posisi dan wilayah hasil hitungan server, pada lokasi yang menjadi
+        titik utama destinasi yang boleh diubahnya. Pemanggil sudah memeriksa hak ubah destinasi.
+        Nilai yang tidak berubah diabaikan, karena form juga mengirim titik saat pengguna hanya
+        mengganti pilihan titik utama.
         """
         self.ensure_one()
         lokasi_id = self.sudo().lokasi_utama_id.id
@@ -254,21 +265,24 @@ class DestinasiWisata(models.Model):
         baru = (round(titik.get('titik_lat', lama[0]), 6), round(titik.get('titik_lng', lama[1]), 6))
         if all(abs(a - b) < 1e-6 for a, b in zip(lama, baru)):
             return
-        if not lokasi.has_access('write'):
+        hak_sendiri = lokasi.has_access('write')
+        if not hak_sendiri and not self._boleh_geser_lewat_destinasi():
             raise AccessError('Anda tidak berhak mengubah titik Lokasi Penting ini. '
                               'Minta Admin atau satuan pemilik lokasinya.')
         try:
             rows = self._detect_lokasi(False, *baru)[0]
         except AreaError as error:
             raise ValidationError(str(error)) from error
-        lokasi.write({
+        # Daftar kolom ini sengaja tetap: jangan diisi dari kiriman pengguna
+        (lokasi if hak_sendiri else lokasi.sudo()).write({
             'latitude': baru[0], 'longitude': baru[1], 'kabupaten_id': rows[0]['kabupaten_id'],
             'kecamatan_id': rows[0]['kecamatan_id'], 'desa_id': rows[0]['desa_id'],
         })
-        # Record rule diperiksa terhadap data lama; periksa ulang agar tidak bisa dipindah ke luar wilayah
-        lokasi.flush_recordset()
-        if not lokasi.has_access('write'):
-            raise AccessError('Titik tidak boleh dipindahkan ke luar wilayah hukum Anda.')
+        if hak_sendiri:
+            # Record rule diperiksa terhadap data lama; periksa ulang agar tidak bisa dipindah ke luar wilayah
+            lokasi.flush_recordset()
+            if not lokasi.has_access('write'):
+                raise AccessError('Titik tidak boleh dipindahkan ke luar wilayah hukum Anda.')
         if not self.sudo().area_geojson:
             self._sync_wilayah()    # bentuk titik: wilkum penanggung jawab tetap diperiksa
         self.sudo()._message_log(

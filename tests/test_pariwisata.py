@@ -230,16 +230,33 @@ class TestPariwisata(TransactionCase):
         self.assertDitolak(lambda: dest.write({'titik_lat': 0, 'titik_lng': 0}), ValidationError)
         _desa, titik = self._titik_desa_lain()
         dalam = {'titik_lat': titik[0], 'titik_lng': titik[1]}
-        for user in (self.pamobvit, self.viewer, self.u_polres_b):
+        for user in (self.viewer, self.u_polres_b):
             self.assertDitolak(lambda: dest.with_user(user).write(dict(dalam)), AccessError)
         self.assertEqual(self._posisi(self.lok_a), self.titik_a)
-        self.assertFalse(dest.with_user(self.pamobvit).titik_bisa_diubah)
-        # Pamobvit tetap dapat menyimpan form selama titiknya tidak diubah
-        dest.with_user(self.pamobvit).write({
-            'name': 'Nama baru', 'titik_lat': self.titik_a[0], 'titik_lng': self.titik_a[1]})
-        self.assertEqual(dest.sudo().name, 'Nama baru')
+        self.assertFalse(dest.with_user(self.viewer).titik_bisa_diubah)
         dest.with_user(self.admin).write(dict(luar))
         self.assertEqual(self._posisi(self.lok_a), self.titik_b)
+
+    def test_pamobvit_hanya_boleh_menggeser_posisi_lokasi_tersambung(self):
+        dest = self.api(self.u_polsek_a).create(self.vals(lokasi_utama_id=self.lok_a.id))
+        lama = self.lok_a.sudo().read(['nama_lokasi', 'kategori_id', 'state', 'code'])[0]
+        pamobvit = dest.with_user(self.pamobvit)
+        self.assertTrue(pamobvit.titik_bisa_diubah)
+        with Form(pamobvit) as form:
+            form.titik_lat, form.titik_lng = self.titik_b    # pengelola boleh lintas wilayah
+        self.env.flush_all()
+        self.assertEqual(self._posisi(self.lok_a), self.titik_b)
+        self.assertEqual(self.lok_a.sudo().desa_id, self.desa_b)
+        self.assertEqual(dest.sudo().wilayah_ids.desa_id, self.desa_b)
+        self.assertEqual(self.lok_a.sudo().read(['nama_lokasi', 'kategori_id', 'state', 'code'])[0], lama)
+        self.assertIn(self.pamobvit.partner_id, dest.sudo().message_ids.mapped('author_id'))
+        # luar DIY tetap ditolak
+        self.assertDitolak(lambda: pamobvit.write({'titik_lat': -6.2, 'titik_lng': 106.8}), ValidationError)
+        # Data Lokasi Penting tetap tidak dapat diubah langsung: tersambung maupun tidak, termasuk posisinya
+        for lokasi in (self.lok_a, self.lok_b):
+            for vals in ({'latitude': self.titik_a[0]}, {'nama_lokasi': 'x'}, {'state': 'NON AKTIF'}):
+                self.assertDitolak(lambda: lokasi.with_user(self.pamobvit).write(dict(vals)), AccessError)
+        self.assertEqual(self._posisi(self.lok_b), self.titik_b)
 
     def test_ganti_titik_utama_tidak_memindahkan_lokasi(self):
         dest = self.api(self.u_polsek_a).create(self.vals(lokasi_utama_id=self.lok_a.id))
