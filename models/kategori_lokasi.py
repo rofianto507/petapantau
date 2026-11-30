@@ -36,6 +36,8 @@ class KategoriLokasi(models.Model):
     keterangan = fields.Text(string="Keterangan")
     untuk_wisata = fields.Boolean(string="Kategori Wisata",
                                   help="Lokasi berkategori ini ditawarkan saat menyambungkan destinasi wisata.")
+    untuk_pendidikan = fields.Boolean(string="Kategori Pendidikan",
+                                      help="Lokasi berkategori ini dianggap sekolah atau kampus pada peta Pembinaan Pendidikan.")
 
     icon_preview = fields.Html(compute='_compute_icon_preview', string='Preview', store=False)
 

@@ -1,0 +1,190 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+    Contoh Pembinaan Pendidikan: posisi sekolah/kampus perkiraan, kegiatannya rekaan.
+    Dibuat oleh tools/generate_pendidikan_demo.py (jangan diedit manual).
+    Penanda: external ID berawalan demo_didik_.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="demo_didik_lokasi_uin" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_kampus"/>
+            <field name="nama_lokasi">UIN Sunan Kalijaga</field>
+            <field name="kabupaten_id" ref="kab_34_04"/>
+            <field name="kecamatan_id" ref="kec_34_04_07"/>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="latitude">-7.7845</field>
+            <field name="longitude">110.394</field>
+        </record>
+        <record id="demo_didik_lokasi_sadhar" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_kampus"/>
+            <field name="nama_lokasi">Universitas Sanata Dharma</field>
+            <field name="kabupaten_id" ref="kab_34_04"/>
+            <field name="kecamatan_id" ref="kec_34_04_07"/>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="latitude">-7.7765</field>
+            <field name="longitude">110.3895</field>
+        </record>
+        <record id="demo_didik_lokasi_umy" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_kampus"/>
+            <field name="nama_lokasi">Universitas Muhammadiyah Yogyakarta</field>
+            <field name="kabupaten_id" ref="kab_34_02"/>
+            <field name="kecamatan_id" ref="kec_34_02_16"/>
+            <field name="desa_id" ref="desa_34_02_16_2003"/>
+            <field name="latitude">-7.811</field>
+            <field name="longitude">110.321</field>
+        </record>
+        <record id="demo_didik_lokasi_upn" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_kampus"/>
+            <field name="nama_lokasi">UPN Veteran Yogyakarta</field>
+            <field name="kabupaten_id" ref="kab_34_04"/>
+            <field name="kecamatan_id" ref="kec_34_04_07"/>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="latitude">-7.762</field>
+            <field name="longitude">110.4095</field>
+        </record>
+        <record id="demo_didik_lokasi_sman1yk" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMA Negeri 1 Yogyakarta</field>
+            <field name="kabupaten_id" ref="kab_34_71"/>
+            <field name="kecamatan_id" ref="kec_34_71_06"/>
+            <field name="desa_id" ref="desa_34_71_06_1001"/>
+            <field name="latitude">-7.799</field>
+            <field name="longitude">110.3565</field>
+        </record>
+        <record id="demo_didik_lokasi_sman3yk" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMA Negeri 3 Yogyakarta</field>
+            <field name="kabupaten_id" ref="kab_34_71"/>
+            <field name="kecamatan_id" ref="kec_34_71_03"/>
+            <field name="desa_id" ref="desa_34_71_03_1002"/>
+            <field name="latitude">-7.7868</field>
+            <field name="longitude">110.3725</field>
+        </record>
+        <record id="demo_didik_lokasi_smpn5yk" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMP Negeri 5 Yogyakarta</field>
+            <field name="kabupaten_id" ref="kab_34_71"/>
+            <field name="kecamatan_id" ref="kec_34_71_03"/>
+            <field name="desa_id" ref="desa_34_71_03_1002"/>
+            <field name="latitude">-7.7855</field>
+            <field name="longitude">110.3742</field>
+        </record>
+        <record id="demo_didik_lokasi_smkn2depok" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMK Negeri 2 Depok</field>
+            <field name="kabupaten_id" ref="kab_34_04"/>
+            <field name="kecamatan_id" ref="kec_34_04_07"/>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="latitude">-7.758</field>
+            <field name="longitude">110.3955</field>
+        </record>
+        <record id="demo_didik_lokasi_sman1bantul" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMA Negeri 1 Bantul</field>
+            <field name="kabupaten_id" ref="kab_34_02"/>
+            <field name="kecamatan_id" ref="kec_34_02_08"/>
+            <field name="desa_id" ref="desa_34_02_08_2003"/>
+            <field name="latitude">-7.889</field>
+            <field name="longitude">110.33</field>
+        </record>
+        <record id="demo_didik_lokasi_sman1wates" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMA Negeri 1 Wates</field>
+            <field name="kabupaten_id" ref="kab_34_01"/>
+            <field name="kecamatan_id" ref="kec_34_01_02"/>
+            <field name="desa_id" ref="desa_34_01_02_1008"/>
+            <field name="latitude">-7.859</field>
+            <field name="longitude">110.1585</field>
+        </record>
+        <record id="demo_didik_lokasi_sman1wonosari" model="petapantau.lokasi_penting">
+            <field name="kategori_id" ref="demo_kat_lokasi_sekolah"/>
+            <field name="nama_lokasi">SMA Negeri 1 Wonosari</field>
+            <field name="kabupaten_id" ref="kab_34_03"/>
+            <field name="kecamatan_id" ref="kec_34_03_01"/>
+            <field name="desa_id" ref="desa_34_03_01_2001"/>
+            <field name="latitude">-7.9655</field>
+            <field name="longitude">110.601</field>
+        </record>
+        <record id="demo_didik_kegiatan_01" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_lokasi_08"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=40)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_digital"/>
+            <field name="level_pj">POLDA</field>
+            <field name="jumlah_peserta">220</field>
+        </record>
+        <record id="demo_didik_kegiatan_02" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_lokasi_09"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=110)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_narkoba"/>
+            <field name="level_pj">POLDA</field>
+            <field name="jumlah_peserta">180</field>
+        </record>
+        <record id="demo_didik_kegiatan_03" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_sman1yk"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=25)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_klitih"/>
+            <field name="level_pj">POLSEK</field>
+            <field name="pj_polres_id" ref="polresta_yogyakarta"/>
+            <field name="pj_polsek_id" ref="polsek_34_71_06"/>
+            <field name="jumlah_peserta">310</field>
+        </record>
+        <record id="demo_didik_kegiatan_04" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_sman1yk"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=205)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_narkoba"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polresta_yogyakarta"/>
+            <field name="jumlah_peserta">290</field>
+        </record>
+        <record id="demo_didik_kegiatan_05" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_sman3yk"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=70)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_lalin"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polresta_yogyakarta"/>
+            <field name="jumlah_peserta">260</field>
+        </record>
+        <record id="demo_didik_kegiatan_06" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_smkn2depok"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=55)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_klitih"/>
+            <field name="level_pj">POLSEK</field>
+            <field name="pj_polres_id" ref="polresta_sleman"/>
+            <field name="pj_polsek_id" ref="polsek_34_04_07"/>
+            <field name="jumlah_peserta">340</field>
+        </record>
+        <record id="demo_didik_kegiatan_07" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_sman1bantul"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=15)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_lalin"/>
+            <field name="level_pj">POLSEK</field>
+            <field name="pj_polres_id" ref="polres_bantul"/>
+            <field name="pj_polsek_id" ref="polsek_34_02_08"/>
+            <field name="jumlah_peserta">240</field>
+        </record>
+        <record id="demo_didik_kegiatan_08" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_smpn5yk"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=230)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_perundungan"/>
+            <field name="level_pj">POLSEK</field>
+            <field name="pj_polres_id" ref="polresta_yogyakarta"/>
+            <field name="pj_polsek_id" ref="polsek_34_71_03"/>
+            <field name="jumlah_peserta">200</field>
+        </record>
+        <record id="demo_didik_kegiatan_09" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_uin"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=300)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_digital"/>
+            <field name="level_pj">POLDA</field>
+            <field name="jumlah_peserta">150</field>
+        </record>
+        <record id="demo_didik_kegiatan_10" model="petapantau.kegiatan_pembinaan">
+            <field name="lokasi_id" ref="demo_didik_lokasi_sman1wonosari"/>
+            <field name="tanggal" eval="(DateTime.today() - relativedelta(days=260)).strftime('%Y-%m-%d')"/>
+            <field name="topik_id" ref="topik_pembinaan_narkoba"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polres_gunungkidul"/>
+            <field name="jumlah_peserta">275</field>
+        </record>
+    </data>
+</odoo>

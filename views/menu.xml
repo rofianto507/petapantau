@@ -96,6 +96,14 @@
             action="action_petapantau_kesiapan_wisata"
             groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
             sequence="3"/>
+        <!-- Pembinaan Pendidikan: Admin, Subdit Binmas, Polres, Polsek, Viewer (lihat) -->
+        <menuitem
+            id="menu_pembinaan"
+            name="Pembinaan Pendidikan"
+            parent="menu_petapantau_maps"
+            action="action_petapantau_kegiatan_pembinaan"
+            groups="petapantau.group_admin,petapantau.group_subdit_binmas,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
+            sequence="6"/>
         <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"
@@ -252,6 +260,13 @@
             action="action_petapantau_jenis_destinasi"
             groups="petapantau.group_admin"
             sequence="187"/>
+        <menuitem
+            id="menu_config_topik_pembinaan"
+            name="Topik Pembinaan"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_topik_pembinaan"
+            groups="petapantau.group_admin"
+            sequence="189"/>
         <menuitem
             id="menu_config_template_kesiapan"
             name="Template Daftar Periksa Kesiapan"

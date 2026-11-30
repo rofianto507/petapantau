@@ -10,6 +10,7 @@
                     <field name="name"/>
                     <field name="icon" optional="show"/>
                     <field name="untuk_wisata" widget="boolean_toggle" optional="show"/>
+                    <field name="untuk_pendidikan" widget="boolean_toggle" optional="show"/>
                     <field name="keterangan" optional="show"/>
                 </list>
             </field>
@@ -25,6 +26,7 @@
                                 <field name="name"/>
                                 <field name="icon"/>
                                 <field name="untuk_wisata"/>
+                                <field name="untuk_pendidikan"/>
                                 <field name="keterangan"/>
                             </group>
                             <group string="Preview Icon Peta">

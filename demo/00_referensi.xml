@@ -27,6 +27,10 @@
             <field name="name">Pamobvit</field>
             <field name="keterangan">Subdit Pamobvit (Pengamanan Pariwisata)</field>
         </record>
+        <record id="demo_subdit_binmas" model="petapantau.subdit">
+            <field name="name">Binmas</field>
+            <field name="keterangan">Subdit Binmas (Pembinaan Sekolah dan Kampus)</field>
+        </record>
         <record id="demo_subdit_satintel" model="petapantau.subdit">
             <field name="name">Satintel</field>
             <field name="keterangan">Subdit Intelijen (Potensi Konflik)</field>
@@ -179,7 +183,13 @@
         </record>
         <record id="demo_kat_lokasi_kampus" model="petapantau.kategori_lokasi">
             <field name="name">Kampus / Perguruan Tinggi</field>
+            <field name="untuk_pendidikan" eval="True"/>
             <field name="icon">fa-university</field>
+        </record>
+        <record id="demo_kat_lokasi_sekolah" model="petapantau.kategori_lokasi">
+            <field name="name">Sekolah</field>
+            <field name="untuk_pendidikan" eval="True"/>
+            <field name="icon">fa-graduation-cap</field>
         </record>
         <record id="demo_kat_lokasi_pasar" model="petapantau.kategori_lokasi">
             <field name="name">Pasar / Pusat Belanja</field>

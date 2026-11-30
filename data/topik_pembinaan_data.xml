@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="topik_pembinaan_narkoba" model="petapantau.topik_pembinaan">
+            <field name="sequence">10</field>
+            <field name="name">Bahaya Narkoba</field>
+        </record>
+        <record id="topik_pembinaan_lalin" model="petapantau.topik_pembinaan">
+            <field name="sequence">20</field>
+            <field name="name">Tertib Lalu Lintas</field>
+        </record>
+        <record id="topik_pembinaan_klitih" model="petapantau.topik_pembinaan">
+            <field name="sequence">30</field>
+            <field name="name">Pencegahan Klitih dan Kenakalan Remaja</field>
+        </record>
+        <record id="topik_pembinaan_perundungan" model="petapantau.topik_pembinaan">
+            <field name="sequence">40</field>
+            <field name="name">Pencegahan Perundungan</field>
+        </record>
+        <record id="topik_pembinaan_digital" model="petapantau.topik_pembinaan">
+            <field name="sequence">50</field>
+            <field name="name">Keamanan Digital dan Penipuan Online</field>
+        </record>
+        <record id="topik_pembinaan_lainnya" model="petapantau.topik_pembinaan">
+            <field name="sequence">90</field>
+            <field name="name">Lainnya</field>
+        </record>
+    </data>
+</odoo>

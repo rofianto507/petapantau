@@ -93,6 +93,16 @@
         ]"/>
     </record>
 
+    <!-- Subdit Binmas: pengelola pembinaan sekolah/kampus se-DIY. Implies group_subdit. -->
+    <record id="group_subdit_binmas" model="res.groups">
+        <field name="name">Subdit Binmas</field>
+        <field name="privilege_id" ref="privilege_petapantau_access"/>
+        <field name="implied_ids" eval="[
+            (4, ref('petapantau.group_subdit')),
+            (4, ref('petapantau.group_petapantau_user')),
+        ]"/>
+    </record>
+
     <!-- Dashboard Viewer: hanya baca semua data dashboard, menu Pemetaan saja. -->
     <record id="group_viewer" model="res.groups">
         <field name="name">Dashboard Viewer</field>
@@ -784,6 +794,77 @@
         <field name="model_id" ref="model_petapantau_kesiapan_item"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
+    </record>
+
+
+    <!-- ─── Pembinaan: lihat menurut wilayah sekolah, ubah menurut satuan pelaksana ─── -->
+    <record id="rule_lokasi_penting_binmas_baca" model="ir.rule">
+        <field name="name">Lokasi Penting: Subdit Binmas baca semua</field>
+        <field name="model_id" ref="model_petapantau_lokasi_penting"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_binmas'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pembinaan_admin" model="ir.rule">
+        <field name="name">Pembinaan: akses admin</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+    <record id="rule_pembinaan_binmas" model="ir.rule">
+        <field name="name">Pembinaan: akses binmas</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_binmas'))]"/>
+    </record>
+    <record id="rule_pembinaan_viewer" model="ir.rule">
+        <field name="name">Pembinaan: akses viewer</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
+    </record>
+    <record id="rule_pembinaan_polres_baca" model="ir.rule">
+        <field name="name">Pembinaan: polres baca wilayahnya</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[('lokasi_id.kabupaten_id.polres_id', '!=', False), ('lokasi_id.kabupaten_id.polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pembinaan_polres_ubah" model="ir.rule">
+        <field name="name">Pembinaan: polres ubah miliknya</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[('lokasi_id.kabupaten_id.polres_id', '!=', False), ('lokasi_id.kabupaten_id.polres_id', '=', user.polres_id.id), ('pj_polres_id', '!=', False), ('pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pembinaan_polsek_baca" model="ir.rule">
+        <field name="name">Pembinaan: polsek baca wilayahnya</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[('lokasi_id.kecamatan_id.polsek_id', '!=', False), ('lokasi_id.kecamatan_id.polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pembinaan_polsek_ubah" model="ir.rule">
+        <field name="name">Pembinaan: polsek ubah miliknya</field>
+        <field name="model_id" ref="model_petapantau_kegiatan_pembinaan"/>
+        <field name="domain_force">[('lokasi_id.kecamatan_id.polsek_id', '!=', False), ('lokasi_id.kecamatan_id.polsek_id', '=', user.polsek_id.id), ('pj_polsek_id', '!=', False), ('pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     </data>

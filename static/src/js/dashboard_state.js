@@ -20,6 +20,8 @@ import { drillDownLokasiKecamatan, drillDownLokasiKelurahan, getLokasiFilters } 
 import { drillDownPatroliKecamatan, drillDownPatroliKelurahan, getPatroliFilters } from "./dashboard_layer_patroli";
 import { openKonflikKabupaten, openKonflikKecamatan } from "./dashboard_layer_konflik";
 import { openWisataKabupaten, openWisataKecamatan } from "./dashboard_layer_wisata";
+import { openPendidikanKabupaten, openPendidikanKecamatan } from "./dashboard_layer_pendidikan";
+import { updatePendidikanTable } from "./dashboard_charts_pendidikan";
 import { updateKriminalTable } from "./dashboard_charts_kriminal";
 import { updateBencanaTable } from "./dashboard_charts_bencana";
 import { updateLalinTable } from "./dashboard_charts_lalin";
@@ -44,6 +46,14 @@ const TABLES = {
     patroli: ["_patroliTablePage", updatePatroliTable],
     konflik: ["_konflikPage", updateKonflikTable],
     wisata: ["_wisataPage", updateWisataTable],
+    pendidikan: ["_pendidikanPage", updatePendidikanTable],
+};
+
+// Mode berpeta titik: drill-down cukup memerlukan id, nama, dan batas wilayah
+const SIMPLE_DRILL = {
+    konflik: [openKonflikKabupaten, openKonflikKecamatan],
+    wisata: [openWisataKabupaten, openWisataKecamatan],
+    pendidikan: [openPendidikanKabupaten, openPendidikanKecamatan],
 };
 
 // Mode berpeta pilihan: judul breadcrumb dan fungsi drill-down yang sama dengan klik pengguna
@@ -147,9 +157,8 @@ async function _restoreDrill(ctx, mode, drill, isStale) {
     if (!kabLayer) return;
     const kab = kabLayer.feature.properties;
 
-    if (mode === "konflik" || mode === "wisata") {
-        const openKab = mode === "konflik" ? openKonflikKabupaten : openWisataKabupaten;
-        const openKec = mode === "konflik" ? openKonflikKecamatan : openWisataKecamatan;
+    if (SIMPLE_DRILL[mode]) {
+        const [openKab, openKec] = SIMPLE_DRILL[mode];
         await openKab(ctx, { id: kab.id, name: kab.name, bounds: kabLayer.getBounds() });
         if (isStale() || !drill.kec) return;
         const layer = _findPolygon(ctx.kecamatanLayerGroup, drill.kec);

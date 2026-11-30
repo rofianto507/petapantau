@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_petapantau_kegiatan_pembinaan_list" model="ir.ui.view">
+            <field name="name">kegiatan_pembinaan.list.petapantau</field>
+            <field name="model">petapantau.kegiatan_pembinaan</field>
+            <field name="arch" type="xml">
+                <list string="Pembinaan Pendidikan" delete="0">
+                    <field name="code"/>
+                    <field name="tanggal"/>
+                    <field name="nama_lokasi"/>
+                    <field name="kecamatan_id"/>
+                    <field name="topik_id"/>
+                    <field name="pelaksana"/>
+                    <field name="jumlah_peserta" sum="Total Peserta"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_petapantau_kegiatan_pembinaan_search" model="ir.ui.view">
+            <field name="name">kegiatan_pembinaan.search.petapantau</field>
+            <field name="model">petapantau.kegiatan_pembinaan</field>
+            <field name="arch" type="xml">
+                <search string="Cari Kegiatan">
+                    <field name="lokasi_id" string="Sekolah / Kampus" context="{'tampilkan_nama_lokasi': True}"/>
+                    <field name="topik_id"/>
+                    <filter string="Tanggal" name="filter_tanggal" date="tanggal"/>
+                    <separator/>
+                    <filter string="Diarsipkan" name="filter_arsip" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter string="Sekolah / Kampus" name="groupby_lokasi" context="{'group_by': 'lokasi_id', 'tampilkan_nama_lokasi': True}"/>
+                        <filter string="Topik" name="groupby_topik" context="{'group_by': 'topik_id'}"/>
+                        <filter string="Bulan" name="groupby_bulan" context="{'group_by': 'tanggal:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_petapantau_kegiatan_pembinaan_form" model="ir.ui.view">
+            <field name="name">kegiatan_pembinaan.form.petapantau</field>
+            <field name="model">petapantau.kegiatan_pembinaan</field>
+            <field name="arch" type="xml">
+                <form string="Kegiatan Pembinaan" delete="0">
+                    <sheet>
+                        <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                        <field name="active" invisible="1"/>
+                        <field name="ui_is_polres" invisible="1"/>
+                        <field name="ui_is_polsek" invisible="1"/>
+                        <field name="ui_bisa_diubah" invisible="1"/>
+                        <div class="alert alert-info" role="alert" invisible="ui_bisa_diubah">
+                            Kegiatan ini dicatat satuan lain. Anda hanya dapat melihatnya.
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="code" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Kegiatan">
+                                <field name="lokasi_id" readonly="not ui_bisa_diubah"
+                                       context="{'tampilkan_nama_lokasi': True}"
+                                       domain="[('kategori_id.untuk_pendidikan', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="tanggal" readonly="not ui_bisa_diubah"/>
+                                <field name="topik_id" readonly="not ui_bisa_diubah" options="{'no_create': True}"/>
+                                <field name="jumlah_peserta" readonly="not ui_bisa_diubah"/>
+                            </group>
+                            <group string="Satuan Pelaksana">
+                                <field name="level_pj" readonly="ui_is_polsek or not ui_bisa_diubah" force_save="1"/>
+                                <field name="pj_polres_id" force_save="1"
+                                       invisible="level_pj == 'POLDA'"
+                                       required="level_pj != 'POLDA'"
+                                       readonly="ui_is_polsek or ui_is_polres or not ui_bisa_diubah"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="pj_polsek_id" force_save="1"
+                                       invisible="level_pj != 'POLSEK'"
+                                       required="level_pj == 'POLSEK'"
+                                       readonly="ui_is_polsek or not ui_bisa_diubah"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="catatan" readonly="not ui_bisa_diubah"
+                                   placeholder="Ringkasan kegiatan. Jangan menulis nama atau data pribadi pelajar."/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_kegiatan_pembinaan" model="ir.actions.act_window">
+            <field name="name">Pembinaan Pendidikan</field>
+            <field name="res_model">petapantau.kegiatan_pembinaan</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_petapantau_kegiatan_pembinaan_search"/>
+        </record>
+
+        <record id="view_petapantau_topik_pembinaan_list" model="ir.ui.view">
+            <field name="name">topik_pembinaan.list.petapantau</field>
+            <field name="model">petapantau.topik_pembinaan</field>
+            <field name="arch" type="xml">
+                <list string="Topik Pembinaan" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="active" widget="boolean_toggle" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_petapantau_topik_pembinaan" model="ir.actions.act_window">
+            <field name="name">Topik Pembinaan</field>
+            <field name="res_model">petapantau.topik_pembinaan</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+    </data>
+</odoo>

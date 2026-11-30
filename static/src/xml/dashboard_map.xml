@@ -50,6 +50,10 @@
                         <i class="fa fa-camera"/>
                         <span>Pariwisata</span>
                     </a>
+                    <a t-if="navSecurity.pendidikan" class="petapantau-nav-item" data-mode="pendidikan" title="Pembinaan Pendidikan" t-on-click="onNavClick">
+                        <i class="fa fa-graduation-cap"/>
+                        <span>Pendidikan</span>
+                    </a>
                     <a class="petapantau-nav-item" data-mode="lokasi" title="Lokasi Penting" t-on-click="onNavClick">
                         <i class="fa fa-map-marker"/>
                         <span>Lokasi Penting</span>
@@ -160,6 +164,24 @@
                             <i class="fa fa-list"/> Daftar Destinasi (yang perlu dikerjakan di atas)
                         </div>
                         <div t-ref="tableWisataBody"/>
+                    </div>
+                </div>
+
+                <!-- PEMBINAAN PENDIDIKAN — hanya untuk mode pendidikan -->
+                <div class="petapantau-chart-row" t-ref="chartPendidikanRow" style="display:none;">
+                    <div class="petapantau-chart-card" style="flex:1; min-width:0;">
+                        <div class="petapantau-chart-title">
+                            <i class="fa fa-bar-chart"/> Kegiatan Pembinaan per Topik (12 bulan terakhir)
+                        </div>
+                        <div class="petapantau-chart-body" t-ref="chartPendidikanBar"/>
+                    </div>
+                </div>
+                <div class="petapantau-chart-row" t-ref="tablePendidikanRow" style="display:none;">
+                    <div class="petapantau-chart-card" style="flex:1; min-width:0;">
+                        <div class="petapantau-chart-title">
+                            <i class="fa fa-list"/> Sekolah dan Kampus (yang perlu didatangi di atas)
+                        </div>
+                        <div t-ref="tablePendidikanBody"/>
                     </div>
                 </div>
 

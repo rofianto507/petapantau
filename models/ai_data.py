@@ -145,6 +145,8 @@ class AiData(models.AbstractModel):
     @api.model
     def kumpulkan(self, konteks):
         """Mengembalikan (konteks bersih, label cakupan, data rekap)."""
+        if (konteks or {}).get('mode') == 'pendidikan':
+            raise UserError('Analisis AI belum tersedia untuk peta Pembinaan Pendidikan.')
         k = self._bersihkan_konteks(konteks)
         mode = k['mode']
         wilayah = 'D.I. Yogyakarta'

@@ -7,6 +7,7 @@
     subdit.samapta         group_subdit_patroli
     subdit.satintel        group_subdit_intel
     subdit.pamobvit        group_subdit_pamobvit
+    subdit.binmas         group_subdit_binmas
     polresta.yogyakarta    group_polres
     polresta.sleman        group_polres
     polres.bantul          group_polres
@@ -49,6 +50,13 @@
             <field name="password">Demo@12345</field>
             <field name="subdit_id" ref="demo_subdit_pamobvit"/>
             <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('petapantau.group_subdit_pamobvit')])]"/>
+        </record>
+        <record id="demo_user_subdit_binmas" model="res.users">
+            <field name="name">Operator Subdit Binmas</field>
+            <field name="login">subdit.binmas</field>
+            <field name="password">Demo@12345</field>
+            <field name="subdit_id" ref="demo_subdit_binmas"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('petapantau.group_subdit_binmas')])]"/>
         </record>
         <record id="demo_user_polresta_yogyakarta" model="res.users">
             <field name="name">Operator Polresta Yogyakarta</field>

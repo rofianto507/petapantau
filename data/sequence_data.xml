@@ -57,6 +57,14 @@
             <field name="number_next">1</field>
             <field name="number_increment">1</field>
         </record>
+        <record id="seq_petapantau_pembinaan" model="ir.sequence">
+            <field name="name">Kode Kegiatan Pembinaan</field>
+            <field name="code">petapantau.kegiatan_pembinaan.sequence</field>
+            <field name="prefix">PBN</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+        </record>
         <record id="seq_petapantau_patroli" model="ir.sequence">
             <field name="name">Kode Patroli</field>
             <field name="code">petapantau.patroli.sequence</field>
