@@ -19,3 +19,7 @@ Thumbs.db
 *.swp
 *.swo
 PETAPANTAU_PROJECT_CONTEXT.md
+
+# Keluaran alat bantu dan pintasan
+Claude outputs/
+*.url
