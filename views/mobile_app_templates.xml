@@ -28,7 +28,7 @@
 
                     <!-- Brand Header dengan kurva bawah -->
                     <div class="sp-login-header">
-                        <img class="sp-login-logo" src="/petapantau/static/img/logo/petapantau-mark.svg" alt="PetaPantau"/>
+                        <img class="sp-login-logo" src="/petapantau/static/img/logo/petapantau-mark-white.svg" alt="PetaPantau"/>
                         <div class="sp-login-app-name">PetaPantau Mobile</div>
                         <div class="sp-login-app-sub">Polda D.I. Yogyakarta</div>
                     </div>
@@ -182,7 +182,7 @@
                     <!-- ── App Bar ── -->
                     <div class="sp-appbar">
                         <div class="sp-appbar-logo">
-                            <img src="/petapantau/static/img/logo/petapantau-mark.svg" alt="PetaPantau"/>
+                            <img src="/petapantau/static/img/logo/petapantau-mark-white.svg" alt="PetaPantau"/>
                         </div>
                         <div class="sp-appbar-content">
                             <div class="sp-appbar-title">PetaPantau Mobile</div>

@@ -7,7 +7,7 @@
             <div class="petapantau-sidebar" t-ref="sidebar" t-att-class="navSecurity.cls">
                 <!-- Merek -->
                 <div class="petapantau-brand">
-                    <img class="petapantau-brand-logo" src="/petapantau/static/img/logo/petapantau-mark.svg" alt="PetaPantau"/>
+                    <img class="petapantau-brand-logo" src="/petapantau/static/img/logo/petapantau-mark-white.svg" alt="PetaPantau"/>
                     <div class="petapantau-brand-text">
                         <span class="petapantau-brand-name">PetaPantau</span>
                         <span class="petapantau-brand-tag" t-att-title="companyName" t-esc="companyName"/>
