@@ -14,7 +14,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .ai_data import MODE_LABEL
-from .ai_lampiran import susun_lampiran
+from .ai_lampiran import susun_baris, susun_lampiran
 
 _logger = logging.getLogger(__name__)
 
@@ -282,6 +282,7 @@ class AiAnalisis(models.Model):
         label_status = dict(self._fields['status'].selection)
         return {
             'lampiran': lampiran,
+            'lampiran_baris': susun_baris(lampiran),
             'tanpa_nama': self.mode in ('wisata', 'pendidikan') and not alias,
             'hasil': _rapikan(hasil),
             'periode': data.get('periode') or '-',

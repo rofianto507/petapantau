@@ -1,16 +1,27 @@
 """Menyusun lampiran grafik dan tabel untuk PDF Analisis AI.
 
+Jenis grafik dipilih menurut bentuk data: komposisi sedikit bagian = donat, perbandingan = batang
+tegak, tren bulanan = garis, banyak ukuran per wilayah = batang berkelompok, daftar panjang bernama
+panjang = batang mendatar. Gambarnya dibuat di ai_grafik.py.
+
 Sumbernya HANYA rekap yang tersimpan bersama analisis (data yang dikirim ke AI), sehingga angkanya
 sama dengan yang dianalisis, bukan data terkini, dan tidak berasal dari jawaban AI. Fungsi di sini
-murni (tanpa akses database). Hasilnya daftar blok: 'angka', 'batang', 'kolom', atau 'tabel'.
+murni (tanpa akses database). Hasilnya daftar blok: 'angka', 'donat', 'tegak', 'kelompok', 'garis',
+'batang', atau 'tabel'.
 Semua teks ditampilkan template lewat t-out (di-escape).
 """
 
+from . import ai_grafik
+
 WARNA_UTAMA = '#8A6410'
-TINGGI_KOLOM = 70    # piksel
+MAKS_DONAT = 7       # lebih banyak bagian dari ini sulit dibaca sebagai donat
+MAKS_TEGAK = 10      # lebih banyak kategori dari ini: batang mendatar
+MAKS_KELOMPOK = 8
 KARTU_PER_BARIS = 3
 # Warna mengikuti legenda dashboard
 WARNA_LABEL = {
+    'PROSES': '#F26A00', 'Proses': '#F26A00', 'AKTIF': '#2E7D32', 'NON AKTIF': '#78909C',
+    'Belum': '#B00020', 'Tidak Perlu': '#78909C', '(tidak diisi)': '#BDB5A8',
     'Siap': '#2E7D32', 'Sudah Dibina': '#2E7D32', 'Selesai': '#2E7D32', 'SELESAI': '#2E7D32',
     'Sebagian': '#F26A00', 'Perlu Diulang': '#F26A00', 'Memanas': '#F26A00',
     'Belum Disusun': '#B00020', 'Belum Pernah': '#B00020', 'Krisis': '#B00020',
@@ -41,8 +52,17 @@ def kartu(judul, pasangan):
     return {'jenis': 'angka', 'judul': judul, 'isi': isi, 'grup': grup}
 
 
+def _pasangan(rows, label='nama', nilai='jumlah'):
+    return [(_teks(r.get(label)), _angka(r.get(nilai))) for r in _daftar(rows)]
+
+
+def _blok(jenis, judul, isi, **lain):
+    return {'jenis': jenis, 'judul': judul, 'isi': [{'label': l, 'nilai': n} for l, n in isi], **lain}
+
+
 def batang(judul, rows, label='nama', nilai='jumlah'):
-    isi = [(_teks(r.get(label)), _angka(r.get(nilai))) for r in _daftar(rows)]
+    """Batang mendatar (HTML): untuk daftar panjang dengan nama panjang."""
+    isi = _pasangan(rows, label, nilai)
     tertinggi = max((n for _l, n in isi), default=0)
     if not tertinggi:
         return None
@@ -52,16 +72,51 @@ def batang(judul, rows, label='nama', nilai='jumlah'):
     } for teks, n in isi]}
 
 
-def kolom(judul, isi):
-    """isi: [(label pendek, nilai)] berurutan waktu."""
-    tertinggi = max((n for _l, n in isi), default=0)
-    if not tertinggi:
+def donat(judul, rows):
+    isi = [(l, n) for l, n in _pasangan(rows) if n > 0]
+    if not isi:
         return None
-    lebar = int(1000 / len(isi)) / 10    # dibulatkan ke bawah agar tidak turun baris
-    return {'jenis': 'kolom', 'judul': judul, 'tinggi': TINGGI_KOLOM, 'lebar': lebar, 'isi': [{
-        'label': teks, 'nilai': n,
-        'tinggi': max(round(n * TINGGI_KOLOM / tertinggi), 2) if n else 0,
-    } for teks, n in isi]}
+    if len(isi) > MAKS_DONAT:
+        return batang(judul, rows)
+    sisa = list(ai_grafik.PALET)
+    potongan = []
+    for nama, n in isi:
+        warna = WARNA_LABEL.get(nama)
+        if not warna:
+            warna = sisa.pop(0) if sisa else '#BDB5A8'
+        potongan.append((nama, n, warna))
+    return _blok('donat', judul, isi, gambar=ai_grafik.donat(potongan))
+
+
+def tegak(judul, rows):
+    isi = _pasangan(rows)
+    if not any(n for _l, n in isi):
+        return None
+    if len(isi) > MAKS_TEGAK:
+        return batang(judul, rows)
+    return _blok('tegak', judul, isi, gambar=ai_grafik.batang_tegak(
+        [l for l, _n in isi], [('', WARNA_UTAMA, [n for _l, n in isi])],
+        warna_satuan=[WARNA_LABEL.get(l, WARNA_UTAMA) for l, _n in isi]))
+
+
+def kelompok(judul, kategori, seri):
+    """seri: [(nama, [nilai sejajar kategori])]. Tanpa gambar bila terlalu banyak (tabelnya tetap ada)."""
+    if not kategori or len(kategori) > MAKS_KELOMPOK or not any(n for _nm, nilai in seri for n in nilai):
+        return None
+    berwarna = [(nama, ai_grafik.PALET[i % len(ai_grafik.PALET)], nilai) for i, (nama, nilai) in enumerate(seri)]
+    return {'jenis': 'kelompok', 'judul': judul,
+            'isi': [{'label': k, 'nilai': [nilai[i] for _nm, nilai in seri]} for i, k in enumerate(kategori)],
+            'gambar': ai_grafik.batang_tegak([_teks(k) for k in kategori], berwarna)}
+
+
+def _runtun(judul, isi):
+    """isi: [(label pendek, nilai)] berurutan waktu. Garis butuh minimal tiga titik."""
+    if not any(n for _l, n in isi):
+        return None
+    if len(isi) < 3:
+        return _blok('tegak', judul, isi, gambar=ai_grafik.batang_tegak(
+            [l for l, _n in isi], [('', WARNA_UTAMA, [n for _l, n in isi])]))
+    return _blok('garis', judul, isi, gambar=ai_grafik.garis([l for l, _n in isi], [n for _l, n in isi]))
 
 
 def per_bulan(judul, rows):
@@ -69,19 +124,28 @@ def per_bulan(judul, rows):
     jumlah = {}
     for r in _daftar(rows):
         bagian = str(r.get('bulan', '')).split('-')
-        if len(bagian) == 2 and all(b.isdigit() for b in bagian) and len(bagian[0]) == 4                 and 1 <= int(bagian[1]) <= 12:
+        if len(bagian) == 2 and all(b.isdigit() for b in bagian) and len(bagian[0]) == 4 \
+                and 1 <= int(bagian[1]) <= 12:
             jumlah[int(bagian[0]) * 12 + int(bagian[1]) - 1] = _angka(r.get('jumlah'))
     if not jumlah:
         return None
     awal = max(min(jumlah), max(jumlah) - 23)    # paling banyak 24 bulan terakhir
-    return kolom(judul, [('%s %02d' % (BULAN[n % 12], (n // 12) % 100), jumlah.get(n, 0))
-                         for n in range(awal, max(jumlah) + 1)])
+    return _runtun(judul, [('%s %02d' % (BULAN[n % 12], (n // 12) % 100), jumlah.get(n, 0))
+                           for n in range(awal, max(jumlah) + 1)])
+
+
+def _jam(rows):
+    # '00.00-03.59' -> '00-03'
+    return [('-'.join(p[:2] for p in str(r.get('jam', '')).split('-')), _angka(r.get('jumlah')))
+            for r in _daftar(rows)]
 
 
 def per_jam(judul, rows):
-    # '00.00-03.59' -> '00-03'
-    isi = [('-'.join(p[:2] for p in str(r.get('jam', '')).split('-')), _angka(r.get('jumlah'))) for r in _daftar(rows)]
-    return kolom(judul, isi)
+    isi = _jam(rows)
+    if not any(n for _l, n in isi):
+        return None
+    return _blok('tegak', judul, isi, gambar=ai_grafik.batang_tegak(
+        [l for l, _n in isi], [('', WARNA_UTAMA, [n for _l, n in isi])]))
 
 
 def tabel(judul, kepala, baris, kiri=1):
@@ -112,11 +176,11 @@ def _wilayah(data):
 def _kriminal(data, nama):
     return [
         kartu('Angka Utama', [('Total kasus', data.get('total_kasus'))]),
-        batang('Status perkara', data.get('per_status')),
-        batang('Kategori', data.get('per_kategori')),
+        donat('Status perkara', data.get('per_status')),
+        donat('Kategori', data.get('per_kategori')),
         batang('Sub kategori', data.get('per_sub_kategori')),
-        batang('Jenis TKP', data.get('per_jenis_tkp')),
-        batang('Per %s' % _wilayah(data), data.get('per_wilayah')),
+        donat('Jenis TKP', data.get('per_jenis_tkp')),
+        tegak('Per %s' % _wilayah(data), data.get('per_wilayah')),
         per_bulan('Tren per bulan', data.get('per_bulan')),
         per_jam('Menurut jam kejadian (WIB)', data.get('per_rentang_jam_wib')),
     ]
@@ -125,10 +189,10 @@ def _kriminal(data, nama):
 def _kejadian(data, nama):    # bencana dan lalu lintas
     return [
         kartu('Angka Utama', [('Total kejadian', data.get('total_kejadian'))]),
-        batang('Status', data.get('per_status')),
-        batang('Kategori', data.get('per_kategori')),
-        batang('Jenis jalan', data.get('per_jenis_jalan')),
-        batang('Per %s' % _wilayah(data), data.get('per_wilayah')),
+        donat('Status', data.get('per_status')),
+        donat('Kategori', data.get('per_kategori')),
+        donat('Jenis jalan', data.get('per_jenis_jalan')),
+        tegak('Per %s' % _wilayah(data), data.get('per_wilayah')),
         per_bulan('Tren per bulan', data.get('per_bulan')),
         per_jam('Menurut jam kejadian (WIB)', data.get('per_rentang_jam_wib')),
     ]
@@ -145,23 +209,37 @@ def _patroli(data, nama):
                               ('Titik lokasi', data.get('total_titik_lokasi')),
                               ('Keterlibatan personel', data.get('total_keterlibatan_personel')),
                               ('Kasus kriminal periode sama', pembanding.get('total_kasus'))]),
-        batang('Status patroli', data.get('per_status')),
-        batang('Per Polres', data.get('per_polres')),
-        batang('Patroli per %s' % _wilayah(data), data.get('patroli_per_wilayah')),
+        donat('Status patroli', data.get('per_status')),
+        donat('Per Polres', data.get('per_polres')),
+        tegak('Patroli per %s' % _wilayah(data), data.get('patroli_per_wilayah')),
+        kelompok('Patroli dibanding kriminalitas', gabung,
+                 [('Patroli', [patroli_wilayah.get(n, 0) for n in gabung]),
+                  ('Kasus kriminal', [krim_wilayah.get(n, 0) for n in gabung])]) if pembanding else None,
         tabel('Patroli dibanding kriminalitas', [_wilayah(data), 'Patroli', 'Kasus kriminal'],
               [[n, patroli_wilayah.get(n, 0), krim_wilayah.get(n, 0)] for n in gabung]) if pembanding else None,
         per_bulan('Tren patroli per bulan', data.get('per_bulan')),
-        per_jam('Patroli menurut jam mulai (WIB)', data.get('per_rentang_jam_wib')),
-        per_jam('Kriminalitas menurut jam kejadian (WIB)', pembanding.get('per_rentang_jam_wib')),
+        _banding_jam(data.get('per_rentang_jam_wib'), pembanding.get('per_rentang_jam_wib')),
     ]
+
+
+def _banding_jam(patroli, kriminal):
+    patroli, kriminal = _jam(patroli), _jam(kriminal)
+    if not kriminal:
+        return _blok('tegak', 'Patroli menurut jam mulai (WIB)', patroli, gambar=ai_grafik.batang_tegak(
+            [l for l, _n in patroli], [('', WARNA_UTAMA, [n for _l, n in patroli])])) \
+            if any(n for _l, n in patroli) else None
+    jam_krim = dict(kriminal)
+    return kelompok('Patroli dan kriminalitas menurut jam (WIB)', [l for l, _n in patroli],
+                    [('Patroli (jam mulai)', [n for _l, n in patroli]),
+                     ('Kasus kriminal', [jam_krim.get(l, 0) for l, _n in patroli])])
 
 
 def _lokasi(data, nama):
     return [
         kartu('Angka Utama', [('Total lokasi', data.get('total_lokasi'))]),
-        batang('Kategori', data.get('per_kategori')),
-        batang('Status', data.get('per_status')),
-        batang('Per %s' % _wilayah(data), data.get('per_wilayah')),
+        donat('Kategori', data.get('per_kategori')),
+        donat('Status', data.get('per_status')),
+        tegak('Per %s' % _wilayah(data), data.get('per_wilayah')),
     ]
 
 
@@ -177,16 +255,18 @@ def _umum(data, nama):
               [(label, isi.get('total')) for label, isi in modul]),
         tabel('Rekap per wilayah', ['Wilayah'] + [label for label, _i in modul],
               [[k] + [m.get(k, 0) for m in per_modul] for k in kabupaten]),
-    ] + [batang('%s per wilayah' % label, isi.get('per_kabupaten')) for label, isi in modul]
+        kelompok('Perbandingan antarwilayah', kabupaten,
+                 [(label, [m.get(k, 0) for k in kabupaten]) for (label, _i), m in zip(modul, per_modul)]),
+    ] + [donat('Sebaran %s' % label.lower(), isi.get('per_kabupaten')) for label, isi in modul]
 
 
 def _konflik(data, nama):
     return [
         kartu('Angka Utama', [('Total isu', data.get('total_isu')), ('Isu terlantar', data.get('isu_terlantar')),
                               ('Isu dengan tindakan lewat tenggat', data.get('isu_dengan_tindakan_lewat_tenggat'))]),
-        batang('Tingkat eskalasi', data.get('per_tingkat_eskalasi')),
-        batang('Status verifikasi', data.get('per_verifikasi')),
-        batang('Status penanganan', data.get('per_status_penanganan')),
+        donat('Tingkat eskalasi', data.get('per_tingkat_eskalasi')),
+        donat('Status verifikasi', data.get('per_verifikasi')),
+        donat('Status penanganan', data.get('per_status_penanganan')),
         batang('Kategori', data.get('per_kategori')),
         tabel_silang('Isu per %s dan tingkat' % _wilayah(data), _wilayah(data), data.get('per_wilayah'),
                      'nama', 'per_tingkat', ('Krisis', 'Memanas', 'Laten', 'Pascakonflik')),
@@ -211,9 +291,9 @@ def _wisata(data, nama):
                               ('Pelaksanaan agenda', '%s s/d %s' % (agenda['mulai'], agenda['selesai'])
                                if agenda.get('mulai') else None),
                               ('Hari menuju agenda', agenda.get('hari_menuju_mulai'))]),
-        batang('Kesiapan destinasi', data.get('per_kesiapan')),
-        batang('Per penanggung jawab', data.get('per_penanggung_jawab')),
-        batang('Per jenis destinasi', data.get('per_jenis_destinasi')),
+        donat('Kesiapan destinasi', data.get('per_kesiapan')),
+        donat('Per jenis destinasi', data.get('per_jenis_destinasi')),
+        tegak('Per penanggung jawab', data.get('per_penanggung_jawab')),
         tabel_silang('Daftar periksa kesiapan (jumlah destinasi)', 'Butir periksa', data.get('daftar_periksa'),
                      'butir', 'per_status', ('Selesai', 'Proses', 'Belum', 'Tidak Perlu')),
         tabel('Rincian per destinasi',
@@ -235,8 +315,8 @@ def _pendidikan(data, nama):
         kartu('Angka Utama', [('Sekolah dan kampus', data.get('total_sekolah_dan_kampus')),
                               ('Kegiatan 12 bulan', kegiatan.get('total')),
                               ('Peserta 12 bulan', kegiatan.get('total_peserta'))]),
-        batang('Status pembinaan', data.get('per_status')),
-        batang('Kegiatan per topik (12 bulan)', kegiatan.get('per_topik')),
+        donat('Status pembinaan', data.get('per_status')),
+        donat('Kegiatan per topik (12 bulan)', kegiatan.get('per_topik')),
         batang('Kegiatan per satuan pelaksana (12 bulan)', kegiatan.get('per_satuan_pelaksana')),
         per_bulan('Kegiatan per bulan', kegiatan.get('per_bulan')),
         tabel_silang('Sekolah dan kampus per %s' % _wilayah(data), _wilayah(data), data.get('per_wilayah'),
@@ -260,3 +340,19 @@ def susun_lampiran(mode, data, alias=None):
     if not penyusun or not isinstance(data, dict):
         return []
     return [blok for blok in penyusun(data, lambda kode: alias.get(kode, kode)) if blok]
+
+
+def susun_baris(blok_blok):
+    """Untuk template: donat yang berurutan disandingkan (dua per baris), blok lain sendiri."""
+    baris, i = [], 0
+    while i < len(blok_blok):
+        if blok_blok[i]['jenis'] == 'donat':
+            pasangan = blok_blok[i:i + 2]
+            if len(pasangan) == 2 and pasangan[1]['jenis'] != 'donat':
+                pasangan = pasangan[:1]
+            baris.append({'donat': pasangan + [None] * (2 - len(pasangan))})
+            i += len(pasangan)
+        else:
+            baris.append({'blok': blok_blok[i]})
+            i += 1
+    return baris

@@ -1,6 +1,8 @@
 """Tes Analisis AI. Tidak ada permintaan jaringan: panggilan ke Gemini selalu ditiru."""
+import base64
 import json
 from unittest.mock import patch
+from xml.dom import minidom
 
 import requests
 
@@ -8,7 +10,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
-from odoo.addons.petapantau.models.ai_lampiran import kartu, per_bulan
+from odoo.addons.petapantau.models.ai_grafik import skala
+from odoo.addons.petapantau.models.ai_lampiran import donat, kartu, kelompok, per_bulan, susun_baris, tegak
 
 POST = 'odoo.addons.petapantau.models.ai_analisis.requests.post'
 KUNCI = 'kunci-uji-tidak-asli'
@@ -204,16 +207,51 @@ class TestAiAnalisis(TransactionCase):
                 kategori = next(b for b in blok if b['judul'] == 'Kategori')
                 self.assertEqual([(i['label'], i['nilai']) for i in kategori['isi']],
                                  [(r['nama'], r['jumlah']) for r in data['per_kategori']])
-                self.assertEqual(max(i['persen'] for i in kategori['isi']), 100)
+                self.assertEqual(kategori['jenis'], 'donat')
+                jenis = {b['jenis'] for b in blok}
+                self.assertTrue({'donat', 'tegak', 'garis'} <= jenis, jenis)
 
     def test_lampiran_bulan_kosong_tetap_digambar(self):
         blok = per_bulan('Tren', [{'bulan': '2025-11', 'jumlah': 2}, {'bulan': '2026-02', 'jumlah': 4}])
         self.assertEqual([(i['label'], i['nilai']) for i in blok['isi']],
                          [('Nov 25', 2), ('Des 25', 0), ('Jan 26', 0), ('Feb 26', 4)])
-        self.assertEqual([i['tinggi'] for i in blok['isi']], [35, 0, 0, 70])
+        self.assertEqual(blok['jenis'], 'garis')
         panjang = per_bulan('Tren', [{'bulan': '2020-01', 'jumlah': 1}, {'bulan': '2026-01', 'jumlah': 1}])
         self.assertEqual(len(panjang['isi']), 24)
         self.assertIsNone(per_bulan('Tren', [{'bulan': 'abc'}]))
+
+    def _svg(self, gambar):
+        self.assertTrue(gambar.startswith('data:image/svg+xml;base64,'))
+        return minidom.parseString(base64.b64decode(gambar.split(',', 1)[1]))    # gagal bila SVG tidak sah
+
+    def test_grafik_sah_dan_teks_diescape(self):
+        jahat = '<script>x</script> & "kutip" \x00'
+        rows = [{'nama': jahat, 'jumlah': 5}, {'nama': 'Siap', 'jumlah': 3}]
+        for blok in (donat('d', rows), tegak('t', rows), kelompok('k', [jahat, 'B'], [('s1', [1, 2]), ('s2', [3, 0])]),
+                     per_bulan('g', [{'bulan': '2026-01', 'jumlah': 1}, {'bulan': '2026-04', 'jumlah': 9}])):
+            dokumen = self._svg(blok['gambar'])
+            self.assertFalse(dokumen.getElementsByTagName('script'), blok['jenis'])
+        # satu potongan (100%) tetap tergambar, dan terlalu banyak bagian jatuh ke batang mendatar
+        satu = self._svg(donat('d', [{'nama': 'Siap', 'jumlah': 4}])['gambar'])
+        self.assertEqual(len(satu.getElementsByTagName('path')), 2)
+        # potongan lebih dari setengah lingkaran digambar utuh dengan busur besar (tanpa garis sambungan)
+        besar = self._svg(donat('d', [{'nama': 'Siap', 'jumlah': 9}, {'nama': 'Belum', 'jumlah': 1}])['gambar'])
+        jalur = [p.getAttribute('d') for p in besar.getElementsByTagName('path')]
+        self.assertEqual(len(jalur), 2)
+        self.assertIn(' 0 1 1 ', jalur[0])
+        self.assertIn(' 0 0 1 ', jalur[1])
+        banyak = [{'nama': 'n%d' % i, 'jumlah': i + 1} for i in range(12)]
+        self.assertEqual((donat('d', banyak)['jenis'], tegak('t', banyak)['jenis']), ('batang', 'batang'))
+        self.assertIsNone(donat('d', [{'nama': 'a', 'jumlah': 0}]))
+        self.assertIsNone(kelompok('k', ['k%d' % i for i in range(20)], [('s', list(range(20)))]))
+
+    def test_grafik_skala_dan_donat_disandingkan(self):
+        for tertinggi, harapan in [(0, (1, 1)), (3, (3, 1)), (7, (8, 2)), (68, (80, 20)), (197, (200, 50))]:
+            self.assertEqual(skala(tertinggi), harapan, tertinggi)
+        blok = [{'jenis': j} for j in ('angka', 'donat', 'donat', 'donat', 'garis', 'donat')]
+        susunan = [[b and b['jenis'] for b in r['donat']] if 'donat' in r else r['blok']['jenis']
+                   for r in susun_baris(blok)]
+        self.assertEqual(susunan, ['angka', ['donat', 'donat'], ['donat', None], 'garis', ['donat', None]])
 
     def test_lampiran_kotak_angka_tiga_per_baris(self):
         blok = kartu('Angka', [('a', 1), ('b', 2), ('c', None), ('d', 4), ('e', 'teks panjang')])
@@ -224,10 +262,18 @@ class TestAiAnalisis(TransactionCase):
     def test_lampiran_escape_dan_data_rusak(self):
         record = self.Ai.browse(self.jalankan(self.admin)[0]['id'])
         record.sudo().data_json = json.dumps({
-            'total_kasus': 3, 'per_kategori': [{'nama': '<img src=y onerror=2>', 'jumlah': 3}]})
+            'total_kasus': 3, 'per_kategori': [{'nama': '<b onload=1>', 'jumlah': 3}],
+            'per_sub_kategori': [{'nama': '<img src=y onerror=2>', 'jumlah': 3}]})
         html = self._html_laporan(self.admin, record)
+        # batang mendatar ditulis sebagai HTML: harus di-escape
         self.assertIn('&lt;img src=y onerror=2&gt;', html)
         self.assertNotIn('<img src=y', html)
+        # donat berupa gambar SVG: label tetap teks, tidak menjadi elemen
+        kategori = next(b for b in record.data_laporan()['lampiran'] if b['judul'] == 'Kategori')
+        dokumen = self._svg(kategori['gambar'])
+        self.assertFalse(dokumen.getElementsByTagName('b'))
+        self.assertIn('<b onload=1>', [n.firstChild.nodeValue for n in dokumen.getElementsByTagName('text')])
+        self.assertNotIn('<b onload', html)
         # bentuk data yang tidak dikenal tidak boleh menggagalkan PDF
         for rusak in ('[1, 2]', 'bukan json', json.dumps({'per_kategori': 'x', 'per_bulan': [{'bulan': 'abc'}]})):
             record.sudo().data_json = rusak
