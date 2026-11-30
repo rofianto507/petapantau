@@ -136,9 +136,9 @@
 .petapantau-dashboard { position: relative; }
 .petapantau-sidebar-art {
     position: absolute;
-    left: 0;
+    left: 24px;                 /* jeda dari tepi layar, sejajar dengan merek dan ikon menu */
     bottom: 0;
-    width: 304px;               /* 4/3 lebar sidebar (228px): seperempatnya berada di bawah panel utama */
+    width: 272px;               /* 4/3 dari sisa lebar sidebar (228 - 24): seperempatnya di bawah panel utama */
     height: auto;
     opacity: 0.3;
     pointer-events: none;
