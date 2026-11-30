@@ -46,6 +46,10 @@
                         <i class="fa fa-binoculars"/>
                         <span>Peta Patroli</span>
                     </a>
+                    <a t-if="navSecurity.wisata" class="petapantau-nav-item" data-mode="wisata" title="Peta Pariwisata" t-on-click="onNavClick">
+                        <i class="fa fa-camera"/>
+                        <span>Pariwisata</span>
+                    </a>
                     <a class="petapantau-nav-item" data-mode="lokasi" title="Lokasi Penting" t-on-click="onNavClick">
                         <i class="fa fa-map-marker"/>
                         <span>Lokasi Penting</span>
@@ -66,6 +70,9 @@
                     </div>
                     <div class="petapantau-filter-box">
                         <i class="fa fa-filter"/>
+                        <select class="petapantau-select" t-ref="filterAgenda" t-on-change="onFilterChange" style="display:none;">
+                            <option value="">Agenda terdekat</option>
+                        </select>
                         <select class="petapantau-select" t-ref="filterJenisLP" t-on-change="onFilterChange">
                             <option value="">Semua Jenis LP</option>
                             <option value="LP A">LP A</option>
@@ -130,6 +137,30 @@
 
 
 
+
+                <!-- PARIWISATA — hanya untuk mode wisata -->
+                <div class="petapantau-chart-row" t-ref="chartWisataRow" style="display:none;">
+                    <div class="petapantau-chart-card">
+                        <div class="petapantau-chart-title" t-ref="chartWisataTitle">
+                            <i class="fa fa-bar-chart"/> Kesiapan per Penanggung Jawab
+                        </div>
+                        <div class="petapantau-chart-body" t-ref="chartWisataBar"/>
+                    </div>
+                    <div class="petapantau-chart-card">
+                        <div class="petapantau-chart-title">
+                            <i class="fa fa-calendar"/> Agenda Mendatang
+                        </div>
+                        <div class="petapantau-wisata-daftar-agenda" t-ref="wisataAgenda"/>
+                    </div>
+                </div>
+                <div class="petapantau-chart-row" t-ref="tableWisataRow" style="display:none;">
+                    <div class="petapantau-chart-card" style="flex:1; min-width:0;">
+                        <div class="petapantau-chart-title">
+                            <i class="fa fa-list"/> Daftar Destinasi (yang perlu dikerjakan di atas)
+                        </div>
+                        <div t-ref="tableWisataBody"/>
+                    </div>
+                </div>
 
                 <!-- POTENSI KONFLIK — hanya untuk mode konflik -->
                 <div class="petapantau-chart-row" t-ref="chartKonflikRow" style="display:none;">

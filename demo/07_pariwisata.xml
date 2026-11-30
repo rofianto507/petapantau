@@ -1,0 +1,591 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+    DATA DEMO PARIWISATA - area, agenda, dan isian kesiapan seluruhnya rekaan.
+    Dibuat oleh tools/generate_wisata_demo.py (jangan diedit manual).
+    Penanda: external ID berawalan demo_wisata_ (dipakai dashboard untuk tanda DATA DEMO).
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="demo_wisata_malioboro" model="petapantau.destinasi_wisata">
+            <field name="name">Kawasan Malioboro</field>
+            <field name="jenis_id" ref="jenis_destinasi_belanja"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polresta_yogyakarta"/>
+            <field name="radius_m">300</field>
+            <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.3646,-7.7895],[110.3668,-7.7896],[110.3668,-7.795],[110.3662,-7.801],[110.364,-7.8008],[110.3645,-7.795],[110.3646,-7.7895]]]}</field>
+            <field name="waktu_ramai">Akhir pekan dan libur panjang, sore hingga malam</field>
+            <field name="pos_pengamanan">Data demo - pos rekaan.</field>
+            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>
+        </record>
+        <record id="demo_wisata_parangtritis" model="petapantau.destinasi_wisata">
+            <field name="name">Pantai Parangtritis</field>
+            <field name="jenis_id" ref="jenis_destinasi_pantai"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polres_bantul"/>
+            <field name="radius_m">500</field>
+            <field name="lokasi_utama_id" ref="demo_lokasi_13"/>
+            <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.315,-8.018],[110.323,-8.0195],[110.333,-8.0235],[110.3325,-8.0262],[110.3225,-8.0228],[110.3148,-8.021],[110.315,-8.018]]]}</field>
+            <field name="waktu_ramai">Akhir pekan, libur panjang, sore hari</field>
+            <field name="pos_pengamanan">Data demo - pos rekaan.</field>
+            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>
+        </record>
+        <record id="demo_wisata_kaliurang" model="petapantau.destinasi_wisata">
+            <field name="name">Kawasan Kaliurang</field>
+            <field name="jenis_id" ref="jenis_destinasi_pegunungan"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polresta_sleman"/>
+            <field name="radius_m">700</field>
+            <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.422,-7.596],[110.432,-7.5965],[110.4325,-7.606],[110.423,-7.6065],[110.422,-7.596]]]}</field>
+            <field name="waktu_ramai">Akhir pekan dan libur sekolah</field>
+            <field name="pos_pengamanan">Data demo - pos rekaan.</field>
+            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>
+        </record>
+        <record id="demo_wisata_prambanan" model="petapantau.destinasi_wisata">
+            <field name="name">Kawasan Prambanan (sisi DIY)</field>
+            <field name="jenis_id" ref="jenis_destinasi_budaya"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polresta_sleman"/>
+            <field name="radius_m">400</field>
+            <field name="latitude">-7.7525</field>
+            <field name="longitude">110.4885</field>
+            <field name="waktu_ramai">Libur panjang dan malam pertunjukan</field>
+            <field name="pos_pengamanan">Data demo - pos rekaan.</field>
+            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>
+        </record>
+        <record id="demo_wisata_baron" model="petapantau.destinasi_wisata">
+            <field name="name">Pantai Baron</field>
+            <field name="jenis_id" ref="jenis_destinasi_pantai"/>
+            <field name="level_pj">POLRES</field>
+            <field name="pj_polres_id" ref="polres_gunungkidul"/>
+            <field name="radius_m">600</field>
+            <field name="latitude">-8.128</field>
+            <field name="longitude">110.5485</field>
+            <field name="waktu_ramai">Libur panjang, pagi hingga sore</field>
+            <field name="pos_pengamanan">Data demo - pos rekaan.</field>
+            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>
+        </record>
+        <record id="demo_wisata_agenda_libur_dekat" model="petapantau.agenda_wisata">
+            <field name="name">[DEMO] Libur panjang mendatang</field>
+            <field name="jenis">LIBUR</field>
+            <field name="tanggal_mulai" eval="(DateTime.today() + relativedelta(days=12)).strftime('%Y-%m-%d')"/>
+            <field name="tanggal_selesai" eval="(DateTime.today() + relativedelta(days=15)).strftime('%Y-%m-%d')"/>
+            <field name="keterangan">Data demo - agenda rekaan.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_libur_dekat"/>
+            <field name="destinasi_id" ref="demo_wisata_malioboro"/>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">45</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_malioboro_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_malioboro"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_libur_dekat"/>
+            <field name="destinasi_id" ref="demo_wisata_parangtritis"/>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">30</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">PROSES</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_parangtritis_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_parangtritis"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_libur_dekat"/>
+            <field name="destinasi_id" ref="demo_wisata_kaliurang"/>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_kaliurang_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_kaliurang"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_libur_dekat"/>
+            <field name="destinasi_id" ref="demo_wisata_prambanan"/>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">20</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">PROSES</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">TIDAK_PERLU</field>
+            <field name="catatan">Data demo - tidak diperlukan pada lokasi ini.</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_libur_dekat_prambanan_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_libur_dekat_prambanan"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_agenda_nataru" model="petapantau.agenda_wisata">
+            <field name="name">[DEMO] Pengamanan Natal dan Tahun Baru</field>
+            <field name="jenis">NATARU</field>
+            <field name="tanggal_mulai" eval="(DateTime.today() + relativedelta(days=24)).strftime('%Y-%m-%d')"/>
+            <field name="tanggal_selesai" eval="(DateTime.today() + relativedelta(days=36)).strftime('%Y-%m-%d')"/>
+            <field name="keterangan">Data demo - agenda rekaan.</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_nataru"/>
+            <field name="destinasi_id" ref="demo_wisata_malioboro"/>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">45</field>
+            <field name="status">PROSES</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_malioboro_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_malioboro"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_nataru"/>
+            <field name="destinasi_id" ref="demo_wisata_parangtritis"/>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_parangtritis_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_parangtritis"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_nataru"/>
+            <field name="destinasi_id" ref="demo_wisata_baron"/>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_baron_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_baron"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_nataru"/>
+            <field name="destinasi_id" ref="demo_wisata_prambanan"/>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_lembar_nataru_prambanan_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_nataru_prambanan"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">BELUM</field>
+        </record>
+        <record id="demo_wisata_agenda_lewat" model="petapantau.agenda_wisata">
+            <field name="name">[DEMO] Libur panjang sebelumnya</field>
+            <field name="jenis">LIBUR</field>
+            <field name="tanggal_mulai" eval="(DateTime.today() + relativedelta(days=-50)).strftime('%Y-%m-%d')"/>
+            <field name="tanggal_selesai" eval="(DateTime.today() + relativedelta(days=-47)).strftime('%Y-%m-%d')"/>
+            <field name="keterangan">Data demo - agenda rekaan.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_lewat"/>
+            <field name="destinasi_id" ref="demo_wisata_malioboro"/>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">45</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_malioboro_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_malioboro"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis" model="petapantau.kesiapan_wisata">
+            <field name="agenda_id" ref="demo_wisata_agenda_lewat"/>
+            <field name="destinasi_id" ref="demo_wisata_parangtritis"/>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_personel" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+            <field name="jumlah">30</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_pos" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_lalin" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_koordinasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_evakuasi" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+            <field name="status">TIDAK_PERLU</field>
+            <field name="catatan">Data demo - tidak diperlukan pada lokasi ini.</field>
+        </record>
+        <record id="demo_wisata_lembar_lewat_parangtritis_darurat" model="petapantau.kesiapan_item">
+            <field name="kesiapan_id" ref="demo_wisata_lembar_lewat_parangtritis"/>
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+            <field name="status">SELESAI</field>
+            <field name="catatan">Data demo.</field>
+        </record>
+    </data>
+</odoo>

@@ -37,7 +37,7 @@ class TestPariwisata(TransactionCase):
 
         cls.titik_a, cls.titik_b = titik(cls.desa_a), titik(cls.desa_b)
         y, x = cls.titik_a
-        cls.area_lintas = json.dumps(mapping(box(x - 0.012, y - 0.004, x + 0.012, y + 0.030)))
+        cls.area_lintas = json.dumps(mapping(box(x - 0.008, y - 0.004, x + 0.008, y + 0.014)))
         kategori = env['petapantau.kategori_lokasi'].create({'name': 'Wisata Uji', 'untuk_wisata': True})
 
         def lokasi(nama, desa, titik_):
@@ -376,3 +376,96 @@ class TestPariwisata(TransactionCase):
         lb.with_user(self.pamobvit).action_keluarkan()
         self.assertFalse(lb.exists())
         self.assertTrue(la.exists())
+
+    # ── Dashboard & rekap sekitar ────────────────────────────────────────────
+    RAHASIA = 'ZZRAHASIA'
+
+    def _kriminal(self, titik, desa, hari=5):
+        sumber = self.env['petapantau.sumber_dokumen'].create(
+            {'name': 'Sumber uji', 'tipe_sumber': 'KRIMINALITAS', 'tahun': str(fields.Date.today().year)})
+        subdit = self.env['petapantau.subdit'].create({'name': 'Subdit uji'})
+        status = self.env['petapantau.sub_status_perkara'].create({'name': 'Lidik uji', 'status_perkara': 'PROSES'})
+        kategori = self.env['petapantau.kategori_kriminal'].create({'name': 'Kategori Uji Rekap'})
+        return self.env['petapantau.kriminalitas'].create({
+            'no_lp': '%s/%s/%d' % (self.RAHASIA, titik, hari), 'tempat_kejadian': self.RAHASIA,
+            'korban': self.RAHASIA, 'latitude': titik[0], 'longitude': titik[1], 'kategori_id': kategori.id,
+            'tanggal_kejadian': fields.Datetime.now() - timedelta(days=hari),
+            'sumber_dokumen_id': sumber.id, 'subdit_id': subdit.id, 'sub_status_perkara_id': status.id,
+            'kabupaten_id': desa.kecamatan_id.kabupaten_id.id, 'kecamatan_id': desa.kecamatan_id.id,
+            'desa_id': desa.id})
+
+    def _data(self, user, dest, **filters):
+        hasil = self.api(user).get_dashboard_data(filters)
+        return hasil, next((i for i in hasil['items'] if i['id'] == dest.id), None)
+
+    def test_rekap_menghitung_dalam_radius_dan_periode(self):
+        dest = self.api(self.u_polsek_a).create(self.vals(radius_m=300))
+        _h, sebelum = self._data(self.u_polsek_a, dest)
+        awal = sebelum['rekap']['kriminalitas']['jumlah']
+        y, x = self.titik_a
+        self._kriminal((y + 0.001, x), self.desa_a)          # sekitar 110 m: terhitung
+        self._kriminal((y + 0.010, x), self.desa_a, hari=6)  # sekitar 1,1 km: di luar radius
+        self._kriminal((y, x + 0.001), self.desa_a, hari=200)  # di luar periode
+        self.env.flush_all()
+        _h, sesudah = self._data(self.u_polsek_a, dest)
+        self.assertEqual(sesudah['rekap']['kriminalitas']['jumlah'], awal + 1)
+        _h, panjang = self._data(self.u_polsek_a, dest, date_from=str(fields.Date.today() - timedelta(days=365)))
+        self.assertEqual(panjang['rekap']['kriminalitas']['jumlah'], awal + 2)
+
+    def test_rekap_sama_untuk_semua_peran_tanpa_membuka_detail(self):
+        dest = self.api(self.pamobvit).create(self.vals(
+            level_pj='POLSEK', pj_polsek_id=self.polsek_a.id, pj_polres_id=self.polres_a.id))
+        self._kriminal((self.titik_a[0] + 0.001, self.titik_a[1]), self.desa_a)
+        self.env.flush_all()
+        rekap = []
+        for user in (self.admin, self.pamobvit, self.u_polres_a, self.u_polsek_a, self.viewer):
+            self.env.invalidate_all()
+            hasil, item = self._data(user, dest)
+            rekap.append(item['rekap'])
+            teks = json.dumps(hasil)
+            for terlarang in (self.RAHASIA, 'no_lp', 'tempat_kejadian', 'korban'):
+                self.assertNotIn(terlarang, teks, user.login)
+        self.assertTrue(all(r == rekap[0] for r in rekap))
+        self.assertGreaterEqual(rekap[0]['kriminalitas']['jumlah'], 1)
+        self.assertEqual(set(rekap[0]['kriminalitas']), {'jumlah', 'kategori', 'jam'})
+        self.assertEqual(set(rekap[0]['patroli']), {'titik', 'terakhir'})
+
+    def test_dashboard_hanya_destinasi_yang_boleh_dibaca(self):
+        a, b = self._dua_destinasi()
+        for user, wajib in [(self.u_polsek_a, {a.id}), (self.u_polres_b, {b.id}), (self.viewer, {a.id, b.id}),
+                            (self.u_polres_kosong, set())]:
+            self.env.invalidate_all()
+            hasil = self.api(user).get_dashboard_data({})
+            self.assertEqual({i['id'] for i in hasil['items']} & {a.id, b.id}, wajib, user.login)
+        for user in self.subdit_lain:
+            self.assertDitolak(lambda: self.api(user).get_dashboard_data({}), AccessError)
+            self.assertDitolak(lambda: self.api(user).get_agenda_pilihan(), AccessError)
+
+    def test_status_kesiapan_di_dashboard(self):
+        agenda, (a, b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id])
+        self._lembar(agenda, a).item_ids[1].write({'status': 'PROSES'})
+        hasil = self.api(self.pamobvit).get_dashboard_data({'agenda_id': agenda.id})
+        status = {i['id']: i['status'] for i in hasil['items']}
+        self.assertEqual((status[a.id], status[b.id]), ('SEBAGIAN', 'TIDAK_TERLIBAT'))
+        saring = self.api(self.pamobvit).get_dashboard_data({'agenda_id': agenda.id, 'kesiapan': 'SEBAGIAN'})
+        self.assertIn(a.id, [i['id'] for i in saring['items']])
+        self.assertNotIn(b.id, [i['id'] for i in saring['items']])
+        self.api(self.pamobvit).get_dashboard_data({'agenda_id': 'x', 'jenis_id': '1 OR 1', 'date_from': 'zz'})
+
+    def test_jangkauan_area_dan_radius_satwil_dibatasi(self):
+        """Mencegah satwil menambah bidang di lokasi jauh untuk menggali rekap kejadiannya."""
+        y, x = self.titik_a
+        by, bx = self.titik_b
+
+        def kotak(lat, lng, d=0.0015):
+            return mapping(box(lng - d, lat - d, lng + d, lat + d))['coordinates']
+
+        jauh = json.dumps({'type': 'MultiPolygon', 'coordinates': [kotak(y, x), kotak(by, bx)]})
+        for user in (self.u_polsek_a, self.u_polres_a):
+            self.assertDitolak(lambda: self.api(user).create(self.vals(area_geojson=jauh)), ValidationError)
+            self.assertDitolak(lambda: self.api(user).create(self.vals(radius_m=2500)), ValidationError)
+        dest = self.api(self.u_polsek_a).create(self.vals())
+        self.assertDitolak(lambda: dest.write({'area_geojson': jauh}), ValidationError)
+        self.assertDitolak(lambda: dest.write({'radius_m': 4000}), ValidationError)
+        self.assertTrue(self.api(self.pamobvit).create(self.vals(area_geojson=jauh, radius_m=4000)))

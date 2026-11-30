@@ -42,7 +42,7 @@ export class DashboardAiPanel extends Component {
 
     get blocked() {
         const info = this.state.info;
-        if (!info) return true;
+        if (!info || this.state.mode === "wisata") return true;
         return !info.has_key || (this.state.mode === "konflik" && !info.konflik_diizinkan);
     }
 

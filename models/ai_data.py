@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import datetime, time, timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 WIB = timedelta(hours=7)
 MAKS_BARIS = 15          # jumlah baris teratas per rincian
@@ -132,6 +132,8 @@ class AiData(models.AbstractModel):
     @api.model
     def kumpulkan(self, konteks):
         """Mengembalikan (konteks bersih, label cakupan, data rekap)."""
+        if (konteks or {}).get('mode') == 'wisata':
+            raise UserError('Analisis AI belum tersedia untuk peta Pariwisata.')
         k = self._bersihkan_konteks(konteks)
         mode = k['mode']
         wilayah = 'D.I. Yogyakarta'

@@ -8,17 +8,21 @@ import logging
 
 from markupsafe import Markup
 from shapely.geometry import Point, shape
+from shapely.ops import unary_union
 
 from odoo import models, fields, api
 from odoo.exceptions import AccessError, ValidationError
 
-from .konflik_geo import AreaError, to_meter
+from .konflik_geo import AreaError, parse_area, to_meter
 
 _logger = logging.getLogger(__name__)
 
 LEVEL_PJ = [('POLDA', 'Polda'), ('POLRES', 'Polres'), ('POLSEK', 'Polsek')]
 RADIUS_MIN, RADIUS_BAWAAN, RADIUS_MAKS = 50, 500, 5000
-FIELDS_LOKASI = {'area_geojson', 'latitude', 'longitude', 'lokasi_utama_id'}
+# Satwil: dashboard menghitung "kejadian di sekitar" tanpa record rule, jadi jangkauannya dibatasi.
+RADIUS_MAKS_SATWIL = 2000
+JANGKAUAN_LUAR_WILKUM_M = 2000
+FIELDS_LOKASI = {'area_geojson', 'latitude', 'longitude', 'lokasi_utama_id', 'radius_m'}
 FIELDS_PJ = {'level_pj', 'pj_polres_id', 'pj_polsek_id'}
 
 
@@ -282,12 +286,39 @@ class DestinasiWisata(models.Model):
         if self._is_pengelola():
             return
         record = self.sudo()
+        if record.radius_m > RADIUS_MAKS_SATWIL:
+            raise ValidationError('Radius sekitar untuk Polres/Polsek maksimal %d meter.' % RADIUS_MAKS_SATWIL)
+        record._check_jangkauan_area()
         if record.level_pj == 'POLSEK' and record.pj_polsek_id.id not in {r['polsek_id'] for r in rows}:
             raise ValidationError('Lokasi destinasi harus berada di atau mengenai wilayah hukum %s.'
                                   % record.pj_polsek_id.name)
         if record.level_pj == 'POLRES' and record.pj_polres_id.id not in {r['polres_id'] for r in rows}:
             raise ValidationError('Lokasi destinasi harus berada di atau mengenai wilayah hukum %s.'
                                   % record.pj_polres_id.name)
+
+    def _check_jangkauan_area(self):
+        """Seluruh bagian area satwil harus dekat wilkumnya. Tanpa batas ini, satwil dapat menambah
+        bidang kecil di lokasi mana pun lalu membaca rekap kejadiannya di dashboard."""
+        self.ensure_one()
+        if not self.area_geojson:
+            return    # bentuk titik: titiknya sendiri wajib berada di wilkum
+        if self.level_pj == 'POLSEK':
+            regions = self.env['petapantau.kecamatan'].sudo().search([('polsek_id', '=', self.pj_polsek_id.id)])
+        else:
+            regions = self.env['petapantau.kabupaten'].sudo().search([('polres_id', '=', self.pj_polres_id.id)])
+        shapes = [to_meter(shape(json.loads(r.geometry))) for r in regions if r.geometry]
+        if not shapes:
+            return
+        try:
+            area = parse_area(self.area_geojson)
+        except AreaError as error:
+            raise ValidationError(str(error)) from error
+        boundary = unary_union(shapes).buffer(JANGKAUAN_LUAR_WILKUM_M)
+        if area.difference(boundary).area > 100:     # toleransi 100 m2
+            raise ValidationError(
+                'Area milik Polres/Polsek hanya boleh meluas paling jauh %d meter dari batas wilayah hukumnya. '
+                'Untuk kawasan yang lebih luas, minta Subdit Pamobvit atau Admin yang menginput.'
+                % JANGKAUAN_LUAR_WILKUM_M)
 
     # ── Sambungan Lokasi Penting ─────────────────────────────────────────────
     def _lokasi_terpilih(self):
