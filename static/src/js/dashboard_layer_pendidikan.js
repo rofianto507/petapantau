@@ -10,7 +10,7 @@
  */
 
 import { escapeHtml } from './dashboard_helpers';
-import { addPendidikanOverlayControl, refreshPendidikanOverlay, removePendidikanOverlay } from './dashboard_overlay_pendidikan';
+import { addLapisanControl, refreshLapisan, removeLapisan } from './dashboard_overlay_lapisan';
 
 export const STATUS_PEMBINAAN = {
     BELUM: { label: 'Belum Pernah', color: '#B00020' },
@@ -91,7 +91,7 @@ function _addLegend(ctx) {
 }
 
 export function removePendidikanLayer(ctx) {
-    removePendidikanOverlay(ctx);
+    removeLapisan(ctx);
     if (ctx._pendidikanGroup) { ctx._pendidikanGroup.remove(); ctx._pendidikanGroup = null; }
     if (ctx._pendidikanLegend) { ctx._pendidikanLegend.remove(); ctx._pendidikanLegend = null; }
 }
@@ -344,9 +344,9 @@ async function _openKecamatan(ctx, kecamatan) {
 export async function loadModePendidikan(ctx) {
     ctx._pendidikanPage = 1;
     _addLegend(ctx);
-    addPendidikanOverlayControl(ctx);
+    addLapisanControl(ctx);
     await _showProvince(ctx);
-    refreshPendidikanOverlay(ctx);
+    refreshLapisan(ctx);
 }
 
 // Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)

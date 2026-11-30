@@ -1,9 +1,10 @@
 /** @odoo-module **/
 
 /**
- * Lapisan tambahan Peta Pembinaan Pendidikan: titik patroli, titik kriminalitas, dan heatmap
- * kriminalitas. Mengikuti rentang tanggal, filter Polres, dan wilayah drill-down (kriminalitas).
- * Data dibaca dengan HAK AKSES PENGGUNA; warna sekolah tidak dipengaruhi lapisan ini.
+ * Lapisan tambahan peta Pariwisata dan Pembinaan Pendidikan: titik patroli, titik kriminalitas, dan
+ * heatmap kriminalitas. Mengikuti rentang tanggal, filter Polres, dan wilayah drill-down (kriminalitas).
+ * Data dibaca dengan HAK AKSES PENGGUNA (kecuali Subdit Binmas di peta pendidikan, lewat get_lapisan);
+ * warna destinasi/sekolah tidak dipengaruhi lapisan ini.
  *
  * Catatan: jangan menyarangkan template string (dirusak pemadat aset Odoo).
  */
@@ -11,7 +12,8 @@
 import { escapeHtml, wibDateStartUtc, wibDateEndUtc, fmtTanggalJam } from './dashboard_helpers';
 import { createHeatLayer, heatIntensity, HEAT_STYLE } from './dashboard_heatmap';
 
-const PANE = 'petapantauPendidikanTitikPane';    // di bawah titik sekolah agar sekolah tetap bisa diklik
+const PANE = 'petapantauLapisanTitikPane';    // di bawah penanda destinasi/sekolah agar tetap bisa diklik
+const MODE_LAPISAN = ['pendidikan', 'wisata'];
 const BATAS_TITIK = 3000;
 const BATAS_HEAT = 20000;
 const WARNA = { patroli: '#1565C0', kriminal: '#6A1B9A' };
@@ -22,7 +24,7 @@ const PILIHAN = [
     ['heat', 'Heatmap Kriminalitas', ''],
 ];
 
-export function defaultPendidikanLayers() {
+export function defaultLapisan() {
     return { patroli: false, titik: false, heat: false };
 }
 
@@ -57,14 +59,19 @@ function _hapusIsi(ctx) {
     ctx._pendHeatPoints = [];
 }
 
-export function removePendidikanOverlay(ctx) {
+export function removeLapisan(ctx) {
     ctx._pendSeq = (ctx._pendSeq || 0) + 1;    // batalkan pemuatan yang masih berjalan
     _hapusIsi(ctx);
     if (ctx._pendControl) { ctx._pendControl.remove(); ctx._pendControl = null; }
 }
 
+// Subdit Pamobvit belum diberi hak atas data titik: tampilkan keterangan, bukan angka nol yang menyesatkan
+function _terkunci(ctx) {
+    return ctx.currentMode === 'wisata' && !!ctx._pamobvitSaja;
+}
+
 // ── Panel pilihan lapisan ────────────────────────────────────────────────────
-export function addPendidikanOverlayControl(ctx) {
+export function addLapisanControl(ctx) {
     if (ctx._pendControl) ctx._pendControl.remove();
     const Control = L.Control.extend({
         options: { position: 'bottomleft' },
@@ -78,13 +85,14 @@ export function addPendidikanOverlayControl(ctx) {
                 const input = L.DomUtil.create('input', '', baris);
                 input.type = 'checkbox';
                 input.dataset.layer = key;
-                input.checked = !!ctx.pendidikanLayers[key];
+                input.disabled = _terkunci(ctx);
+                input.checked = !!ctx.lapisan[key] && !input.disabled;
                 const tanda = L.DomUtil.create('i', color ? '' : 'is-heat', baris);
                 if (color) tanda.style.background = color;
                 L.DomUtil.create('span', '', baris).textContent = label;
                 L.DomEvent.on(input, 'change', () => {
-                    ctx.pendidikanLayers[key] = input.checked;
-                    refreshPendidikanOverlay(ctx);
+                    ctx.lapisan[key] = input.checked;
+                    refreshLapisan(ctx);
                 });
             }
             L.DomUtil.create('div', 'petapantau-lapisan-info', box);
@@ -147,10 +155,16 @@ function _titik(record, color, radius, tooltip) {
     }).bindTooltip(tooltip, { sticky: true });
 }
 
-export async function refreshPendidikanOverlay(ctx) {
-    if (ctx.currentMode !== 'pendidikan' || !ctx._pendControl) return;
+export async function refreshLapisan(ctx) {
+    if (!MODE_LAPISAN.includes(ctx.currentMode) || !ctx._pendControl) return;
+    const mode = ctx.currentMode;
     const seq = ctx._pendSeq = (ctx._pendSeq || 0) + 1;
-    const pilih = { ...ctx.pendidikanLayers };
+    if (_terkunci(ctx)) {
+        _hapusIsi(ctx);
+        _info(ctx, ['Akun Subdit Pamobvit belum diberi hak melihat titik patroli dan kriminalitas.']);
+        return;
+    }
+    const pilih = { ...ctx.lapisan };
     if (!pilih.patroli && !pilih.titik && !pilih.heat) {
         _hapusIsi(ctx);
         _info(ctx, []);
@@ -159,10 +173,11 @@ export async function refreshPendidikanOverlay(ctx) {
     _info(ctx, ['Memuat...']);
     try {
         if (pilih.heat) await ctx._heatReady;    // library heatmap dimuat saat peta dibuat
-        const { patroli, titik, heat } = ctx._lapisanRingkas
+        const ringkas = mode === 'pendidikan' && ctx._lapisanRingkas;
+        const { patroli, titik, heat } = ringkas
             ? await _muatBinmas(ctx, pilih) : await _muatSendiri(ctx, pilih);
         // Hasil usang: filter, wilayah, mode, atau pilihan lapisan sudah berubah
-        if (seq !== ctx._pendSeq || ctx.currentMode !== 'pendidikan') return;
+        if (seq !== ctx._pendSeq || ctx.currentMode !== mode) return;
         _hapusIsi(ctx);
         const info = [];
 
@@ -201,7 +216,7 @@ export async function refreshPendidikanOverlay(ctx) {
 
         if (patroli) info.push(_jumlahTeks('titik patroli', patroli));
         if (titik || heat) info.push(_jumlahTeks('kasus berkoordinat', titik || heat));
-        info.push(ctx._lapisanRingkas ? 'Akses Binmas: hanya posisi, jenis, dan waktu.'
+        info.push(ringkas ? 'Akses Binmas: hanya posisi, jenis, dan waktu.'
             : 'Hanya data yang boleh Anda lihat.');
         _info(ctx, info);
 
@@ -212,7 +227,7 @@ export async function refreshPendidikanOverlay(ctx) {
             });
         }
     } catch (error) {
-        console.error('Gagal memuat lapisan peta pendidikan:', error);
+        console.error('Gagal memuat lapisan peta:', error);
         if (seq !== ctx._pendSeq) return;
         _hapusIsi(ctx);
         _info(ctx, ['Lapisan gagal dimuat.']);

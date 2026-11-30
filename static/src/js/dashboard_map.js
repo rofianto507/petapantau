@@ -19,7 +19,7 @@ import { readDashboardState, saveDashboardState, restoreDashboardState } from ".
 import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
 import { loadModeWisata, removeWisataLayer } from "./dashboard_layer_wisata";
 import { loadModePendidikan, removePendidikanLayer } from "./dashboard_layer_pendidikan";
-import { defaultPendidikanLayers, refreshPendidikanOverlay } from "./dashboard_overlay_pendidikan";
+import { defaultLapisan, refreshLapisan } from "./dashboard_overlay_lapisan";
 import { updatePendidikanCharts, updatePendidikanTable, disposePendidikanCharts, pendidikanKpiCards } from "./dashboard_charts_pendidikan";
 import { updateWisataCharts, updateWisataTable, disposeWisataCharts, wisataKpiCards } from "./dashboard_charts_wisata";
 import { updateKonflikCharts, updateKonflikTable, disposeKonflikCharts, konflikKpiCards } from "./dashboard_charts_konflik";
@@ -179,8 +179,9 @@ export class DashboardMap extends Component {
         // Overlay lokasi penting (multi-mode)
         this.lokasiOverlaySelected = new Set();
         this.lokasiOverlayControl  = null;
-        this.pendidikanLayers      = defaultPendidikanLayers();
+        this.lapisan               = defaultLapisan();    // pilihan lapisan peta pariwisata & pendidikan
         this._lapisanRingkas       = false;
+        this._pamobvitSaja         = false;
 
         this._KATEGORI_MODEL = {
             kriminal: 'petapantau.kategori_kriminal',
@@ -212,7 +213,7 @@ export class DashboardMap extends Component {
             if (saved) {
                 this.heatView = saved.heatView;
                 this.lokasiOverlaySelected = new Set(saved.overlay);
-                this.pendidikanLayers = { ...defaultPendidikanLayers(), ...saved.pendidikanLayers };
+                this.lapisan = { ...defaultLapisan(), ...saved.lapisan };
             }
             // Role-based polres filter: cek group dan ambil polres_id via ORM
             try {
@@ -233,6 +234,7 @@ export class DashboardMap extends Component {
                 this.navSecurity.pendidikan = !!(isAdmin || isBinmas || isPolresBase || isPolsek || isViewer);
                 // Binmas tidak berhak membaca data titik: lapisannya lewat metode khusus yang ringkas
                 this._lapisanRingkas = !!isBinmas && !(isAdmin || isPolresBase || isPolsek || isViewer);
+                this._pamobvitSaja = !!isPamobvit && !(isAdmin || isPolresBase || isPolsek || isViewer);
                 this._isPolsekUser = !!isPolsek;
                 this._isPolresUser = !!isPolresBase && !isAdmin && !isSubdit;
                 this._isSubditSP   = !!isSubditSP;
@@ -1080,7 +1082,7 @@ export class DashboardMap extends Component {
     async _renderCharts(mode) {
         // Dipanggil di setiap perubahan mode, filter, dan drill-down: heatmap ikut diselaraskan
         refreshHeatmap(this);
-        refreshPendidikanOverlay(this);
+        refreshLapisan(this);
         this.aiBus.trigger("context-changed");
         await Promise.all([
             updateKriminalCharts(this, mode),

@@ -10,6 +10,7 @@
  */
 
 import { escapeHtml } from './dashboard_helpers';
+import { addLapisanControl, refreshLapisan, removeLapisan } from './dashboard_overlay_lapisan';
 
 export const KESIAPAN = {
     SIAP: { label: 'Siap', color: '#2E7D32', rank: 4 },
@@ -19,7 +20,8 @@ export const KESIAPAN = {
     TANPA_AGENDA: { label: 'Tanpa Agenda', color: '#78909C', rank: 6 },
 };
 
-const PANE = 'petapantauWisataPane';
+const PANE = 'petapantauWisataPane';                  // area: di bawah heatmap dan titik lapisan
+const MARKER_PANE = 'petapantauWisataPenandaPane';    // penanda destinasi: selalu paling atas
 const LEVELS = {
     kabupaten: { model: 'petapantau.kabupaten', key: 'kabupaten_id', group: 'kabupatenLayerGroup', labels: 'kabupatenLabelGroup' },
     kecamatan: { model: 'petapantau.kecamatan', key: 'kecamatan_id', group: 'kecamatanLayerGroup', labels: 'kecamatanLabelGroup' },
@@ -99,6 +101,7 @@ function _addLegend(ctx) {
 }
 
 export function removeWisataLayer(ctx) {
+    removeLapisan(ctx);
     if (ctx._wisataGroup) { ctx._wisataGroup.remove(); ctx._wisataGroup = null; }
     if (ctx._wisataRing) { ctx._wisataRing.remove(); ctx._wisataRing = null; }
     if (ctx._wisataLegend) { ctx._wisataLegend.remove(); ctx._wisataLegend = null; }
@@ -190,6 +193,10 @@ function _drawDestinations(ctx, items, data) {
         const pane = ctx.map.createPane(PANE);
         pane.style.zIndex = 420;
     }
+    if (!ctx.map.getPane(MARKER_PANE)) {
+        const pane = ctx.map.createPane(MARKER_PANE);
+        pane.style.zIndex = 470;    // di atas heatmap (450) dan titik lapisan (460)
+    }
     if (ctx._wisataGroup) ctx._wisataGroup.remove();
     ctx._wisataGroup = L.featureGroup().addTo(ctx.map);
     for (const item of butuhPerhatian(items).reverse()) {
@@ -213,7 +220,7 @@ function _drawDestinations(ctx, items, data) {
         const center = item.area ? L.geoJSON(JSON.parse(item.area)).getBounds().getCenter()
             : L.latLng(item.lat, item.lng);
         L.circleMarker(center, {
-            pane: PANE, radius: 9, color: '#fff', weight: 2.5, fillColor: color, fillOpacity: 1,
+            pane: MARKER_PANE, radius: 9, color: '#fff', weight: 2.5, fillColor: color, fillOpacity: 1,
         }).bindTooltip(tooltip, { sticky: true }).on('click', onClick).addTo(ctx._wisataGroup);
     }
 }
@@ -375,7 +382,9 @@ async function _openKecamatan(ctx, kecamatan) {
 export async function loadModeWisata(ctx) {
     ctx._wisataPage = 1;
     _addLegend(ctx);
+    addLapisanControl(ctx);
     await _showProvince(ctx);
+    refreshLapisan(ctx);
 }
 
 // Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)

@@ -357,6 +357,6 @@ export async function refreshHeatmap(ctx) {
     }
 }
 
-// Dipakai juga oleh lapisan Peta Pembinaan Pendidikan (dashboard_overlay_pendidikan.js)
+// Dipakai juga oleh lapisan peta pariwisata & pendidikan (dashboard_overlay_lapisan.js)
 const HEAT_STYLE = { pane: HEAT_PANE, radius: HEAT_RADIUS, blur: HEAT_BLUR, gradient: HEAT_GRADIENT };
 export { _createHeatLayer as createHeatLayer, _intensityOptions as heatIntensity, HEAT_STYLE };
