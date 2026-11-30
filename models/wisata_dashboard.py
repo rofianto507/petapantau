@@ -126,12 +126,6 @@ class DestinasiDashboard(models.Model):
         return data, unik
 
     @api.model
-    def _ada_data_demo(self, destinasi):
-        return bool(destinasi) and bool(self.env['ir.model.data'].sudo().search_count([
-            ('module', '=', 'petapantau'), ('model', '=', self._name),
-            ('name', '=like', 'demo_wisata_%'), ('res_id', 'in', destinasi.ids)], limit=1))
-
-    @api.model
     def get_dashboard_data(self, filters=None):
         self.check_access('read')
         filters = filters or {}
@@ -228,7 +222,6 @@ class DestinasiDashboard(models.Model):
             } for a in mendatang[:8]],
             'agenda_30_hari': len(mendatang.filtered(lambda a: a.tanggal_mulai <= today + timedelta(days=30))),
             'periode': {'dari': fields.Date.to_string(dari), 'sampai': fields.Date.to_string(sampai)},
-            'demo': self._ada_data_demo(destinasi),
         }
 
     @api.model

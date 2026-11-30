@@ -2,7 +2,7 @@
 <!--
     DATA DEMO PARIWISATA - area, agenda, dan isian kesiapan seluruhnya rekaan.
     Dibuat oleh tools/generate_wisata_demo.py (jangan diedit manual).
-    Penanda: external ID berawalan demo_wisata_ (dipakai dashboard untuk tanda DATA DEMO).
+    Penanda: external ID berawalan demo_wisata_.
 -->
 <odoo>
     <data noupdate="1">

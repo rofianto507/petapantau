@@ -77,7 +77,7 @@ function _jarak(meter) {
     return meter >= 1000 ? `${(meter / 1000).toFixed(1)} km` : `${meter} m`;
 }
 
-// ── Legenda & tanda data demo ────────────────────────────────────────────────
+// ── Legenda ──────────────────────────────────────────────────────────────────
 function _addLegend(ctx) {
     const Legend = L.Control.extend({
         onAdd() {
@@ -98,22 +98,10 @@ function _addLegend(ctx) {
     ctx._wisataLegend.addTo(ctx.map);
 }
 
-function _showDemoBanner(ctx, visible) {
-    if (!visible) {
-        if (ctx._wisataBanner) { ctx._wisataBanner.remove(); ctx._wisataBanner = null; }
-        return;
-    }
-    if (ctx._wisataBanner) return;
-    const banner = L.DomUtil.create('div', 'petapantau-demo-banner', ctx.map.getContainer());
-    banner.textContent = 'DATA DEMO - BUKAN KONDISI SEBENARNYA';
-    ctx._wisataBanner = banner;
-}
-
 export function removeWisataLayer(ctx) {
     if (ctx._wisataGroup) { ctx._wisataGroup.remove(); ctx._wisataGroup = null; }
     if (ctx._wisataRing) { ctx._wisataRing.remove(); ctx._wisataRing = null; }
     if (ctx._wisataLegend) { ctx._wisataLegend.remove(); ctx._wisataLegend = null; }
-    if (ctx.map) _showDemoBanner(ctx, false);
 }
 
 // ── Popup destinasi ──────────────────────────────────────────────────────────
@@ -291,7 +279,6 @@ async function _renderLevel(ctx, level, domain, ver) {
     });
     ctx[config.group].addLayer(geoLayer);
     _drawDestinations(ctx, items, data);
-    _showDemoBanner(ctx, data.demo);
     return geoLayer;
 }
 
