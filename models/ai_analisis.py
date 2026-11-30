@@ -79,7 +79,20 @@ Data ini tentang pengamanan pariwisata:
 - Utamakan kesiapan menghadapi agenda: butir daftar periksa yang belum selesai dan waktu yang tersisa.
 - "wilayah_prioritas" boleh berisi kode destinasi.
 - Kesiapan bukan tingkat kerawanan. Kejadian di sekitar belum tentu terkait kegiatan wisata."""
-KODE_DESTINASI = re.compile(r'\bDTW[-_ ]?(\d{2,})\b', re.IGNORECASE)
+
+INSTRUKSI_PENDIDIKAN = """
+Data ini tentang pembinaan (penyuluhan) kepolisian di sekolah dan kampus:
+- Sekolah/kampus ditulis dengan kode seperti SKL-01. Sebut HANYA dengan kodenya, persis seperti di data;
+  jangan menebak nama lembaganya.
+- Utamakan yang belum pernah atau perlu diulang. "rekomendasi" berupa jadwal kunjungan dan pilihan topik
+  yang beralasan angka. "wilayah_prioritas" boleh berisi kode sekolah.
+- JANGAN melabeli sekolah atau kampus sebagai rawan, bermasalah, atau terlibat kejadian. Kejadian di
+  sekitar belum tentu melibatkan warga sekolah; pakai hanya sebagai bahan memilih topik.
+- "status" menilai cakupan pembinaan, bukan keamanan sekolah.
+- JANGAN menyarankan pengawasan, pendataan, atau tindakan terhadap pelajar, mahasiswa, atau kegiatan
+  dan organisasi mereka. Semua saran harus bersifat edukatif dan bekerja sama dengan pihak sekolah."""
+# Nama yang dikirim sebagai kode: destinasi wisata (DTW) dan sekolah/kampus (SKL)
+KODE_ALIAS = re.compile(r'\b(DTW|SKL)[-_ ]?(\d{2,})\b', re.IGNORECASE)
 
 
 class _GeminiError(Exception):
@@ -117,9 +130,10 @@ def _rapikan(hasil):
 
 
 def _kembalikan_nama(nilai, alias):
-    """Ganti kode destinasi pada jawaban AI dengan nama aslinya (dilakukan di server)."""
+    """Ganti kode pada jawaban AI dengan nama aslinya (dilakukan di server)."""
     if isinstance(nilai, str):
-        return KODE_DESTINASI.sub(lambda m: alias.get('DTW-%02d' % int(m.group(1)), m.group(0)), nilai)
+        return KODE_ALIAS.sub(
+            lambda m: alias.get('%s-%02d' % (m.group(1).upper(), int(m.group(2))), m.group(0)), nilai)
     if isinstance(nilai, list):
         return [_kembalikan_nama(v, alias) for v in nilai]
     if isinstance(nilai, dict):
@@ -276,7 +290,8 @@ class AiAnalisis(models.Model):
 
     @api.model
     def _call_gemini(self, api_key, model, data):
-        instruksi = INSTRUKSI + (INSTRUKSI_WISATA if data.get('peta') == MODE_LABEL['wisata'] else '')
+        tambahan = {MODE_LABEL['wisata']: INSTRUKSI_WISATA, MODE_LABEL['pendidikan']: INSTRUKSI_PENDIDIKAN}
+        instruksi = INSTRUKSI + tambahan.get(data.get('peta'), '')
         payload = {
             'systemInstruction': {'parts': [{'text': instruksi}]},
             'contents': [{'role': 'user', 'parts': [{'text': 'DATA (JSON):\n' + json.dumps(data, ensure_ascii=False)}]}],

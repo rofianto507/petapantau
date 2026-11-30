@@ -9,9 +9,14 @@ Tambahan field apa pun di sini harus lolos aturan di atas.
 Pariwisata: nama destinasi adalah teks isian, jadi dikirim sebagai kode (DTW-01). Daftar padanannya
 tetap di server dan dipakai untuk mengembalikan nama pada jawaban. Rekap "kejadian di sekitar" berasal
 dari data dashboard Pariwisata (hanya angka, untuk destinasi yang boleh dibaca pengguna).
+
+Pembinaan Pendidikan: nama sekolah/kampus juga teks isian, dikirim sebagai kode (SKL-01). Catatan
+kegiatan tidak pernah ikut, dan tidak ada data pribadi pelajar.
 """
 from collections import Counter
 from datetime import datetime, time, timedelta
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -20,6 +25,9 @@ WIB = timedelta(hours=7)
 MAKS_BARIS = 15          # jumlah baris teratas per rincian
 MAKS_DATA_WAKTU = 50000  # batas data untuk rincian bulan & jam
 MAKS_DESTINASI = 40      # rincian per destinasi (yang paling perlu perhatian didahulukan)
+MAKS_SEKOLAH = 40        # rincian per sekolah/kampus (yang paling perlu didatangi didahulukan)
+
+PEMBINAAN_LABEL = {'BELUM': 'Belum Pernah', 'ULANG': 'Perlu Diulang', 'SUDAH': 'Sudah Dibina'}
 
 KESIAPAN_LABEL = {
     'BELUM': 'Belum Disusun', 'SEBAGIAN': 'Sebagian', 'SIAP': 'Siap',
@@ -36,6 +44,7 @@ MODE_LABEL = {
     'lokasi': 'Lokasi Penting',
     'konflik': 'Peta Potensi Konflik',
     'wisata': 'Peta Pariwisata',
+    'pendidikan': 'Peta Pembinaan Pendidikan',
 }
 
 
@@ -145,8 +154,6 @@ class AiData(models.AbstractModel):
     @api.model
     def kumpulkan(self, konteks):
         """Mengembalikan (konteks bersih, label cakupan, data rekap)."""
-        if (konteks or {}).get('mode') == 'pendidikan':
-            raise UserError('Analisis AI belum tersedia untuk peta Pembinaan Pendidikan.')
         k = self._bersihkan_konteks(konteks)
         mode = k['mode']
         wilayah = 'D.I. Yogyakarta'
@@ -411,6 +418,89 @@ class AiData(models.AbstractModel):
             'total_kejadian_unik_di_sekitar': len({ref for i in items for ref in i['kejadian_ref']}),
             'rincian_destinasi': [rincian(kode, item) for kode, item in list(alias.items())[:MAKS_DESTINASI]],
             'jumlah_destinasi_tanpa_rincian': max(len(items) - MAKS_DESTINASI, 0),
+        }
+
+    def _data_pendidikan(self, k):
+        """Rekap pembinaan sekolah/kampus. Nama lembaga diganti kode; catatan kegiatan dan posisi
+        tidak pernah ikut."""
+        Kegiatan = self.env['petapantau.kegiatan_pembinaan']
+        dashboard = Kegiatan.get_dashboard_data({
+            'kategori_id': k['kategori_id'], 'polres_id': k['polres_id'], 'status': k['status'],
+        })
+        items = dashboard['items']    # sudah terurut dari yang paling perlu didatangi
+        for kunci in ('kecamatan_id', 'kabupaten_id'):
+            if k[kunci]:
+                items = [i for i in items if i[kunci] == k[kunci]]
+                break
+        if not items:
+            raise UserError('Tidak ada sekolah atau kampus pada filter dan wilayah ini untuk dianalisis.')
+
+        # Kode hanya berlaku untuk satu kiriman; padanannya tidak ikut dikirim
+        alias = {'SKL-%02d' % nomor: item for nomor, item in enumerate(items, 1)}
+        k['alias'] = {kode: item['name'] for kode, item in alias.items()}
+
+        today = fields.Date.context_today(self)
+        sejak = today - relativedelta(months=12)
+        # Kegiatan dibaca dengan hak akses pengguna
+        kegiatan = Kegiatan.search([('lokasi_id', 'in', [i['id'] for i in items])], order='tanggal desc, id desc')
+        setahun = kegiatan.filtered(lambda r: r.tanggal >= sejak)
+        topik_per_lokasi = {}
+        for baris in kegiatan:
+            topik_per_lokasi.setdefault(baris.lokasi_id.id, []).append(baris.topik_id.name)
+
+        def hitung(nilai):
+            return [{'nama': n, 'jumlah': j} for n, j in Counter(nilai).most_common(MAKS_BARIS)]
+
+        id_key, tingkat_wilayah = ('desa_id', 'desa/kelurahan') if k['kecamatan_id'] else \
+            ('kecamatan_id', 'kecamatan') if k['kabupaten_id'] else ('kabupaten_id', 'kabupaten/kota')
+        model_wilayah = {'desa_id': 'petapantau.desa', 'kecamatan_id': 'petapantau.kecamatan',
+                         'kabupaten_id': 'petapantau.kabupaten'}[id_key]
+        wilayah = {}
+        for item in items:
+            nama = self._nama(model_wilayah, item[id_key])
+            row = wilayah.setdefault(item[id_key], {'nama': nama, 'jumlah': 0, 'per_status': Counter()})
+            row['jumlah'] += 1
+            row['per_status'][PEMBINAAN_LABEL[item['status']]] += 1
+
+        def rincian(kode, item):
+            hasil = {
+                'kode': kode, 'jenis': item['kategori'], 'kecamatan': item['kecamatan'],
+                'kabupaten': item['kabupaten'], 'status': PEMBINAAN_LABEL[item['status']],
+                'jumlah_kegiatan_tercatat': item['jumlah_kegiatan'],
+                'hari_sejak_kegiatan_terakhir':
+                    (today - fields.Date.to_date(item['terakhir'])).days if item['terakhir'] else None,
+                'topik_terakhir': item['topik_terakhir'] or '-',
+                'topik_yang_pernah_diberikan': list(dict.fromkeys(topik_per_lokasi.get(item['id'], []))),
+            }
+            sekitar = Kegiatan.get_sekitar(item['id'])    # hanya angka dan nama kategori
+            hasil['kejadian_sekitar'] = {
+                'radius_meter': sekitar['radius_m'], 'bulan_terakhir': sekitar['bulan'],
+                'kriminalitas': sekitar['kriminalitas'], 'lalu_lintas': sekitar['lalu_lintas'],
+            } if sekitar else 'tidak tersedia'
+            return hasil
+
+        return {
+            'periode': 'status pembinaan per %s; rekap kegiatan 12 bulan terakhir' % today,
+            'petunjuk_data': 'Status menunjukkan pembinaan oleh kepolisian, bukan tingkat kerawanan sekolah. '
+                             '"Perlu Diulang" berarti kegiatan terakhir lebih dari %d bulan lalu. Kejadian di '
+                             'sekitar hanya berdasarkan jarak dan belum tentu melibatkan warga sekolah.'
+                             % dashboard['batas_bulan'],
+            'total_sekolah_dan_kampus': len(items),
+            'per_status': hitung(PEMBINAAN_LABEL[i['status']] for i in items),
+            'per_jenis': hitung(i['kategori'] for i in items),
+            'tingkat_wilayah': tingkat_wilayah,
+            'per_wilayah': [{**row, 'per_status': dict(row['per_status'])} for row in
+                            sorted(wilayah.values(), key=lambda r: -r['jumlah'])[:MAKS_BARIS]],
+            'kegiatan_12_bulan': {
+                'total': len(setahun),
+                'total_peserta': sum(setahun.mapped('jumlah_peserta')),
+                'per_topik': hitung(r.topik_id.name for r in setahun),
+                'per_satuan_pelaksana': hitung(r.pelaksana for r in setahun),
+                'per_bulan': [{'bulan': b, 'jumlah': j} for b, j in
+                              sorted(Counter(r.tanggal.strftime('%Y-%m') for r in setahun).items())],
+            },
+            'rincian_sekolah': [rincian(kode, item) for kode, item in list(alias.items())[:MAKS_SEKOLAH]],
+            'jumlah_sekolah_tanpa_rincian': max(len(items) - MAKS_SEKOLAH, 0),
         }
 
     def _data_konflik(self, k):

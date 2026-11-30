@@ -1,6 +1,7 @@
 """Tes Pembinaan Pendidikan (tidak bergantung pada data demo)."""
 import json
 from datetime import timedelta
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 from shapely.geometry import shape
@@ -215,6 +216,64 @@ class TestPembinaan(TransactionCase):
         palsu = self._lokasi('Titik palsu', self.desa_a, titik=self._titik(self.desa_b))
         self.assertFalse(self.api(self.u_polsek_a).get_sekitar(palsu.id))
 
-    def test_analisis_ai_belum_tersedia(self):
-        self.assertDitolak(lambda: self.env['petapantau.ai_analisis'].with_user(self.admin).pratinjau(
-            {'mode': 'pendidikan'}), UserError)
+    # ── Analisis AI (panggilan Gemini selalu ditiru) ─────────────────────────
+    def _ai(self, user):
+        return self.env['petapantau.ai_analisis'].with_user(user)
+
+    def _konteks_ai(self):
+        return {'mode': 'pendidikan', 'filters': {'kategori_id': str(self.kat.id)}}
+
+    def _siapkan_ai(self):
+        self.api(self.u_polsek_a).create(self.vals(hari=20, catatan='ZZRAHASIA catatan', jumlah_peserta=321))
+        self.sekolah_a.write({'nama_lokasi': 'ZZRAHASIA Sekolah Satu', 'alamat_lengkap': 'ZZRAHASIA alamat',
+                              'hp_kontak': 'ZZRAHASIA hp', 'keterangan': 'ZZRAHASIA ket'})
+        self.sekolah_b.write({'nama_lokasi': 'ZZRAHASIA Sekolah Dua'})
+        self.env.flush_all()
+
+    def test_ai_tidak_mengirim_nama_dan_catatan(self):
+        self._siapkan_ai()
+        lat, lng = self._titik(self.desa_a)
+        for user in (self.binmas, self.viewer, self.u_polsek_a):
+            teks = self._ai(user).pratinjau(self._konteks_ai())['data']
+            for terlarang in ('ZZRAHASIA', str(lat), str(lng)):
+                self.assertNotIn(terlarang, teks, (user.login, terlarang))
+        data = json.loads(self._ai(self.binmas).pratinjau(self._konteks_ai())['data'])
+        self.assertEqual(data['peta'], 'Peta Pembinaan Pendidikan')
+        self.assertEqual([s['kode'] for s in data['rincian_sekolah']], ['SKL-01', 'SKL-02'])
+        self.assertEqual(data['rincian_sekolah'][0]['status'], 'Belum Pernah')
+        self.assertEqual(data['kegiatan_12_bulan']['total_peserta'], 321)
+        # satwil hanya merekap sekolah di wilayahnya
+        satwil = json.loads(self._ai(self.u_polsek_a).pratinjau(self._konteks_ai())['data'])
+        self.assertEqual(satwil['total_sekolah_dan_kampus'], 1)
+        for user in self.subdit_lain:
+            self.assertDitolak(lambda: self._ai(user).pratinjau(self._konteks_ai()), AccessError)
+        self.assertDitolak(lambda: self._ai(self.u_kosong).pratinjau(self._konteks_ai()), UserError)
+
+    def test_ai_mengembalikan_nama_sekolah(self):
+        self._siapkan_ai()
+        self.env['ir.config_parameter'].sudo().set_param('petapantau.gemini_api_key', 'kunci-uji')
+        jawaban = {'judul': 'Prioritas SKL-01', 'status': 'perlu_perhatian', 'alasan_status': 'a',
+                   'ringkasan': 'skl 02 sudah dibina; SKL-99 tidak dikenal', 'temuan': [],
+                   'wilayah_prioritas': [{'wilayah': 'SKL-01', 'alasan': 'x'}], 'rekomendasi': []}
+
+        class Respons:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {'candidates': [{'content': {'parts': [{'text': json.dumps(jawaban)}]}}]}
+
+        with patch('odoo.addons.petapantau.models.ai_analisis.requests.post', return_value=Respons()) as post:
+            hasil = self._ai(self.binmas).analisis(self._konteks_ai())
+        kiriman = post.call_args.kwargs['json']
+        self.assertNotIn('ZZRAHASIA', json.dumps(kiriman))
+        instruksi = kiriman['systemInstruction']['parts'][0]['text']
+        self.assertIn('JANGAN melabeli sekolah', instruksi)
+        self.assertNotIn('DTW-01', instruksi)    # instruksi pariwisata tidak ikut
+        record = self.env['petapantau.ai_analisis'].browse(hasil['id'])
+        isi = json.loads(record.hasil_json)
+        self.assertEqual(record.mode, 'pendidikan')
+        self.assertEqual(record.judul, 'Prioritas ZZRAHASIA Sekolah Dua')
+        self.assertEqual(isi['wilayah_prioritas'][0]['wilayah'], 'ZZRAHASIA Sekolah Dua')
+        self.assertEqual(isi['ringkasan'], 'ZZRAHASIA Sekolah Satu sudah dibina; SKL-99 tidak dikenal')
+        self.assertNotIn('ZZRAHASIA', record.data_json)

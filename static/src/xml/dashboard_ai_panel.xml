@@ -24,7 +24,7 @@
                             <t t-if="state.loading"><i class="fa fa-spinner fa-spin"/> Menganalisis…</t>
                             <t t-else=""><i class="fa fa-magic"/> Buat Analisis</t>
                         </button>
-                        <button type="button" class="petapantau-ai-link" t-on-click="onPreview" t-if="state.mode !== 'pendidikan'">
+                        <button type="button" class="petapantau-ai-link" t-on-click="onPreview">
                             <t t-if="state.preview">Sembunyikan data</t>
                             <t t-else="">Lihat data yang akan dikirim</t>
                         </button>
@@ -34,6 +34,9 @@
                             Nama orang, No. LP, alamat, koordinat, dan teks isian tidak ikut dikirim.
                             <t t-if="state.mode === 'wisata'">
                                 Nama destinasi dikirim sebagai kode (DTW-01) dan dikembalikan menjadi nama di server.
+                            </t>
+                            <t t-if="state.mode === 'pendidikan'">
+                                Nama sekolah dan kampus dikirim sebagai kode (SKL-01) dan dikembalikan menjadi nama di server.
                             </t>
                         </div>
                     </div>
@@ -45,9 +48,6 @@
                     </div>
                     <div t-if="state.info and state.mode === 'konflik' and !state.info.konflik_diizinkan" class="petapantau-ai-alert is-warning">
                         Pengiriman data Potensi Konflik ke AI belum diizinkan di Pengaturan AI.
-                    </div>
-                    <div t-if="state.mode === 'pendidikan'" class="petapantau-ai-alert is-warning">
-                        Analisis AI belum tersedia untuk peta Pembinaan Pendidikan.
                     </div>
                     <div t-if="state.error" class="petapantau-ai-alert is-error" role="alert" t-esc="state.error"/>
 
