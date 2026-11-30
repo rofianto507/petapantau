@@ -1,0 +1,238 @@
+"""Tes hak akses dan aturan data Pariwisata (tidak bergantung pada data demo)."""
+import json
+
+from shapely.geometry import box, mapping, shape
+
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
+
+DITOLAK = (AccessError, UserError, ValidationError)
+
+
+@tagged('post_install', '-at_install', 'petapantau')
+class TestPariwisata(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        env = cls.env
+        cls.Dest = env['petapantau.destinasi_wisata']
+        cls.Lokasi = env['petapantau.lokasi_penting']
+        cls.jenis = env.ref('petapantau.jenis_destinasi_budaya')
+        cls.polres_a = env.ref('petapantau.polresta_yogyakarta')
+        cls.polres_b = env.ref('petapantau.polresta_sleman')
+        Polsek = env['petapantau.polsek']
+        cls.polsek_a = Polsek.search([('polres_id', '=', cls.polres_a.id), ('name', 'ilike', 'Gondokusuman')], limit=1)
+        cls.polsek_a2 = Polsek.search([('polres_id', '=', cls.polres_a.id), ('id', '!=', cls.polsek_a.id)], limit=1)
+        cls.polsek_b = Polsek.search([('polres_id', '=', cls.polres_b.id)], limit=1)
+        Desa = env['petapantau.desa']
+        cls.desa_a = Desa.search([('kecamatan_id.polsek_id', '=', cls.polsek_a.id)], order='code', limit=1)
+        cls.desa_b = Desa.search([('kecamatan_id.polsek_id', '=', cls.polsek_b.id)], order='code', limit=1)
+
+        def titik(desa):
+            p = shape(json.loads(desa.geometry)).representative_point()
+            return round(p.y, 6), round(p.x, 6)
+
+        cls.titik_a, cls.titik_b = titik(cls.desa_a), titik(cls.desa_b)
+        y, x = cls.titik_a
+        cls.area_lintas = json.dumps(mapping(box(x - 0.012, y - 0.004, x + 0.012, y + 0.030)))
+        kategori = env['petapantau.kategori_lokasi'].create({'name': 'Wisata Uji', 'untuk_wisata': True})
+
+        def lokasi(nama, desa, titik_):
+            return cls.Lokasi.create({
+                'nama_lokasi': nama, 'kategori_id': kategori.id, 'latitude': titik_[0], 'longitude': titik_[1],
+                'kabupaten_id': desa.kecamatan_id.kabupaten_id.id, 'kecamatan_id': desa.kecamatan_id.id,
+                'desa_id': desa.id})
+
+        cls.lok_a = lokasi('Objek Uji A', cls.desa_a, cls.titik_a)
+        cls.lok_a2 = lokasi('Objek Uji A2', cls.desa_a, cls.titik_a)
+        cls.lok_b = lokasi('Objek Uji B', cls.desa_b, cls.titik_b)
+
+        def user(login, group, **values):
+            return new_test_user(env, login=login, groups='base.group_user,petapantau.%s' % group, **values)
+
+        cls.admin = user('uji.w.admin', 'group_admin')
+        cls.pamobvit = user('uji.w.pamobvit', 'group_subdit_pamobvit')
+        cls.u_polres_a = user('uji.w.polres.a', 'group_polres', polres_id=cls.polres_a.id)
+        cls.u_polres_b = user('uji.w.polres.b', 'group_polres', polres_id=cls.polres_b.id)
+        cls.u_polsek_a = user('uji.w.polsek.a', 'group_polsek', polres_id=cls.polres_a.id,
+                              polsek_id=cls.polsek_a.id)
+        cls.u_polres_kosong = user('uji.w.polres.kosong', 'group_polres')
+        cls.viewer = user('uji.w.viewer', 'group_viewer')
+        cls.subdit_lain = (user('uji.w.subdit', 'group_subdit') | user('uji.w.intel', 'group_subdit_intel')
+                           | user('uji.w.patroli', 'group_subdit_patroli'))
+
+    def api(self, user):
+        return self.Dest.with_user(user)
+
+    def vals(self, **values):
+        data = {'name': 'Destinasi uji', 'jenis_id': self.jenis.id,
+                'latitude': self.titik_a[0], 'longitude': self.titik_a[1]}
+        data.update(values)
+        return data
+
+    def assertDitolak(self, fungsi, jenis=DITOLAK):
+        self.env.flush_all()
+        self.env.invalidate_all()
+        try:
+            with self.env.cr.savepoint():
+                fungsi()
+                self.env.flush_all()
+        except jenis:
+            self.env.invalidate_all()
+            return
+        self.fail('Tindakan seharusnya ditolak')
+
+    # ── Lokasi ───────────────────────────────────────────────────────────────
+    def test_titik_area_dan_radius(self):
+        titik = self.api(self.u_polsek_a).create(self.vals())
+        self.assertEqual((titik.bentuk, titik.sudo().wilayah_ids.desa_id), ('TITIK', self.desa_a))
+        titik.write({'area_geojson': self.area_lintas})
+        self.assertEqual(titik.bentuk, 'AREA')
+        self.assertGreaterEqual(len(titik.sudo().wilayah_ids.kecamatan_id), 2)
+        self.assertGreater(titik.luas_ha, 0)
+        self.assertIn('Bentuk area', str(titik.wilayah_preview))
+        for radius in (10, 6000):
+            self.assertDitolak(lambda: titik.write({'radius_m': radius}), ValidationError)
+
+    def test_lokasi_wajib_dan_dalam_diy(self):
+        self.assertDitolak(lambda: self.api(self.pamobvit).create(
+            self.vals(latitude=0, longitude=0)), ValidationError)
+        self.assertDitolak(lambda: self.api(self.pamobvit).create(
+            self.vals(latitude=-6.2, longitude=106.8)), ValidationError)
+
+    # ── Hak akses ────────────────────────────────────────────────────────────
+    def test_form_mengisi_penanggung_jawab(self):
+        harapan = [(self.u_polsek_a, ('POLSEK', self.polsek_a)),
+                   (self.u_polres_a, ('POLRES', self.env['petapantau.polsek'])),
+                   (self.pamobvit, ('POLDA', self.env['petapantau.polsek']))]
+        for user, (level, polsek) in harapan:
+            with Form(self.api(user)) as form:
+                form.name = 'Form %s' % user.login
+                form.jenis_id = self.jenis
+                form.latitude, form.longitude = self.titik_a
+            data = form.record.sudo()
+            self.assertEqual((data.level_pj, data.pj_polsek_id), (level, polsek), user.login)
+            self.assertTrue(data.code.startswith('WIS'))
+            self.assertTrue(data.wilayah_ids)
+
+    def test_pilihan_penanggung_jawab_dan_wilkum(self):
+        for user, values in [
+            (self.u_polsek_a, {'level_pj': 'POLSEK', 'pj_polsek_id': self.polsek_a2.id, 'pj_polres_id': self.polres_a.id}),
+            (self.u_polsek_a, {'level_pj': 'POLDA'}),
+            (self.u_polres_a, {'level_pj': 'POLRES', 'pj_polres_id': self.polres_b.id}),
+            (self.u_polres_a, {'level_pj': 'POLSEK', 'pj_polsek_id': self.polsek_b.id, 'pj_polres_id': self.polres_a.id}),
+            (self.u_polsek_a, {'latitude': self.titik_b[0], 'longitude': self.titik_b[1]}),
+        ]:
+            self.assertDitolak(lambda: self.api(user).create(self.vals(**values)))
+        bawahan = self.api(self.u_polres_a).create(self.vals(level_pj='POLSEK', pj_polsek_id=self.polsek_a.id))
+        self.assertEqual(bawahan.sudo().pj_polsek_id, self.polsek_a)
+        self.assertDitolak(lambda: bawahan.write(
+            {'level_pj': 'POLSEK', 'pj_polsek_id': self.polsek_b.id, 'pj_polres_id': self.polres_b.id}))
+
+    def test_visibilitas_dan_hanya_baca(self):
+        dest = {
+            'polsek': self.api(self.u_polsek_a).create(self.vals(name='milik polsek')),
+            'polres': self.api(self.u_polres_a).create(self.vals(name='milik polres')),
+            'polda': self.api(self.pamobvit).create(self.vals(name='milik polda', area_geojson=self.area_lintas)),
+            'sleman': self.api(self.pamobvit).create(self.vals(
+                name='milik sleman', level_pj='POLRES', pj_polres_id=self.polres_b.id,
+                latitude=self.titik_b[0], longitude=self.titik_b[1])),
+        }
+        ids = [d.id for d in dest.values()]
+        harapan = {self.admin: set(dest), self.pamobvit: set(dest), self.viewer: set(dest),
+                   self.u_polsek_a: {'polsek'}, self.u_polres_a: {'polsek', 'polres'},
+                   self.u_polres_b: {'sleman'}, self.u_polres_kosong: set()}
+        self.env.flush_all()
+        self.env.invalidate_all()
+        for user, nama in harapan.items():
+            wajib = {dest[n].id for n in nama}
+            self.assertEqual(set(self.api(user).search([('id', 'in', ids)]).ids), wajib, user.login)
+            baris = self.env['petapantau.destinasi_wilayah'].with_user(user).search([('destinasi_id', 'in', ids)])
+            self.assertEqual(set(baris.sudo().destinasi_id.ids), wajib, user.login)
+        lihat = dest['polda'].with_user(self.viewer)
+        self.assertDitolak(lambda: lihat.write({'name': 'x'}), AccessError)
+        self.assertDitolak(lambda: self.api(self.viewer).create(self.vals()), AccessError)
+        for user in self.subdit_lain:
+            self.assertDitolak(lambda: self.api(user).search([]), AccessError)
+
+    def test_tidak_bisa_dihapus_bisa_diarsipkan(self):
+        dest = self.api(self.u_polsek_a).create(self.vals())
+        for user in (self.u_polsek_a, self.pamobvit, self.admin):
+            self.assertDitolak(dest.with_user(user).unlink, AccessError)
+        dest.action_archive()
+        self.assertFalse(self.api(self.u_polsek_a).search([('id', '=', dest.id)]))
+        dest.action_unarchive()
+        self.assertTrue(self.api(self.u_polsek_a).search([('id', '=', dest.id)]))
+
+    # ── Sambungan Lokasi Penting ─────────────────────────────────────────────
+    def test_titik_utama_mengisi_posisi_dan_mengikuti_perubahan(self):
+        with Form(self.api(self.u_polsek_a)) as form:
+            form.jenis_id = self.jenis
+            form.lokasi_utama_id = self.lok_a.with_user(self.u_polsek_a)
+            self.assertEqual(form.name, 'Objek Uji A')
+        dest = form.record
+        self.assertEqual((round(dest.posisi_lat, 6), round(dest.posisi_lng, 6)), self.titik_a)
+        self.lok_a.write({
+            'latitude': self.titik_b[0], 'longitude': self.titik_b[1],
+            'kabupaten_id': self.desa_b.kecamatan_id.kabupaten_id.id,
+            'kecamatan_id': self.desa_b.kecamatan_id.id, 'desa_id': self.desa_b.id})
+        self.env.flush_all()
+        self.assertEqual(round(dest.sudo().posisi_lat, 6), self.titik_b[0])
+        self.assertEqual(dest.sudo().wilayah_ids.desa_id, self.desa_b)
+        # koreksi ke posisi tidak sah tidak boleh menghalangi pengeditan Lokasi Penting
+        with self.assertLogs('odoo.addons.petapantau.models.destinasi_wisata', 'WARNING'):
+            self.lok_a.write({'latitude': -6.2, 'longitude': 106.8})
+        self.assertEqual(dest.sudo().wilayah_ids.desa_id, self.desa_b)
+        self.assertDitolak(self.lok_a.with_user(self.admin).unlink, Exception)
+
+    def test_satu_titik_satu_destinasi(self):
+        pertama = self.api(self.pamobvit).create(self.vals(
+            lokasi_utama_id=self.lok_a.id, lokasi_lain_ids=[(6, 0, [self.lok_a2.id])]))
+        for values in ({'lokasi_utama_id': self.lok_a.id}, {'lokasi_utama_id': self.lok_a2.id},
+                       {'lokasi_lain_ids': [(6, 0, [self.lok_a2.id])]}):
+            self.assertDitolak(lambda: self.api(self.pamobvit).create(self.vals(**values)), ValidationError)
+        self.assertDitolak(lambda: pertama.write({'lokasi_lain_ids': [(4, self.lok_a.id)]}), ValidationError)
+        pertama.action_archive()   # destinasi yang diarsipkan tetap memegang titiknya
+        self.assertDitolak(lambda: self.api(self.pamobvit).create(
+            self.vals(lokasi_utama_id=self.lok_a.id)), ValidationError)
+
+    def test_satwil_tidak_bisa_menautkan_titik_di_luar_aksesnya(self):
+        for values in ({'lokasi_utama_id': self.lok_b.id}, {'lokasi_lain_ids': [(6, 0, [self.lok_b.id])]}):
+            self.assertDitolak(lambda: self.api(self.u_polsek_a).create(self.vals(**values)), AccessError)
+        dest = self.api(self.u_polsek_a).create(self.vals())
+        self.assertDitolak(lambda: dest.write({'lokasi_lain_ids': [(4, self.lok_b.id)]}), AccessError)
+
+    def test_destinasi_tetap_terbaca_bila_titik_di_luar_akses_satwil(self):
+        """Pamobvit boleh menautkan titik luar wilkum; satwil penanggung jawab tetap bisa membuka form."""
+        dest = self.api(self.pamobvit).create(self.vals(
+            level_pj='POLSEK', pj_polsek_id=self.polsek_a.id, pj_polres_id=self.polres_a.id,
+            lokasi_lain_ids=[(6, 0, [self.lok_b.id])]))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        data = dest.with_user(self.u_polsek_a).web_read({
+            'name': {}, 'akses_info': {}, 'wilayah_preview': {},
+            'lokasi_utama_id': {'fields': {'display_name': {}}},
+            'lokasi_lain_ids': {'fields': {'display_name': {}}}})
+        self.assertEqual(data[0]['name'], 'Destinasi uji')
+        dest.with_user(self.u_polsek_a).write({'keterangan': 'diubah satwil'})
+
+    def test_pamobvit_hanya_membaca_lokasi_penting(self):
+        semua = self.lok_a | self.lok_b
+        self.assertEqual(self.Lokasi.with_user(self.pamobvit).search([('id', 'in', semua.ids)]), semua)
+        self.assertDitolak(lambda: self.lok_a.with_user(self.pamobvit).write({'nama_lokasi': 'x'}), AccessError)
+        for user in self.subdit_lain:
+            self.assertFalse(self.Lokasi.with_user(user).search([('id', 'in', semua.ids)]), user.login)
+        nama = self.lok_a.with_user(self.pamobvit).with_context(tampilkan_nama_lokasi=True).display_name
+        self.assertIn('Objek Uji A', nama)
+        cari = self.Lokasi.with_user(self.pamobvit).with_context(tampilkan_nama_lokasi=True)
+        self.assertIn(self.lok_b.id, [r[0] for r in cari.name_search('Uji B')])
+
+    def test_notifikasi_tidak_bocor(self):
+        dest = self.api(self.u_polsek_a).create(self.vals())
+        luar = self.u_polres_b.partner_id | self.subdit_lain.partner_id
+        pesan = dest.message_post(body='catatan', message_type='comment', subtype_xmlid='mail.mt_comment',
+                                  partner_ids=(luar | self.pamobvit.partner_id).ids)
+        penerima = {d['id'] for d in dest._notify_get_recipients(pesan, {})}
+        self.assertFalse(penerima & set(luar.ids))
+        self.assertIn(self.pamobvit.partner_id.id, penerima)

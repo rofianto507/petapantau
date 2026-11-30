@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_petapantau_destinasi_wisata_list" model="ir.ui.view">
+            <field name="name">destinasi_wisata.list.petapantau</field>
+            <field name="model">petapantau.destinasi_wisata</field>
+            <field name="arch" type="xml">
+                <list string="Destinasi Wisata" delete="0">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="jenis_id"/>
+                    <field name="pj_label"/>
+                    <field name="wilayah_ringkas" optional="show"/>
+                    <field name="bentuk" optional="show"/>
+                    <field name="radius_m" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_petapantau_destinasi_wisata_search" model="ir.ui.view">
+            <field name="name">destinasi_wisata.search.petapantau</field>
+            <field name="model">petapantau.destinasi_wisata</field>
+            <field name="arch" type="xml">
+                <search string="Cari Destinasi">
+                    <field name="name" string="Nama / Kode" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                    <field name="wilayah_ringkas" string="Wilayah"/>
+                    <field name="jenis_id"/>
+                    <filter string="Bentuk Area" name="filter_area" domain="[('bentuk', '=', 'AREA')]"/>
+                    <filter string="Bentuk Titik" name="filter_titik" domain="[('bentuk', '=', 'TITIK')]"/>
+                    <separator/>
+                    <filter string="Diarsipkan" name="filter_arsip" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter string="Jenis" name="groupby_jenis" context="{'group_by': 'jenis_id'}"/>
+                        <filter string="Tingkat Penanggung Jawab" name="groupby_level" context="{'group_by': 'level_pj'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_petapantau_destinasi_wisata_form" model="ir.ui.view">
+            <field name="name">destinasi_wisata.form.petapantau</field>
+            <field name="model">petapantau.destinasi_wisata</field>
+            <field name="arch" type="xml">
+                <form string="Destinasi Wisata" delete="0">
+                    <sheet>
+                        <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                        <field name="active" invisible="1"/>
+                        <field name="ui_is_polres" invisible="1"/>
+                        <field name="ui_is_polsek" invisible="1"/>
+                        <div class="oe_title">
+                            <div class="text-muted"><field name="code" readonly="1"/></div>
+                            <h1><field name="name" placeholder="Nama destinasi atau kawasan wisata"/></h1>
+                        </div>
+                        <group>
+                            <group string="Destinasi">
+                                <field name="jenis_id" options="{'no_create': True}"/>
+                                <field name="radius_m"/>
+                            </group>
+                            <group string="Penanggung Jawab">
+                                <field name="level_pj" readonly="ui_is_polsek" force_save="1"/>
+                                <field name="pj_polres_id" force_save="1"
+                                       invisible="level_pj == 'POLDA'"
+                                       required="level_pj != 'POLDA'"
+                                       readonly="ui_is_polsek or ui_is_polres"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="pj_polsek_id" force_save="1"
+                                       invisible="level_pj != 'POLSEK'"
+                                       required="level_pj == 'POLSEK'"
+                                       readonly="ui_is_polsek"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="akses_info" readonly="1"/>
+                            </group>
+                        </group>
+
+                        <separator string="Sambungan Lokasi Penting (opsional)"/>
+                        <group>
+                            <group>
+                                <field name="lokasi_utama_id" context="{'tampilkan_nama_lokasi': True}"
+                                       domain="[] if semua_kategori_lokasi else [('kategori_id.untuk_wisata', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="semua_kategori_lokasi"/>
+                            </group>
+                            <group>
+                                <field name="lokasi_lain_ids" widget="many2many_tags"
+                                       context="{'tampilkan_nama_lokasi': True}"
+                                       domain="[] if semua_kategori_lokasi else [('kategori_id.untuk_wisata', '=', True)]"
+                                       options="{'no_create': True}"/>
+                            </group>
+                        </group>
+
+                        <separator string="Lokasi"/>
+                        <p class="text-muted">
+                            Cukup salah satu: <strong>titik</strong> (dari titik utama Lokasi Penting atau dipilih pada peta)
+                            atau <strong>area</strong> yang digambar. Bila keduanya diisi, area yang dipakai.
+                        </p>
+                        <notebook>
+                            <page string="Titik" name="titik">
+                                <div class="alert alert-info" role="alert" invisible="not lokasi_utama_id">
+                                    Posisi titik mengikuti data Lokasi Penting yang dipilih sebagai titik utama.
+                                    <field name="posisi_lat" class="oe_inline" readonly="1"/>,
+                                    <field name="posisi_lng" class="oe_inline" readonly="1"/>
+                                </div>
+                                <div invisible="lokasi_utama_id">
+                                    <field name="latitude" widget="latlong_map_picker"
+                                           class="latlong-mappicker-wrapper" nolabel="1"/>
+                                </div>
+                                <group invisible="lokasi_utama_id">
+                                    <field name="latitude"/>
+                                    <field name="longitude"/>
+                                </group>
+                            </page>
+                            <page string="Area (opsional)" name="area">
+                                <field name="area_geojson" widget="area_draw" nolabel="1"/>
+                            </page>
+                        </notebook>
+                        <div class="mt-3">
+                            <field name="wilayah_preview" readonly="1" nolabel="1"/>
+                        </div>
+
+                        <notebook>
+                            <page string="Operasional" name="operasional">
+                                <group>
+                                    <field name="waktu_ramai" placeholder="Contoh: akhir pekan dan libur panjang, sore hingga malam"/>
+                                    <field name="akses_masuk"/>
+                                    <field name="pos_pengamanan"/>
+                                    <field name="keterangan" placeholder="Hindari data pribadi."/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_destinasi_wisata" model="ir.actions.act_window">
+            <field name="name">Pariwisata</field>
+            <field name="res_model">petapantau.destinasi_wisata</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_petapantau_destinasi_wisata_search"/>
+        </record>
+
+        <record id="view_petapantau_jenis_destinasi_list" model="ir.ui.view">
+            <field name="name">jenis_destinasi.list.petapantau</field>
+            <field name="model">petapantau.jenis_destinasi</field>
+            <field name="arch" type="xml">
+                <list string="Jenis Destinasi Wisata" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="active" widget="boolean_toggle" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_petapantau_jenis_destinasi" model="ir.actions.act_window">
+            <field name="name">Jenis Destinasi Wisata</field>
+            <field name="res_model">petapantau.jenis_destinasi</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+    </data>
+</odoo>

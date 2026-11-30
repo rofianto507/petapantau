@@ -127,7 +127,7 @@ Tes hak akses dan aturan data Potensi Konflik (akun uji dibuat sendiri, perubaha
 python odoo-bin -c odoo.conf -d <database> -u petapantau --test-enable --test-tags /petapantau --stop-after-init --http-port=8099
 ```
 
-Pastikan log menyebut jumlah tes yang berjalan (`of 15 tests`); exit code 0 dengan `of 0 tests` berarti filter tidak cocok. Di Git Bash, awali perintah dengan `MSYS_NO_PATHCONV=1`.
+Pastikan log menyebut jumlah tes yang berjalan, bukan nol (mis. `of 45 tests`); exit code 0 dengan `of 0 tests` berarti filter tidak cocok. Di Git Bash, awali perintah dengan `MSYS_NO_PATHCONV=1`.
 
 ## Keamanan tampilan
 

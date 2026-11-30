@@ -24,6 +24,7 @@ from . import lokasi_patroli
 from . import res_users
 from . import konflik_penanganan
 from . import potensi_konflik
+from . import destinasi_wisata
 from . import ai_data
 from . import ai_analisis
 from . import res_config_settings

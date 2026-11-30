@@ -34,6 +34,8 @@ class KategoriLokasi(models.Model):
     name      = fields.Char(string="Nama", required=True)
     icon      = fields.Selection(ICON_SELECTION, string="Icon Peta", default='fa-map-marker')
     keterangan = fields.Text(string="Keterangan")
+    untuk_wisata = fields.Boolean(string="Kategori Wisata",
+                                  help="Lokasi berkategori ini ditawarkan saat menyambungkan destinasi wisata.")
 
     icon_preview = fields.Html(compute='_compute_icon_preview', string='Preview', store=False)
 

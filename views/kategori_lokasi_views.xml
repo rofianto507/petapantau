@@ -9,6 +9,7 @@
                     <field name="icon_preview" widget="html" string="Icon" nolabel="1"/>
                     <field name="name"/>
                     <field name="icon" optional="show"/>
+                    <field name="untuk_wisata" widget="boolean_toggle" optional="show"/>
                     <field name="keterangan" optional="show"/>
                 </list>
             </field>
@@ -23,6 +24,7 @@
                             <group string="Informasi">
                                 <field name="name"/>
                                 <field name="icon"/>
+                                <field name="untuk_wisata"/>
                                 <field name="keterangan"/>
                             </group>
                             <group string="Preview Icon Peta">

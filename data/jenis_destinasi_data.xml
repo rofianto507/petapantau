@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jenis destinasi awal. noupdate: perubahan lewat menu Konfigurasi tidak ditimpa. -->
+<odoo>
+    <data noupdate="1">
+        <record id="jenis_destinasi_pantai" model="petapantau.jenis_destinasi">
+            <field name="sequence">10</field>
+            <field name="name">Pantai</field>
+        </record>
+        <record id="jenis_destinasi_pegunungan" model="petapantau.jenis_destinasi">
+            <field name="sequence">20</field>
+            <field name="name">Pegunungan / Alam</field>
+        </record>
+        <record id="jenis_destinasi_budaya" model="petapantau.jenis_destinasi">
+            <field name="sequence">30</field>
+            <field name="name">Budaya / Sejarah</field>
+        </record>
+        <record id="jenis_destinasi_belanja" model="petapantau.jenis_destinasi">
+            <field name="sequence">40</field>
+            <field name="name">Belanja / Kuliner</field>
+        </record>
+        <record id="jenis_destinasi_buatan" model="petapantau.jenis_destinasi">
+            <field name="sequence">50</field>
+            <field name="name">Wisata Buatan</field>
+        </record>
+        <record id="jenis_destinasi_lainnya" model="petapantau.jenis_destinasi">
+            <field name="sequence">90</field>
+            <field name="name">Lainnya</field>
+        </record>
+    </data>
+</odoo>

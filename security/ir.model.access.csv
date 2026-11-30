@@ -113,3 +113,18 @@ access_konflik_verifikasi_wizard_admin,konflik verifikasi wizard admin,model_pet
 access_konflik_verifikasi_wizard_intel,konflik verifikasi wizard intel,model_petapantau_konflik_verifikasi_wizard,petapantau.group_subdit_intel,1,1,1,0
 access_ai_analisis_user,ai analisis user,model_petapantau_ai_analisis,petapantau.group_petapantau_user,1,0,0,0
 access_ai_analisis_admin,ai analisis admin,model_petapantau_ai_analisis,petapantau.group_admin,1,0,0,1
+access_destinasi_wisata_admin,destinasi wisata admin,model_petapantau_destinasi_wisata,petapantau.group_admin,1,1,1,0
+access_destinasi_wisata_pamobvit,destinasi wisata pamobvit,model_petapantau_destinasi_wisata,petapantau.group_subdit_pamobvit,1,1,1,0
+access_destinasi_wisata_polres,destinasi wisata polres,model_petapantau_destinasi_wisata,petapantau.group_polres,1,1,1,0
+access_destinasi_wisata_polsek,destinasi wisata polsek,model_petapantau_destinasi_wisata,petapantau.group_polsek,1,1,1,0
+access_destinasi_wisata_viewer,destinasi wisata viewer,model_petapantau_destinasi_wisata,petapantau.group_viewer,1,0,0,0
+access_destinasi_wilayah_admin,destinasi wilayah admin,model_petapantau_destinasi_wilayah,petapantau.group_admin,1,0,0,0
+access_destinasi_wilayah_pamobvit,destinasi wilayah pamobvit,model_petapantau_destinasi_wilayah,petapantau.group_subdit_pamobvit,1,0,0,0
+access_destinasi_wilayah_polres,destinasi wilayah polres,model_petapantau_destinasi_wilayah,petapantau.group_polres,1,0,0,0
+access_destinasi_wilayah_polsek,destinasi wilayah polsek,model_petapantau_destinasi_wilayah,petapantau.group_polsek,1,0,0,0
+access_destinasi_wilayah_viewer,destinasi wilayah viewer,model_petapantau_destinasi_wilayah,petapantau.group_viewer,1,0,0,0
+access_jenis_destinasi_admin,jenis destinasi admin,model_petapantau_jenis_destinasi,petapantau.group_admin,1,1,1,1
+access_jenis_destinasi_pamobvit,jenis destinasi pamobvit,model_petapantau_jenis_destinasi,petapantau.group_subdit_pamobvit,1,0,0,0
+access_jenis_destinasi_polres,jenis destinasi polres,model_petapantau_jenis_destinasi,petapantau.group_polres,1,0,0,0
+access_jenis_destinasi_polsek,jenis destinasi polsek,model_petapantau_jenis_destinasi,petapantau.group_polsek,1,0,0,0
+access_jenis_destinasi_viewer,jenis destinasi viewer,model_petapantau_jenis_destinasi,petapantau.group_viewer,1,0,0,0

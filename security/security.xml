@@ -83,6 +83,16 @@
         ]"/>
     </record>
 
+    <!-- Subdit Pamobvit: pengelola data pariwisata se-DIY. Implies group_subdit. -->
+    <record id="group_subdit_pamobvit" model="res.groups">
+        <field name="name">Subdit Pamobvit</field>
+        <field name="privilege_id" ref="privilege_petapantau_access"/>
+        <field name="implied_ids" eval="[
+            (4, ref('petapantau.group_subdit')),
+            (4, ref('petapantau.group_petapantau_user')),
+        ]"/>
+    </record>
+
     <!-- Dashboard Viewer: hanya baca semua data dashboard, menu Pemetaan saja. -->
     <record id="group_viewer" model="res.groups">
         <field name="name">Dashboard Viewer</field>
@@ -619,6 +629,91 @@
         <field name="model_id" ref="model_petapantau_ai_analisis"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <!-- Subdit Pamobvit: BACA Lokasi Penting se-DIY untuk disambungkan ke destinasi
+         (membuka blokir aturan subdit, hanya untuk grup ini dan hanya baca) -->
+    <record id="rule_lokasi_penting_pamobvit_baca" model="ir.rule">
+        <field name="name">Lokasi Penting: Subdit Pamobvit baca semua</field>
+        <field name="model_id" ref="model_petapantau_lokasi_penting"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_pamobvit'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── Pariwisata: akses ditentukan penanggung jawab ─── -->
+
+    <record id="rule_destinasi_admin" model="ir.rule">
+        <field name="name">Destinasi: akses admin</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <record id="rule_destinasi_pamobvit" model="ir.rule">
+        <field name="name">Destinasi: akses pamobvit</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_pamobvit'))]"/>
+    </record>
+
+    <record id="rule_destinasi_polres" model="ir.rule">
+        <field name="name">Destinasi: akses polres</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wisata"/>
+        <field name="domain_force">[('pj_polres_id', '!=', False), ('pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+    </record>
+
+    <record id="rule_destinasi_polsek" model="ir.rule">
+        <field name="name">Destinasi: akses polsek</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wisata"/>
+        <field name="domain_force">[('pj_polsek_id', '!=', False), ('pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+    </record>
+
+    <record id="rule_destinasi_viewer" model="ir.rule">
+        <field name="name">Destinasi: akses viewer</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
+    </record>
+
+    <record id="rule_destinasi_wilayah_admin" model="ir.rule">
+        <field name="name">Destinasi Wilayah: akses admin</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wilayah"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <record id="rule_destinasi_wilayah_pamobvit" model="ir.rule">
+        <field name="name">Destinasi Wilayah: akses pamobvit</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wilayah"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_pamobvit'))]"/>
+    </record>
+
+    <record id="rule_destinasi_wilayah_polres" model="ir.rule">
+        <field name="name">Destinasi Wilayah: akses polres</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wilayah"/>
+        <field name="domain_force">[('destinasi_id.pj_polres_id', '!=', False), ('destinasi_id.pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+    </record>
+
+    <record id="rule_destinasi_wilayah_polsek" model="ir.rule">
+        <field name="name">Destinasi Wilayah: akses polsek</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wilayah"/>
+        <field name="domain_force">[('destinasi_id.pj_polsek_id', '!=', False), ('destinasi_id.pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+    </record>
+
+    <record id="rule_destinasi_wilayah_viewer" model="ir.rule">
+        <field name="name">Destinasi Wilayah: akses viewer</field>
+        <field name="model_id" ref="model_petapantau_destinasi_wilayah"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
     </record>
 
     </data>

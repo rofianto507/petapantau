@@ -64,13 +64,21 @@
             action="action_petapantau_patroli"
             groups="petapantau.group_admin,petapantau.group_polres,petapantau.group_polsek,petapantau.group_subdit_patroli,petapantau.group_viewer"
             sequence="5"/>
+        <!-- Pariwisata: Admin, Subdit Pamobvit, Polres, Polsek, Viewer (lihat) -->
+        <menuitem
+            id="menu_pariwisata"
+            name="Pariwisata"
+            parent="menu_petapantau_maps"
+            action="action_petapantau_destinasi_wisata"
+            groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
+            sequence="6"/>
         <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"
             parent="menu_petapantau_maps"
             action="action_petapantau_lokasi_penting"
             groups="petapantau.group_admin,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
-            sequence="6"/>
+            sequence="7"/>
 
 
         <!-- Configuration: admin + polres + polsek (masing2 hanya lihat menu yang sesuai haknya) -->
@@ -213,5 +221,12 @@
             action="action_petapantau_ai_settings"
             groups="base.group_system"
             sequence="200"/>
+        <menuitem
+            id="menu_config_jenis_destinasi"
+            name="Jenis Destinasi Wisata"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_jenis_destinasi"
+            groups="petapantau.group_admin"
+            sequence="187"/>
     </data>
 </odoo>

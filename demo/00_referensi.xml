@@ -23,6 +23,10 @@
             <field name="name">Ditlantas</field>
             <field name="keterangan">Direktorat Lalu Lintas</field>
         </record>
+        <record id="demo_subdit_pamobvit" model="petapantau.subdit">
+            <field name="name">Pamobvit</field>
+            <field name="keterangan">Subdit Pamobvit (Pengamanan Pariwisata)</field>
+        </record>
         <record id="demo_subdit_satintel" model="petapantau.subdit">
             <field name="name">Satintel</field>
             <field name="keterangan">Subdit Intelijen (Potensi Konflik)</field>
@@ -183,6 +187,7 @@
         </record>
         <record id="demo_kat_lokasi_wisata" model="petapantau.kategori_lokasi">
             <field name="name">Objek Wisata</field>
+            <field name="untuk_wisata" eval="True"/>
             <field name="icon">fa-camera</field>
         </record>
         <record id="demo_kat_lokasi_transport" model="petapantau.kategori_lokasi">

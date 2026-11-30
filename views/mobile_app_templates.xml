@@ -239,7 +239,7 @@
 
                 <script type="text/javascript" src="/petapantau/static/lib/leaflet/leaflet.js"/>
                 <script type="text/javascript" src="/petapantau/static/lib/echart/echarts.min.js"/>
-                <script type="text/javascript" t-attf-src="/petapantau/static/src/js/mobile_app.js?v=20261126d"/>
+                <script type="text/javascript" t-attf-src="/petapantau/static/src/js/mobile_app.js?v=20261130a"/>
                 <script>
                 if ('serviceWorker' in navigator) {
                     window.addEventListener('load', function () {
