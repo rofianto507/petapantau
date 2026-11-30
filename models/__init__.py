@@ -31,4 +31,5 @@ from . import pembinaan
 from . import lapisan_peta
 from . import ai_data
 from . import ai_analisis
+from . import res_company
 from . import res_config_settings

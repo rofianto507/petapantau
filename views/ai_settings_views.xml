@@ -7,6 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
                 <app data-string="PetaPantau" string="PetaPantau" name="petapantau" groups="base.group_system">
+                    <block title="Tampilan Dashboard" name="petapantau_dashboard_settings">
+                        <setting string="Gambar Sidebar" company_dependent="1"
+                                 help="Hiasan di bagian paling bawah menu samping dashboard, tampil samar (30%) dan seperempat lebarnya terselip di belakang panel utama. Paling rapi memakai PNG berlatar transparan. Kosongkan bila tidak dipakai.">
+                            <field name="petapantau_sidebar_image" widget="image" class="oe_avatar mt8"/>
+                        </setting>
+                    </block>
                     <block title="Analisis AI (Google Gemini)" name="petapantau_ai_settings">
                         <setting string="Gemini API Key"
                                  help="Dipakai panel Analisis AI di dashboard. Yang dikirim ke Google hanya angka rekap beserta nama wilayah, kategori, dan satuan: tanpa nama orang, No. LP, alamat, koordinat, atau teks isian.">
@@ -33,7 +39,7 @@
     </record>
 
     <record id="action_petapantau_ai_settings" model="ir.actions.act_window">
-        <field name="name">Pengaturan AI</field>
+        <field name="name">Pengaturan Aplikasi</field>
         <field name="res_model">res.config.settings</field>
         <field name="view_mode">form</field>
         <field name="target">current</field>

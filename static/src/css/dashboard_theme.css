@@ -132,8 +132,25 @@
 .petapantau-sidebar.collapsed .petapantau-brand { flex-direction: column; gap: 12px; padding: 6px 0; }
 .petapantau-sidebar.collapsed .petapantau-brand .petapantau-collapse-btn { margin: 0; }
 
+/* ─── GAMBAR HIASAN DI DASAR SIDEBAR (diunggah lewat Pengaturan) ──── */
+.petapantau-dashboard { position: relative; }
+.petapantau-sidebar-art {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 304px;               /* 4/3 lebar sidebar (228px): seperempatnya berada di bawah panel utama */
+    height: auto;
+    opacity: 0.3;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;                 /* di belakang menu (z-index sidebar 10) */
+}
+/* sidebar diminimalkan terlalu sempit untuk gambar */
+.petapantau-sidebar.collapsed ~ .petapantau-sidebar-art { display: none; }
+
 /* ─── PANEL UTAMA ─────────────────────────────────────────────────── */
 .petapantau-main-content {
+    position: relative;         /* tergambar di atas gambar hiasan karena urutannya sesudahnya */
     background: #fff;
     border-radius: 13px;
     padding: 18px 22px 22px;

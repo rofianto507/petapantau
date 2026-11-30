@@ -248,7 +248,7 @@
             sequence="185"/>
         <menuitem
             id="menu_config_ai_settings"
-            name="Pengaturan AI"
+            name="Pengaturan Aplikasi"
             parent="menu_petapantau_configuration"
             action="action_petapantau_ai_settings"
             groups="base.group_system"

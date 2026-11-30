@@ -18,6 +18,7 @@ class ResConfigSettings(models.TransientModel):
                                           default=MODEL_BAWAAN)
     petapantau_ai_sertakan_konflik = fields.Boolean(string='Izinkan analisis Potensi Konflik',
                                                     config_parameter=ICP_KONFLIK)
+    petapantau_sidebar_image = fields.Image(related='company_id.petapantau_sidebar_image', readonly=False)
 
     def action_test_petapantau_gemini(self):
         """Memeriksa API Key dan nama model. Tidak ada data dashboard yang dikirim."""

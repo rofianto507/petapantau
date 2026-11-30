@@ -136,6 +136,9 @@ export class DashboardMap extends Component {
         // Reactive state untuk nav security — harus useState agar OWL tidak reset saat re-render
         this.navSecurity = useState({ cls: '', konflik: false, wisata: false, pendidikan: false });
 
+        // Gambar hiasan dasar sidebar (Pengaturan → PetaPantau); kosong bila tidak diunggah
+        this.sidebarArt = useState({ url: '' });
+
         // Status sidebar diingat per browser; tanpa preferensi tersimpan, layar sempit mulai dalam keadaan diminimalkan
         let sidebarPref = null;
         try { sidebarPref = localStorage.getItem('petapantau.sidebar'); } catch (_) { /* mode privat */ }
@@ -209,6 +212,7 @@ export class DashboardMap extends Component {
             this._observeLayout();
             this._watchScroll();
             window.addEventListener('pagehide', this._onPageHide);
+            this._loadSidebarArt();           // sengaja tidak ditunggu: hanya hiasan
             // Posisi sebelum dashboard ditinggalkan (dibaca sebelum ada yang menimpanya)
             const saved = readDashboardState();
             if (saved) {
@@ -281,6 +285,22 @@ export class DashboardMap extends Component {
     // Nama company yang sedang aktif, ditampilkan di bawah merek pada sidebar
     get companyName() {
         return user.activeCompany?.name || '';
+    }
+
+    async _loadSidebarArt() {
+        const companyId = user.activeCompany?.id;
+        if (!companyId) return;
+        try {
+            // bin_size: cukup untuk tahu gambarnya ada, tanpa mengunduh isinya dua kali
+            const [company] = await this.orm.read('res.company', [companyId],
+                ['petapantau_sidebar_image', 'write_date'], { context: { bin_size: true } });
+            if (company?.petapantau_sidebar_image) {
+                this.sidebarArt.url = `/web/image/res.company/${companyId}/petapantau_sidebar_image`
+                    + `?unique=${encodeURIComponent(company.write_date)}`;
+            }
+        } catch (error) {
+            console.warn('Gambar sidebar tidak dimuat:', error);
+        }
     }
 
     // Cakupan dashboard saat ini untuk panel Analisis AI (server tetap memvalidasi ulang)
