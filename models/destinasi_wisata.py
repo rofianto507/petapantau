@@ -26,6 +26,15 @@ FIELDS_LOKASI = {'area_geojson', 'latitude', 'longitude', 'lokasi_utama_id', 'ra
 FIELDS_PJ = {'level_pj', 'pj_polres_id', 'pj_polsek_id'}
 
 
+def titik_wakil_area(area_geojson):
+    """(lintang, bujur) sebuah titik yang pasti berada di dalam area; None bila tidak terbaca."""
+    try:
+        point = shape(json.loads(area_geojson)).representative_point()
+        return round(point.y, 6), round(point.x, 6)
+    except Exception:    # GeoJSON rusak ditolak oleh pemeriksaan area, bukan di sini
+        return None
+
+
 class JenisDestinasi(models.Model):
     _name = 'petapantau.jenis_destinasi'
     _description = 'Jenis Destinasi Wisata'
@@ -149,6 +158,12 @@ class DestinasiWisata(models.Model):
     def _onchange_lokasi_utama(self):
         if self.lokasi_utama_id and not self.name:
             self.name = self.lokasi_utama_id.sudo().nama_lokasi
+
+    @api.onchange('area_geojson')
+    def _onchange_area_geojson(self):
+        titik = self.area_geojson and titik_wakil_area(self.area_geojson)
+        if titik:
+            self.latitude, self.longitude = titik
 
     @api.model
     def _normalize_pj(self, vals, level):
@@ -278,7 +293,12 @@ class DestinasiWisata(models.Model):
             data.wilayah_ids.unlink()
             Line.create([dict(row, destinasi_id=rec.id) for row in rows])
             names = list(dict.fromkeys('%s (%s)' % (r['nama_kecamatan'], r['nama_kabupaten']) for r in rows))
-            super(DestinasiWisata, data).write({'luas_ha': luas, 'wilayah_ringkas': ', '.join(names)})
+            vals = {'luas_ha': luas, 'wilayah_ringkas': ', '.join(names)}
+            # Destinasi berbentuk area: latitude/longitude selalu diturunkan dari areanya
+            titik = data.area_geojson and titik_wakil_area(data.area_geojson)
+            if titik:
+                vals.update(latitude=titik[0], longitude=titik[1])
+            super(DestinasiWisata, data).write(vals)
 
     def _check_lokasi_wilkum(self, rows):
         """Satwil: lokasi harus berada di atau mengenai wilkum penanggung jawab (boleh meluas)."""

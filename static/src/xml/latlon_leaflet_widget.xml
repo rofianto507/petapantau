@@ -3,7 +3,7 @@
         <div class="oe_latlong_mappicker" t-ref="mapDiv">
             <t t-if="props.readonly">
                 <div class="latlong-mappicker-overlay">
-                    Klik <b>Edit</b> untuk mengganti koordinat.
+                    Koordinat tidak dapat diubah dari peta ini.
                 </div>
             </t>
         </div>

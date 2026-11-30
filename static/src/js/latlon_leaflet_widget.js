@@ -219,18 +219,19 @@ export class LatLongMapPicker extends Component {
                 draggable: !this.props.readonly,
             }).addTo(this.map);
 
-            if (!this.props.readonly) {
-                this.marker.on('dragstart', () => { this._dragging = true; });
-                this.marker.on('dragend', () => {
-                    this._dragging = false;
-                    this.updateCoordinates(this.marker.getLatLng());
-                    this._updateDistanceLine();
-                });
-                this.map.on('click', (ev) => {
-                    this.marker.setLatLng(ev.latlng);
-                    this.updateCoordinates(ev.latlng);
-                });
-            }
+            // Selalu dipasang: status bisa-edit dapat berubah setelah peta dibuat
+            this.marker.on('dragstart', () => { this._dragging = true; });
+            this.marker.on('dragend', () => {
+                this._dragging = false;
+                if (this.props.readonly) return;
+                this.updateCoordinates(this.marker.getLatLng());
+                this._updateDistanceLine();
+            });
+            this.map.on('click', (ev) => {
+                if (this.props.readonly) return;
+                this.marker.setLatLng(ev.latlng);
+                this.updateCoordinates(ev.latlng);
+            });
 
             setTimeout(() => {
                 if (!this.map) return;
@@ -243,6 +244,10 @@ export class LatLongMapPicker extends Component {
         } else {
             this.marker.setLatLng([lat, lng]);
             this.marker.dragging[this.props.readonly ? 'disable' : 'enable']();
+            // Koordinat berubah ke luar tampilan (mis. dihitung dari area): ikuti
+            if (hasCoords && !this.map.getBounds().contains([lat, lng])) {
+                this.map.setView([lat, lng], zoom);
+            }
         }
     }
 

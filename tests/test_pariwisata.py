@@ -2,7 +2,7 @@
 import json
 from datetime import timedelta
 
-from shapely.geometry import box, mapping, shape
+from shapely.geometry import Point, box, mapping, shape
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -96,6 +96,31 @@ class TestPariwisata(TransactionCase):
         self.assertIn('Bentuk area', str(titik.wilayah_preview))
         for radius in (10, 6000):
             self.assertDitolak(lambda: titik.write({'radius_m': radius}), ValidationError)
+
+    def test_area_mengisi_latitude_longitude(self):
+        bidang = shape(json.loads(self.area_lintas))
+        dest = self.api(self.u_polsek_a).create(self.vals(latitude=0, longitude=0, area_geojson=self.area_lintas))
+        self.assertTrue(bidang.contains(Point(dest.longitude, dest.latitude)))
+        self.assertEqual((dest.posisi_lat, dest.posisi_lng), (dest.latitude, dest.longitude))
+        # isian manual tidak berlaku selama area ada
+        dest.write({'latitude': self.titik_b[0], 'longitude': self.titik_b[1]})
+        self.assertTrue(bidang.contains(Point(dest.longitude, dest.latitude)))
+        # area dihapus: titik terakhir dipakai sebagai lokasi bentuk titik
+        # (diuji dengan pengelola: titik wakil area lintas wilayah bisa berada di luar wilkum satwil)
+        dest = dest.with_user(self.pamobvit)
+        titik = (dest.latitude, dest.longitude)
+        dest.write({'area_geojson': False})
+        self.assertEqual((dest.bentuk, dest.latitude, dest.longitude), ('TITIK',) + titik)
+
+    def test_form_area_langsung_mengisi_koordinat(self):
+        bidang = shape(json.loads(self.area_lintas))
+        with Form(self.api(self.pamobvit)) as form:
+            form.name = 'Form area'
+            form.jenis_id = self.jenis
+            form.area_geojson = self.area_lintas    # seperti yang dikirim widget gambar
+            self.assertTrue(bidang.contains(Point(form.longitude, form.latitude)))
+        data = form.record.sudo()
+        self.assertTrue(bidang.contains(Point(data.longitude, data.latitude)))
 
     def test_lokasi_wajib_dan_dalam_diy(self):
         self.assertDitolak(lambda: self.api(self.pamobvit).create(

@@ -100,13 +100,18 @@
                                     <field name="posisi_lat" class="oe_inline" readonly="1"/>,
                                     <field name="posisi_lng" class="oe_inline" readonly="1"/>
                                 </div>
+                                <div class="alert alert-info" role="alert"
+                                     invisible="lokasi_utama_id or not area_geojson">
+                                    Titik ini dihitung otomatis dari area yang digambar. Untuk memindahkannya,
+                                    ubah areanya di tab Area.
+                                </div>
                                 <div invisible="lokasi_utama_id">
-                                    <field name="latitude" widget="latlong_map_picker"
+                                    <field name="latitude" widget="latlong_map_picker" readonly="area_geojson"
                                            class="latlong-mappicker-wrapper" nolabel="1"/>
                                 </div>
                                 <group invisible="lokasi_utama_id">
-                                    <field name="latitude"/>
-                                    <field name="longitude"/>
+                                    <field name="latitude" readonly="area_geojson"/>
+                                    <field name="longitude" readonly="area_geojson"/>
                                 </group>
                             </page>
                             <page string="Area (opsional)" name="area">
