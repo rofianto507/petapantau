@@ -36,7 +36,7 @@ export class DashboardMap extends Component {
         this.chartWisataRowRef = useRef("chartWisataRow");
         this.chartWisataTitleRef = useRef("chartWisataTitle");
         this.chartWisataBarRef = useRef("chartWisataBar");
-        this.wisataAgendaRef = useRef("wisataAgenda");
+        this.chartWisataKalenderRef = useRef("chartWisataKalender");
         this.tableWisataRowRef = useRef("tableWisataRow");
         this.tableWisataBodyRef = useRef("tableWisataBody");
         this.aiBus           = new EventBus();

@@ -8,7 +8,7 @@ teks apa pun dari kejadian. Rekap hanya untuk destinasi yang boleh dibaca penggu
 """
 import json
 from collections import Counter
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from shapely.affinity import scale
 from shapely.geometry import Point, mapping
@@ -214,14 +214,51 @@ class DestinasiDashboard(models.Model):
                 'mulai': fields.Date.to_string(agenda.tanggal_mulai),
                 'selesai': fields.Date.to_string(agenda.tanggal_selesai),
             } if agenda else False,
-            'agenda_mendatang': [{
-                'id': a.id, 'name': a.name, 'mulai': fields.Date.to_string(a.tanggal_mulai),
-                'selesai': fields.Date.to_string(a.tanggal_selesai),
-                'hari_lagi': (a.tanggal_mulai - today).days,
-                'jumlah': a.jumlah_destinasi, 'siap': a.jumlah_siap,
-            } for a in mendatang[:8]],
+            'kalender': self._kalender(agendas, destinasi, today),
             'agenda_30_hari': len(mendatang.filtered(lambda a: a.tanggal_mulai <= today + timedelta(days=30))),
             'periode': {'dari': fields.Date.to_string(dari), 'sampai': fields.Date.to_string(sampai)},
+        }
+
+    @api.model
+    def _kalender(self, agendas, destinasi, today):
+        """Agenda untuk kalender: mulai awal bulan berjalan, minimal 6 bulan, maksimal 12 bulan.
+
+        Mengikuti filter jenis dan Polres, tidak mengikuti filter kesiapan (yang hanya berlaku untuk
+        agenda terpilih). Lembar dibaca dengan hak akses pengguna.
+        """
+        awal = today.replace(day=1)
+
+        def akhir_bulan(bulan_ke):
+            indeks = awal.month - 1 + bulan_ke
+            return date(awal.year + indeks // 12, indeks % 12 + 1, 1) - timedelta(days=1)
+
+        berikut = agendas.filtered(lambda a: a.tanggal_selesai >= awal)
+        terjauh = max(berikut.mapped('tanggal_selesai'), default=awal)
+        akhir = next((akhir_bulan(n) for n in range(6, 13) if akhir_bulan(n) >= terjauh), akhir_bulan(12))
+        berikut = berikut.filtered(lambda a: a.tanggal_mulai <= akhir)
+
+        per_agenda = {}
+        lembar = self.env['petapantau.kesiapan_wisata'].search(
+            [('agenda_id', 'in', berikut.ids), ('destinasi_id', 'in', destinasi.ids)])
+        for sheet in lembar:
+            per_agenda.setdefault(sheet.agenda_id.id, []).append(
+                {'destinasi_id': sheet.destinasi_id.id, 'siap': sheet.status == 'SIAP'})
+        wilayah = {}
+        for line in self.env['petapantau.destinasi_wilayah'].sudo().search(
+                [('destinasi_id', 'in', lembar.destinasi_id.ids)]):
+            wilayah.setdefault(line.destinasi_id.id, []).append(
+                {'kabupaten_id': line.kabupaten_id.id, 'kecamatan_id': line.kecamatan_id.id})
+        return {
+            'dari': fields.Date.to_string(awal),
+            'sampai': fields.Date.to_string(akhir),
+            'hari_ini': fields.Date.to_string(today),
+            'agenda': [{
+                'id': a.id, 'name': a.name,
+                'mulai': fields.Date.to_string(a.tanggal_mulai),
+                'selesai': fields.Date.to_string(a.tanggal_selesai),
+                'lembar': per_agenda.get(a.id, []),
+            } for a in berikut],
+            'wilayah': [{'destinasi_id': k, 'wilayah': v} for k, v in wilayah.items()],
         }
 
     @api.model

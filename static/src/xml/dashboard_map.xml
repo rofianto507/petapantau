@@ -148,9 +148,9 @@
                     </div>
                     <div class="petapantau-chart-card">
                         <div class="petapantau-chart-title">
-                            <i class="fa fa-calendar"/> Agenda Mendatang
+                            <i class="fa fa-calendar"/> Kalender Agenda Pengamanan
                         </div>
-                        <div class="petapantau-wisata-daftar-agenda" t-ref="wisataAgenda"/>
+                        <div class="petapantau-chart-body" t-ref="chartWisataKalender"/>
                     </div>
                 </div>
                 <div class="petapantau-chart-row" t-ref="tableWisataRow" style="display:none;">

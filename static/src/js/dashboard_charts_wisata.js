@@ -44,22 +44,130 @@ function _chart(ctx, property, el) {
     return ctx[property];
 }
 
-function _renderAgenda(ctx, data) {
-    const el = ctx.wisataAgendaRef?.el;
-    if (!el) return;
-    const rows = data.agenda_mendatang.map((a) => {
-        const kapan = a.hari_lagi > 0 ? `${a.hari_lagi} hari lagi` : 'Berlangsung';
-        const aktif = data.agenda && data.agenda.id === a.id ? 'is-active' : '';
-        return `
-            <button type="button" class="petapantau-wisata-agenda ${aktif}" data-id="${a.id}">
-                <strong>${escapeHtml(a.name)}</strong>
-                <span>${escapeHtml(a.mulai)} s/d ${escapeHtml(a.selesai)} - ${kapan}</span>
-                <span>${a.siap} dari ${a.jumlah} destinasi siap</span>
-            </button>`;
-    }).join('');
-    el.innerHTML = rows || '<div class="petapantau-wisata-kosong">Belum ada agenda mendatang.</div>';
-    el.querySelectorAll('.petapantau-wisata-agenda').forEach((button) => {
-        button.addEventListener('click', () => openRecord(ctx, 'petapantau.agenda_wisata', parseInt(button.dataset.id)));
+// ── Kalender heatmap (pola: contoh ECharts "calendar-heatmap") ───────────────
+// Warna hari mengikuti kesiapan destinasi yang diamankan pada hari itu, sama seperti legenda peta.
+const HARI_KELAS = {
+    TANPA_DESTINASI: { value: 0, label: 'Ada agenda, tanpa destinasi', color: '#B0BEC5' },
+    BELUM: { value: 1, label: 'Belum ada yang siap', color: KESIAPAN.BELUM.color },
+    SEBAGIAN: { value: 2, label: 'Sebagian siap', color: KESIAPAN.SEBAGIAN.color },
+    SIAP: { value: 3, label: 'Semua siap', color: KESIAPAN.SIAP.color },
+};
+const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+// Tanggal dihitung dalam UTC agar tidak bergeser karena zona waktu browser
+function _keTanggal(iso) {
+    return new Date(`${iso}T00:00:00Z`);
+}
+
+function _tanggalTeks(iso) {
+    const d = _keTanggal(iso);
+    return `${NAMA_HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${NAMA_BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+// Saat drill-down, hanya destinasi di wilayah yang sedang dibuka yang dihitung
+function _destinasiDalamWilayah(ctx, kalender) {
+    if (!ctx.drillKabupatenId && !ctx.drillKecamatanId) return null;
+    const cocok = (w) => ctx.drillKecamatanId
+        ? w.kecamatan_id === ctx.drillKecamatanId : w.kabupaten_id === ctx.drillKabupatenId;
+    return new Set(kalender.wilayah.filter((d) => d.wilayah.some(cocok)).map((d) => d.destinasi_id));
+}
+
+// tanggal -> { agenda: [...], destinasi: Map(id -> siap pada SEMUA agenda hari itu) }
+function _perHari(ctx, kalender) {
+    const diizinkan = _destinasiDalamWilayah(ctx, kalender);
+    const hari = new Map();
+    const awal = _keTanggal(kalender.dari);
+    const akhir = _keTanggal(kalender.sampai);
+    for (const agenda of kalender.agenda) {
+        const lembar = agenda.lembar.filter((x) => !diizinkan || diizinkan.has(x.destinasi_id));
+        const siap = lembar.filter((x) => x.siap).length;
+        const mulai = new Date(Math.max(_keTanggal(agenda.mulai), awal));
+        const selesai = new Date(Math.min(_keTanggal(agenda.selesai), akhir));
+        for (let d = mulai; d <= selesai; d = new Date(d.getTime() + 86400000)) {
+            const kunci = d.toISOString().slice(0, 10);
+            if (!hari.has(kunci)) hari.set(kunci, { agenda: [], destinasi: new Map() });
+            const info = hari.get(kunci);
+            info.agenda.push({ id: agenda.id, name: agenda.name, jumlah: lembar.length, siap });
+            for (const x of lembar) {
+                info.destinasi.set(x.destinasi_id, (info.destinasi.get(x.destinasi_id) ?? true) && x.siap);
+            }
+        }
+    }
+    return hari;
+}
+
+function _kelasHari(info) {
+    const total = info.destinasi.size;
+    if (!total) return HARI_KELAS.TANPA_DESTINASI;
+    const siap = [...info.destinasi.values()].filter(Boolean).length;
+    if (siap === total) return HARI_KELAS.SIAP;
+    return siap ? HARI_KELAS.SEBAGIAN : HARI_KELAS.BELUM;
+}
+
+function _tooltipHari(tanggal, info, hariIni) {
+    const judul = tanggal === hariIni ? `${_tanggalTeks(tanggal)} (hari ini)` : _tanggalTeks(tanggal);
+    if (!info) return `<b>${judul}</b><br/>Tidak ada agenda`;
+    // nama agenda berasal dari data: harus di-escape
+    const baris = info.agenda.map((a) => `${escapeHtml(a.name)}: ${a.siap} dari ${a.jumlah} destinasi siap`);
+    return [`<b>${judul}</b>`, ...baris, '<i>Klik untuk membuka agenda</i>'].join('<br/>');
+}
+
+function _renderKalender(ctx, data) {
+    const el = ctx.chartWisataKalenderRef?.el;
+    if (!el || typeof echarts === 'undefined') return;
+    const kalender = data.kalender;
+    const hari = _perHari(ctx, kalender);
+    const seri = [...hari].map(([tanggal, info]) => ({ value: [tanggal, _kelasHari(info).value] }));
+    // Lapisan di atas seri utama: bingkai hari ini, juga bila tanpa agenda
+    const penandaHariIni = [[kalender.hari_ini, 1]];
+
+    const chart = _chart(ctx, '_echartsWisataKalender', el);
+    chart.setOption({
+        tooltip: {
+            backgroundColor: '#fff', borderColor: '#E3DDD0', borderWidth: 1,
+            textStyle: { color: '#26211A', fontSize: 12 }, confine: true,
+            formatter: (p) => _tooltipHari(p.value[0], hari.get(p.value[0]), kalender.hari_ini),
+        },
+        visualMap: {
+            type: 'piecewise', orient: 'horizontal', left: 'center', top: 0, seriesIndex: 0,
+            itemWidth: 12, itemHeight: 12, itemGap: 12, selectedMode: false,
+            textStyle: { fontSize: 11, color: '#6B6256' },
+            pieces: Object.values(HARI_KELAS).map((k) => ({ value: k.value, label: k.label, color: k.color })),
+        },
+        calendar: {
+            top: 66, left: 38, right: 12, cellSize: ['auto', 24],
+            range: [kalender.dari, kalender.sampai],
+            splitLine: { lineStyle: { color: '#8A6410', width: 1.5 } },
+            itemStyle: { color: '#fff', borderColor: '#E3DDD0', borderWidth: 1 },
+            yearLabel: { show: false },
+            monthLabel: { nameMap: NAMA_BULAN, fontSize: 11, color: '#26211A' },
+            dayLabel: { firstDay: 1, nameMap: NAMA_HARI, fontSize: 10, color: '#6B6256' },
+        },
+        series: [
+            { type: 'heatmap', coordinateSystem: 'calendar', data: seri },
+            {
+                type: 'scatter', coordinateSystem: 'calendar', data: penandaHariIni,
+                symbol: 'rect', symbolSize: [18, 18], z: 5,
+                itemStyle: { color: 'transparent', borderColor: '#1D1A15', borderWidth: 2.5 },
+            },
+        ],
+    });
+    chart.off('click');
+    chart.on('click', (p) => {
+        const info = hari.get(p.value?.[0]);
+        if (!info) return;
+        if (info.agenda.length === 1) {
+            openRecord(ctx, 'petapantau.agenda_wisata', info.agenda[0].id);
+            return;
+        }
+        // Beberapa agenda pada hari yang sama: tampilkan daftarnya
+        ctx.action.doAction({
+            type: 'ir.actions.act_window', name: `Agenda ${_tanggalTeks(p.value[0])}`,
+            res_model: 'petapantau.agenda_wisata', view_mode: 'list,form',
+            views: [[false, 'list'], [false, 'form']],
+            domain: [['id', 'in', info.agenda.map((a) => a.id)]], target: 'current',
+        });
     });
 }
 
@@ -80,7 +188,7 @@ export async function updateWisataCharts(ctx, mode) {
         return;
     }
     if (ctx._modeVersion !== ver || ctx.currentMode !== 'wisata') return;
-    _renderAgenda(ctx, data);
+    _renderKalender(ctx, data);
     if (typeof echarts === 'undefined') return;
 
     const involved = inScope(ctx, data.items).filter((it) => CHART_STATUS.includes(it.status));
@@ -114,9 +222,11 @@ export async function updateWisataCharts(ctx, mode) {
 }
 
 export function disposeWisataCharts(ctx) {
-    if (ctx._echartsWisata) {
-        ctx._echartsWisata.dispose();
-        ctx._echartsWisata = null;
+    for (const property of ['_echartsWisata', '_echartsWisataKalender']) {
+        if (ctx[property]) {
+            ctx[property].dispose();
+            ctx[property] = null;
+        }
     }
 }
 

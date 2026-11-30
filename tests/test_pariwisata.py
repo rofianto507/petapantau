@@ -469,3 +469,23 @@ class TestPariwisata(TransactionCase):
         self.assertDitolak(lambda: dest.write({'area_geojson': jauh}), ValidationError)
         self.assertDitolak(lambda: dest.write({'radius_m': 4000}), ValidationError)
         self.assertTrue(self.api(self.pamobvit).create(self.vals(area_geojson=jauh, radius_m=4000)))
+
+    def test_data_kalender_mengikuti_hak_akses(self):
+        agenda, (a, b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id, b.id])
+        self._lembar(agenda, a).item_ids[1].write({'status': 'PROSES'})
+        self.env.flush_all()
+        for user, wajib in [(self.pamobvit, {a.id, b.id}), (self.u_polsek_a, {a.id}), (self.u_polres_b, {b.id}),
+                            (self.u_polres_kosong, set())]:
+            self.env.invalidate_all()
+            kalender = self.api(user).get_dashboard_data({})['kalender']
+            item = next(x for x in kalender['agenda'] if x['id'] == agenda.id)
+            self.assertEqual({x['destinasi_id'] for x in item['lembar']} & {a.id, b.id}, wajib, user.login)
+            self.assertFalse(any(x['siap'] for x in item['lembar'] if x['destinasi_id'] in wajib))
+        # filter kesiapan tidak mempersempit kalender; rentang minimal enam bulan
+        kalender = self.api(self.pamobvit).get_dashboard_data({'kesiapan': 'SIAP'})['kalender']
+        item = next(x for x in kalender['agenda'] if x['id'] == agenda.id)
+        self.assertEqual({x['destinasi_id'] for x in item['lembar']} & {a.id, b.id}, {a.id, b.id})
+        dari, sampai = fields.Date.to_date(kalender['dari']), fields.Date.to_date(kalender['sampai'])
+        self.assertEqual(dari.day, 1)
+        self.assertTrue(150 <= (sampai - dari).days <= 400, (dari, sampai))
