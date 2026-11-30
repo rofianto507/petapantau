@@ -118,6 +118,21 @@
                         </div>
 
                         <notebook>
+                            <page string="Kesiapan Agenda" name="kesiapan" invisible="not id">
+                                <field name="kesiapan_ids" readonly="1">
+                                    <list>
+                                        <field name="agenda_id"/>
+                                        <field name="tanggal_mulai"/>
+                                        <field name="status" widget="badge"
+                                               decoration-danger="status == 'BELUM'"
+                                               decoration-warning="status == 'SEBAGIAN'"
+                                               decoration-success="status == 'SIAP'"/>
+                                        <field name="ringkasan"/>
+                                        <button name="action_buka" string="Buka" type="object" class="btn-link"
+                                                icon="fa-pencil-square-o"/>
+                                    </list>
+                                </field>
+                            </page>
                             <page string="Operasional" name="operasional">
                                 <group>
                                     <field name="waktu_ramai" placeholder="Contoh: akhir pekan dan libur panjang, sore hingga malam"/>

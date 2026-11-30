@@ -128,3 +128,25 @@ access_jenis_destinasi_pamobvit,jenis destinasi pamobvit,model_petapantau_jenis_
 access_jenis_destinasi_polres,jenis destinasi polres,model_petapantau_jenis_destinasi,petapantau.group_polres,1,0,0,0
 access_jenis_destinasi_polsek,jenis destinasi polsek,model_petapantau_jenis_destinasi,petapantau.group_polsek,1,0,0,0
 access_jenis_destinasi_viewer,jenis destinasi viewer,model_petapantau_jenis_destinasi,petapantau.group_viewer,1,0,0,0
+access_agenda_wisata_admin,agenda wisata admin,model_petapantau_agenda_wisata,petapantau.group_admin,1,1,1,0
+access_agenda_wisata_pamobvit,agenda wisata pamobvit,model_petapantau_agenda_wisata,petapantau.group_subdit_pamobvit,1,1,1,0
+access_agenda_wisata_polres,agenda wisata polres,model_petapantau_agenda_wisata,petapantau.group_polres,1,0,0,0
+access_agenda_wisata_polsek,agenda wisata polsek,model_petapantau_agenda_wisata,petapantau.group_polsek,1,0,0,0
+access_agenda_wisata_viewer,agenda wisata viewer,model_petapantau_agenda_wisata,petapantau.group_viewer,1,0,0,0
+access_kesiapan_wisata_admin,kesiapan wisata admin,model_petapantau_kesiapan_wisata,petapantau.group_admin,1,1,0,1
+access_kesiapan_wisata_pamobvit,kesiapan wisata pamobvit,model_petapantau_kesiapan_wisata,petapantau.group_subdit_pamobvit,1,1,0,1
+access_kesiapan_wisata_polres,kesiapan wisata polres,model_petapantau_kesiapan_wisata,petapantau.group_polres,1,1,0,0
+access_kesiapan_wisata_polsek,kesiapan wisata polsek,model_petapantau_kesiapan_wisata,petapantau.group_polsek,1,1,0,0
+access_kesiapan_wisata_viewer,kesiapan wisata viewer,model_petapantau_kesiapan_wisata,petapantau.group_viewer,1,0,0,0
+access_kesiapan_item_admin,kesiapan item admin,model_petapantau_kesiapan_item,petapantau.group_admin,1,1,0,0
+access_kesiapan_item_pamobvit,kesiapan item pamobvit,model_petapantau_kesiapan_item,petapantau.group_subdit_pamobvit,1,1,0,0
+access_kesiapan_item_polres,kesiapan item polres,model_petapantau_kesiapan_item,petapantau.group_polres,1,1,0,0
+access_kesiapan_item_polsek,kesiapan item polsek,model_petapantau_kesiapan_item,petapantau.group_polsek,1,1,0,0
+access_kesiapan_item_viewer,kesiapan item viewer,model_petapantau_kesiapan_item,petapantau.group_viewer,1,0,0,0
+access_template_kesiapan_admin,template kesiapan admin,model_petapantau_template_kesiapan,petapantau.group_admin,1,1,1,1
+access_template_kesiapan_pamobvit,template kesiapan pamobvit,model_petapantau_template_kesiapan,petapantau.group_subdit_pamobvit,1,0,0,0
+access_template_kesiapan_polres,template kesiapan polres,model_petapantau_template_kesiapan,petapantau.group_polres,1,0,0,0
+access_template_kesiapan_polsek,template kesiapan polsek,model_petapantau_template_kesiapan,petapantau.group_polsek,1,0,0,0
+access_template_kesiapan_viewer,template kesiapan viewer,model_petapantau_template_kesiapan,petapantau.group_viewer,1,0,0,0
+access_wisata_tambah_wizard_admin,wisata tambah wizard admin,model_petapantau_wisata_tambah_wizard,petapantau.group_admin,1,1,1,0
+access_wisata_tambah_wizard_pamobvit,wisata tambah wizard pamobvit,model_petapantau_wisata_tambah_wizard,petapantau.group_subdit_pamobvit,1,1,1,0

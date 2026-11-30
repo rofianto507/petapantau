@@ -716,5 +716,75 @@
         <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
     </record>
 
+    <record id="rule_kesiapan_wisata_admin" model="ir.rule">
+        <field name="name">Kesiapan Wisata: akses admin</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_wisata_pamobvit" model="ir.rule">
+        <field name="name">Kesiapan Wisata: akses pamobvit</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_pamobvit'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_wisata_polres" model="ir.rule">
+        <field name="name">Kesiapan Wisata: akses polres</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_wisata"/>
+        <field name="domain_force">[('destinasi_id.pj_polres_id', '!=', False), ('destinasi_id.pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_wisata_polsek" model="ir.rule">
+        <field name="name">Kesiapan Wisata: akses polsek</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_wisata"/>
+        <field name="domain_force">[('destinasi_id.pj_polsek_id', '!=', False), ('destinasi_id.pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_wisata_viewer" model="ir.rule">
+        <field name="name">Kesiapan Wisata: akses viewer</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_wisata"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_item_admin" model="ir.rule">
+        <field name="name">Kesiapan Item: akses admin</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_item"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_admin'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_item_pamobvit" model="ir.rule">
+        <field name="name">Kesiapan Item: akses pamobvit</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_item"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_subdit_pamobvit'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_item_polres" model="ir.rule">
+        <field name="name">Kesiapan Item: akses polres</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_item"/>
+        <field name="domain_force">[('kesiapan_id.destinasi_id.pj_polres_id', '!=', False), ('kesiapan_id.destinasi_id.pj_polres_id', '=', user.polres_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polres'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_item_polsek" model="ir.rule">
+        <field name="name">Kesiapan Item: akses polsek</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_item"/>
+        <field name="domain_force">[('kesiapan_id.destinasi_id.pj_polsek_id', '!=', False), ('kesiapan_id.destinasi_id.pj_polsek_id', '=', user.polsek_id.id)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_polsek'))]"/>
+    </record>
+
+    <record id="rule_kesiapan_item_viewer" model="ir.rule">
+        <field name="name">Kesiapan Item: akses viewer</field>
+        <field name="model_id" ref="model_petapantau_kesiapan_item"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('petapantau.group_viewer'))]"/>
+    </record>
+
     </data>
 </odoo>

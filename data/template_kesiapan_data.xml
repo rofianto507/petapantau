@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Butir awal daftar periksa kesiapan. USULAN yang harus divalidasi dengan format pengguna.
+    noupdate: perubahan lewat menu Konfigurasi tidak ditimpa saat modul diupdate.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="template_kesiapan_personel" model="petapantau.template_kesiapan">
+            <field name="sequence">10</field>
+            <field name="name">Personel ditetapkan</field>
+            <field name="panduan">Isi jumlah personel; catatan: unsur atau satuan</field>
+            <field name="minta_jumlah" eval="True"/>
+        </record>
+        <record id="template_kesiapan_pos" model="petapantau.template_kesiapan">
+            <field name="sequence">20</field>
+            <field name="name">Pos pengamanan</field>
+            <field name="panduan">Catatan: lokasi pos</field>
+        </record>
+        <record id="template_kesiapan_lalin" model="petapantau.template_kesiapan">
+            <field name="sequence">30</field>
+            <field name="name">Rekayasa lalu lintas</field>
+            <field name="panduan">Catatan: skema pengalihan dan parkir</field>
+        </record>
+        <record id="template_kesiapan_koordinasi" model="petapantau.template_kesiapan">
+            <field name="sequence">40</field>
+            <field name="name">Koordinasi pengelola dan instansi terkait</field>
+            <field name="panduan">Catatan: instansi yang dikoordinasikan (tanpa data pribadi)</field>
+        </record>
+        <record id="template_kesiapan_evakuasi" model="petapantau.template_kesiapan">
+            <field name="sequence">50</field>
+            <field name="name">Jalur dan titik evakuasi</field>
+            <field name="panduan">Catatan: jalur dan titik kumpul</field>
+        </record>
+        <record id="template_kesiapan_darurat" model="petapantau.template_kesiapan">
+            <field name="sequence">60</field>
+            <field name="name">Kontak darurat</field>
+            <field name="panduan">Catatan: nomor layanan atau posko, bukan nomor pribadi</field>
+        </record>
+    </data>
+</odoo>

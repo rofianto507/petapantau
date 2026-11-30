@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ═══ LEMBAR KESIAPAN ═══ -->
+        <record id="view_petapantau_kesiapan_wisata_list" model="ir.ui.view">
+            <field name="name">kesiapan_wisata.list.petapantau</field>
+            <field name="model">petapantau.kesiapan_wisata</field>
+            <field name="arch" type="xml">
+                <list string="Kesiapan Pengamanan" create="0" delete="0">
+                    <field name="agenda_id"/>
+                    <field name="tanggal_mulai"/>
+                    <field name="destinasi_id"/>
+                    <field name="pj_label"/>
+                    <field name="status" widget="badge"
+                           decoration-danger="status == 'BELUM'"
+                           decoration-warning="status == 'SEBAGIAN'"
+                           decoration-success="status == 'SIAP'"/>
+                    <field name="ringkasan"/>
+                    <field name="progres" widget="progressbar"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_petapantau_kesiapan_wisata_search" model="ir.ui.view">
+            <field name="name">kesiapan_wisata.search.petapantau</field>
+            <field name="model">petapantau.kesiapan_wisata</field>
+            <field name="arch" type="xml">
+                <search string="Cari Lembar Kesiapan">
+                    <field name="destinasi_id"/>
+                    <field name="agenda_id"/>
+                    <filter string="Belum Selesai Disiapkan" name="filter_belum_siap" domain="[('status', '!=', 'SIAP')]"/>
+                    <filter string="Siap" name="filter_siap" domain="[('status', '=', 'SIAP')]"/>
+                    <separator/>
+                    <filter string="Agenda Belum Lewat" name="filter_agenda_aktif"
+                            domain="[('tanggal_mulai', '!=', False), ('agenda_id.tanggal_selesai', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <group>
+                        <filter string="Agenda" name="groupby_agenda" context="{'group_by': 'agenda_id'}"/>
+                        <filter string="Destinasi" name="groupby_destinasi" context="{'group_by': 'destinasi_id'}"/>
+                        <filter string="Kesiapan" name="groupby_status" context="{'group_by': 'status'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_petapantau_kesiapan_wisata_form" model="ir.ui.view">
+            <field name="name">kesiapan_wisata.form.petapantau</field>
+            <field name="model">petapantau.kesiapan_wisata</field>
+            <field name="arch" type="xml">
+                <form string="Lembar Kesiapan" create="0" delete="0">
+                    <header>
+                        <field name="status" widget="statusbar" statusbar_visible="BELUM,SEBAGIAN,SIAP"/>
+                    </header>
+                    <sheet>
+                        <field name="terkunci" invisible="1"/>
+                        <div class="alert alert-info" role="alert" invisible="not terkunci">
+                            Agenda sudah lewat. Lembar ini hanya dapat diubah Admin atau Subdit Pamobvit.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="destinasi_id" readonly="1"/>
+                                <field name="agenda_id" readonly="1"/>
+                                <field name="pj_label"/>
+                            </group>
+                            <group>
+                                <field name="tanggal_mulai" readonly="1"/>
+                                <field name="tanggal_selesai"/>
+                                <field name="ringkasan"/>
+                                <field name="progres" widget="progressbar"/>
+                            </group>
+                        </group>
+
+                        <separator string="Daftar Periksa"/>
+                        <field name="item_ids" readonly="terkunci">
+                            <list editable="bottom" create="0" delete="0"
+                                  decoration-success="status == 'SELESAI'" decoration-muted="status == 'TIDAK_PERLU'">
+                                <field name="sequence" column_invisible="1"/>
+                                <field name="name" readonly="1"/>
+                                <field name="panduan" readonly="1" optional="show"/>
+                                <field name="status"/>
+                                <field name="minta_jumlah" column_invisible="1"/>
+                                <field name="jumlah" readonly="not minta_jumlah"/>
+                                <field name="catatan" required="status == 'TIDAK_PERLU'"/>
+                                <field name="diubah_oleh" optional="show"/>
+                                <field name="diubah_pada" optional="hide"/>
+                            </list>
+                        </field>
+                        <p class="text-muted">
+                            "Tidak Perlu" wajib disertai alasan dan tidak mengurangi kesiapan. Hindari data pribadi.
+                        </p>
+                        <group>
+                            <field name="catatan" readonly="terkunci"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_kesiapan_wisata" model="ir.actions.act_window">
+            <field name="name">Kesiapan Pengamanan</field>
+            <field name="res_model">petapantau.kesiapan_wisata</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_petapantau_kesiapan_wisata_search"/>
+            <field name="context">{'search_default_filter_agenda_aktif': 1}</field>
+        </record>
+
+        <!-- ═══ AGENDA ═══ -->
+        <record id="view_petapantau_agenda_wisata_list" model="ir.ui.view">
+            <field name="name">agenda_wisata.list.petapantau</field>
+            <field name="model">petapantau.agenda_wisata</field>
+            <field name="arch" type="xml">
+                <list string="Agenda Pengamanan" delete="0">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="jenis"/>
+                    <field name="tanggal_mulai"/>
+                    <field name="tanggal_selesai"/>
+                    <field name="waktu" widget="badge"
+                           decoration-info="waktu == 'AKAN'" decoration-success="waktu == 'BERLANGSUNG'"
+                           decoration-muted="waktu == 'LEWAT'"/>
+                    <field name="jumlah_destinasi"/>
+                    <field name="jumlah_siap"/>
+                    <field name="jumlah_sebagian"/>
+                    <field name="jumlah_belum"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_petapantau_agenda_wisata_search" model="ir.ui.view">
+            <field name="name">agenda_wisata.search.petapantau</field>
+            <field name="model">petapantau.agenda_wisata</field>
+            <field name="arch" type="xml">
+                <search string="Cari Agenda">
+                    <field name="name"/>
+                    <filter string="Akan Datang" name="filter_akan" domain="[('waktu', '=', 'AKAN')]"/>
+                    <filter string="Berlangsung" name="filter_berlangsung" domain="[('waktu', '=', 'BERLANGSUNG')]"/>
+                    <filter string="Sudah Lewat" name="filter_lewat" domain="[('waktu', '=', 'LEWAT')]"/>
+                    <separator/>
+                    <filter string="Diarsipkan" name="filter_arsip" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter string="Jenis" name="groupby_jenis" context="{'group_by': 'jenis'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_petapantau_agenda_wisata_form" model="ir.ui.view">
+            <field name="name">agenda_wisata.form.petapantau</field>
+            <field name="model">petapantau.agenda_wisata</field>
+            <field name="arch" type="xml">
+                <form string="Agenda Pengamanan" delete="0">
+                    <header>
+                        <button name="action_tambah_destinasi" string="Tambah Destinasi" type="object"
+                                class="btn-primary" invisible="not id or not ui_is_pengelola or not active"/>
+                    </header>
+                    <sheet>
+                        <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                        <field name="active" invisible="1"/>
+                        <field name="ui_is_pengelola" invisible="1"/>
+                        <div class="oe_title">
+                            <div class="text-muted"><field name="code" readonly="1"/></div>
+                            <h1><field name="name" placeholder="Nama agenda" readonly="not ui_is_pengelola"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="jenis" readonly="not ui_is_pengelola"/>
+                                <field name="tanggal_mulai" readonly="not ui_is_pengelola"/>
+                                <field name="tanggal_selesai" readonly="not ui_is_pengelola"/>
+                                <field name="waktu" invisible="not id"/>
+                            </group>
+                            <group string="Rekap Kesiapan" invisible="not id">
+                                <field name="jumlah_destinasi"/>
+                                <field name="jumlah_siap"/>
+                                <field name="jumlah_sebagian"/>
+                                <field name="jumlah_belum"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="keterangan" readonly="not ui_is_pengelola"/>
+                        </group>
+
+                        <separator string="Destinasi dan Kesiapan" invisible="not id"/>
+                        <field name="kesiapan_ids" readonly="1" invisible="not id">
+                            <list>
+                                <field name="destinasi_id"/>
+                                <field name="pj_label"/>
+                                <field name="status" widget="badge"
+                                       decoration-danger="status == 'BELUM'"
+                                       decoration-warning="status == 'SEBAGIAN'"
+                                       decoration-success="status == 'SIAP'"/>
+                                <field name="ringkasan"/>
+                                <field name="progres" widget="progressbar"/>
+                                <button name="action_buka" string="Buka" type="object" class="btn-link"
+                                        icon="fa-pencil-square-o"/>
+                                <button name="action_keluarkan" string="Keluarkan" type="object" class="btn-link text-danger"
+                                        icon="fa-times" confirm="Keluarkan destinasi ini dari agenda? Hanya lembar yang belum diisi yang dapat dikeluarkan."
+                                        column_invisible="not parent.ui_is_pengelola"/>
+                            </list>
+                        </field>
+                        <p class="text-muted" invisible="not id or ui_is_pengelola">
+                            Hanya destinasi dalam wewenang Anda yang ditampilkan dan dihitung.
+                        </p>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_petapantau_agenda_wisata" model="ir.actions.act_window">
+            <field name="name">Agenda Pengamanan</field>
+            <field name="res_model">petapantau.agenda_wisata</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_petapantau_agenda_wisata_search"/>
+        </record>
+
+        <!-- ═══ WIZARD & TEMPLATE ═══ -->
+        <record id="view_petapantau_wisata_tambah_wizard_form" model="ir.ui.view">
+            <field name="name">wisata_tambah_wizard.form.petapantau</field>
+            <field name="model">petapantau.wisata.tambah.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Tambah Destinasi">
+                    <field name="terpasang_ids" invisible="1"/>
+                    <group>
+                        <field name="agenda_id" options="{'no_open': True}"/>
+                        <field name="destinasi_ids" widget="many2many_tags"
+                               domain="[('id', 'not in', terpasang_ids)]" options="{'no_create': True}"/>
+                    </group>
+                    <p class="text-muted">Tiap destinasi mendapat lembar kesiapan berisi butir dari template.</p>
+                    <footer>
+                        <button name="action_simpan" string="Tambahkan" type="object" class="btn-primary"/>
+                        <button string="Batal" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_petapantau_template_kesiapan_list" model="ir.ui.view">
+            <field name="name">template_kesiapan.list.petapantau</field>
+            <field name="model">petapantau.template_kesiapan</field>
+            <field name="arch" type="xml">
+                <list string="Template Daftar Periksa" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="panduan"/>
+                    <field name="minta_jumlah"/>
+                    <field name="active" widget="boolean_toggle" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_petapantau_template_kesiapan" model="ir.actions.act_window">
+            <field name="name">Template Daftar Periksa Kesiapan</field>
+            <field name="res_model">petapantau.template_kesiapan</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+    </data>
+</odoo>

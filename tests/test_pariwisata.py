@@ -1,8 +1,10 @@
 """Tes hak akses dan aturan data Pariwisata (tidak bergantung pada data demo)."""
 import json
+from datetime import timedelta
 
 from shapely.geometry import box, mapping, shape
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
@@ -236,3 +238,141 @@ class TestPariwisata(TransactionCase):
         penerima = {d['id'] for d in dest._notify_get_recipients(pesan, {})}
         self.assertFalse(penerima & set(luar.ids))
         self.assertIn(self.pamobvit.partner_id.id, penerima)
+
+    # ── Agenda & kesiapan ────────────────────────────────────────────────────
+    def _agenda(self, **values):
+        today = fields.Date.today()
+        data = {'name': 'Agenda uji', 'jenis': 'LIBUR', 'tanggal_mulai': today + timedelta(days=10),
+                'tanggal_selesai': today + timedelta(days=14)}
+        data.update(values)
+        return self.env['petapantau.agenda_wisata'].with_user(self.pamobvit).create(data)
+
+    def _dua_destinasi(self):
+        milik_polsek = self.api(self.u_polsek_a).create(self.vals(name='milik polsek'))
+        milik_sleman = self.api(self.pamobvit).create(self.vals(
+            name='milik sleman', level_pj='POLRES', pj_polres_id=self.polres_b.id,
+            latitude=self.titik_b[0], longitude=self.titik_b[1]))
+        return milik_polsek, milik_sleman
+
+    def _lembar(self, agenda, destinasi):
+        return self.env['petapantau.kesiapan_wisata'].sudo().search(
+            [('agenda_id', '=', agenda.id), ('destinasi_id', '=', destinasi.id)])
+
+    def test_agenda_hanya_dikelola_pengelola(self):
+        agenda = self._agenda()
+        self.assertTrue(agenda.code.startswith('AGW'))
+        Agenda = self.env['petapantau.agenda_wisata']
+        for user in (self.u_polsek_a, self.u_polres_a, self.viewer):
+            self.assertDitolak(lambda: Agenda.with_user(user).create(
+                {'name': 'x', 'jenis': 'ACARA', 'tanggal_mulai': '2030-01-01', 'tanggal_selesai': '2030-01-02'}),
+                AccessError)
+            self.assertDitolak(lambda: agenda.with_user(user).write({'name': 'x'}), AccessError)
+            self.assertEqual(agenda.with_user(user).name, 'Agenda uji')
+        self.assertDitolak(lambda: self._agenda(tanggal_selesai=fields.Date.today()), ValidationError)
+        for user in (self.pamobvit, self.admin):
+            self.assertDitolak(agenda.with_user(user).unlink, AccessError)
+        for user in self.subdit_lain:
+            self.assertDitolak(lambda: Agenda.with_user(user).search([]), AccessError)
+
+    def test_tambah_destinasi_membuat_lembar_dari_template(self):
+        agenda, (a, b) = self._agenda(), self._dua_destinasi()
+        for user in (self.u_polsek_a, self.viewer):
+            self.assertDitolak(lambda: agenda.with_user(user).tambah_destinasi([a.id]), AccessError)
+        wizard = self.env['petapantau.wisata.tambah.wizard'].with_user(self.pamobvit).create(
+            {'agenda_id': agenda.id, 'destinasi_ids': [(6, 0, [a.id, b.id])]})
+        wizard.action_simpan()
+        self.assertEqual(len(agenda.sudo().kesiapan_ids), 2)
+        jumlah = self.env['petapantau.template_kesiapan'].search_count([])
+        lembar = self._lembar(agenda, a)
+        self.assertEqual((len(lembar.item_ids), lembar.status), (jumlah, 'BELUM'))
+        agenda.tambah_destinasi([a.id])   # tidak boleh ganda
+        self.assertEqual(len(agenda.sudo().kesiapan_ids), 2)
+        # mengubah template tidak mengubah lembar yang sudah ada
+        self.env.ref('petapantau.template_kesiapan_pos').name = 'Diganti'
+        self.assertNotIn('Diganti', lembar.item_ids.mapped('name'))
+        with self.assertRaises(AccessError):
+            self.env['petapantau.kesiapan_wisata'].with_user(self.pamobvit).create(
+                {'agenda_id': agenda.id, 'destinasi_id': a.id})
+
+    def test_kesiapan_dibatasi_satwil(self):
+        agenda, (a, b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id, b.id])
+        la, lb = self._lembar(agenda, a), self._lembar(agenda, b)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        Lembar, Butir = self.env['petapantau.kesiapan_wisata'], self.env['petapantau.kesiapan_item']
+        harapan = {self.admin: la | lb, self.pamobvit: la | lb, self.viewer: la | lb,
+                   self.u_polsek_a: la, self.u_polres_a: la, self.u_polres_b: lb,
+                   self.u_polres_kosong: Lembar}
+        for user, wajib in harapan.items():
+            # tiap permintaan web memakai cache baru; daftar one2many tidak boleh terbawa antarpengguna di tes
+            self.env.invalidate_all()
+            self.assertEqual(set(Lembar.with_user(user).search([('agenda_id', '=', agenda.id)]).ids),
+                             set(wajib.ids), user.login)
+            terlihat = Butir.with_user(user).search([('kesiapan_id', 'in', (la | lb).ids)])
+            self.assertEqual(set(terlihat.sudo().kesiapan_id.ids), set(wajib.ids), user.login)
+            rekap = agenda.with_user(user)
+            self.assertEqual((rekap.jumlah_destinasi, rekap.jumlah_belum), (len(wajib), len(wajib)), user.login)
+            data = rekap.web_read({'jumlah_destinasi': {}, 'kesiapan_ids': {'fields': {
+                'destinasi_id': {'fields': {'display_name': {}}}, 'pj_label': {}, 'status': {}}}})
+            self.assertEqual(len(data[0]['kesiapan_ids']), len(wajib), user.login)
+        butir_lain = lb.item_ids[0]
+        self.assertDitolak(lambda: butir_lain.with_user(self.u_polsek_a).write({'status': 'PROSES'}), AccessError)
+        self.assertDitolak(lambda: lb.with_user(self.u_polsek_a).write({'catatan': 'x'}), AccessError)
+        self.assertDitolak(lambda: la.item_ids[0].with_user(self.viewer).write({'status': 'PROSES'}), AccessError)
+
+    def test_isian_butir_dan_status_lembar(self):
+        agenda, (a, _b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id])
+        lembar = self._lembar(agenda, a).with_user(self.u_polsek_a)
+        personel = lembar.item_ids.filtered('minta_jumlah')[:1]
+        lain = lembar.item_ids - personel
+        self.assertDitolak(lambda: personel.write({'status': 'SELESAI'}), ValidationError)
+        self.assertDitolak(lambda: lain[0].write({'status': 'TIDAK_PERLU'}), ValidationError)
+        self.assertDitolak(lambda: personel.write({'jumlah': -1}), ValidationError)
+        for values in ({'name': 'x'}, {'minta_jumlah': False}, {'diubah_oleh': self.admin.id}):
+            self.assertDitolak(lambda: personel.write(values), AccessError)
+        self.assertDitolak(lambda: lembar.write({'destinasi_id': _b.id}), AccessError)
+        self.assertDitolak(lambda: lembar.write({'item_ids': [fields.Command.delete(lain[0].id)]}), AccessError)
+        self.assertDitolak(lambda: lembar.write({'item_ids': [fields.Command.create({'name': 'baru'})]}), AccessError)
+
+        personel.write({'status': 'SELESAI', 'jumlah': 12, 'catatan': 'unsur gabungan'})
+        self.assertEqual(lembar.status, 'SEBAGIAN')
+        self.assertEqual(personel.sudo().diubah_oleh, self.u_polsek_a)
+        jejak = ' '.join(lembar.sudo().message_ids.mapped('body'))
+        self.assertIn('unsur gabungan', jejak)
+        lain[0].write({'status': 'TIDAK_PERLU', 'catatan': 'tidak relevan'})
+        lain[1:].write({'status': 'SELESAI'})
+        self.assertEqual((lembar.status, lembar.progres), ('SIAP', 100))
+        # semua "Tidak Perlu" tidak boleh dianggap siap
+        lembar.item_ids.write({'status': 'TIDAK_PERLU', 'catatan': 'uji'})
+        self.assertEqual((lembar.status, lembar.progres), ('SEBAGIAN', 0))
+
+    def test_lembar_terkunci_setelah_agenda_lewat(self):
+        agenda, (a, _b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id])
+        lembar = self._lembar(agenda, a)
+        kemarin = fields.Date.today() - timedelta(days=2)
+        agenda.write({'tanggal_mulai': kemarin - timedelta(days=3), 'tanggal_selesai': kemarin})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        butir = lembar.item_ids[1]
+        self.assertTrue(lembar.with_user(self.u_polsek_a).terkunci)
+        self.assertDitolak(lambda: butir.with_user(self.u_polsek_a).write({'status': 'PROSES'}), AccessError)
+        self.assertDitolak(lambda: lembar.with_user(self.u_polsek_a).write({'catatan': 'x'}), AccessError)
+        butir.with_user(self.pamobvit).write({'status': 'PROSES'})
+        self.assertEqual(agenda.waktu, 'LEWAT')
+        self.assertIn(agenda, self.env['petapantau.agenda_wisata'].search([('waktu', '=', 'LEWAT')]))
+        self.assertNotIn(agenda, self.env['petapantau.agenda_wisata'].search(
+            [('waktu', 'in', ['AKAN', 'BERLANGSUNG'])]))
+
+    def test_keluarkan_hanya_lembar_kosong(self):
+        agenda, (a, b) = self._agenda(), self._dua_destinasi()
+        agenda.tambah_destinasi([a.id, b.id])
+        la, lb = self._lembar(agenda, a), self._lembar(agenda, b)
+        self.assertDitolak(lambda: la.with_user(self.u_polsek_a).action_keluarkan(), AccessError)
+        la.item_ids[1].with_user(self.u_polsek_a).write({'status': 'PROSES'})
+        self.assertDitolak(lambda: la.with_user(self.pamobvit).action_keluarkan(), UserError)
+        lb.with_user(self.pamobvit).action_keluarkan()
+        self.assertFalse(lb.exists())
+        self.assertTrue(la.exists())

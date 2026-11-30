@@ -69,9 +69,33 @@
             id="menu_pariwisata"
             name="Pariwisata"
             parent="menu_petapantau_maps"
-            action="action_petapantau_destinasi_wisata"
             groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
             sequence="6"/>
+        <!-- menu_pariwisata dulu punya aksi; atribut yang dihapus tidak mengosongkan nilai tersimpan -->
+        <record id="menu_pariwisata" model="ir.ui.menu">
+            <field name="action" eval="False"/>
+        </record>
+        <menuitem
+            id="menu_wisata_destinasi"
+            name="Destinasi"
+            parent="menu_pariwisata"
+            action="action_petapantau_destinasi_wisata"
+            groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
+            sequence="1"/>
+        <menuitem
+            id="menu_wisata_agenda"
+            name="Agenda Pengamanan"
+            parent="menu_pariwisata"
+            action="action_petapantau_agenda_wisata"
+            groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
+            sequence="2"/>
+        <menuitem
+            id="menu_wisata_kesiapan"
+            name="Kesiapan"
+            parent="menu_pariwisata"
+            action="action_petapantau_kesiapan_wisata"
+            groups="petapantau.group_admin,petapantau.group_subdit_pamobvit,petapantau.group_polres,petapantau.group_polsek,petapantau.group_viewer"
+            sequence="3"/>
         <menuitem
             id="menu_lokasi_penting"
             name="Lokasi Penting"
@@ -228,5 +252,12 @@
             action="action_petapantau_jenis_destinasi"
             groups="petapantau.group_admin"
             sequence="187"/>
+        <menuitem
+            id="menu_config_template_kesiapan"
+            name="Template Daftar Periksa Kesiapan"
+            parent="menu_petapantau_configuration"
+            action="action_petapantau_template_kesiapan"
+            groups="petapantau.group_admin"
+            sequence="188"/>
     </data>
 </odoo>
