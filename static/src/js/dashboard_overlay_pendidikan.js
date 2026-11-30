@@ -67,7 +67,7 @@ export function removePendidikanOverlay(ctx) {
 export function addPendidikanOverlayControl(ctx) {
     if (ctx._pendControl) ctx._pendControl.remove();
     const Control = L.Control.extend({
-        options: { position: 'topright' },
+        options: { position: 'bottomleft' },
         onAdd: () => {
             const box = L.DomUtil.create('div', 'petapantau-legend petapantau-lapisan');
             L.DomEvent.disableClickPropagation(box);
@@ -78,8 +78,7 @@ export function addPendidikanOverlayControl(ctx) {
                 const input = L.DomUtil.create('input', '', baris);
                 input.type = 'checkbox';
                 input.dataset.layer = key;
-                input.checked = !!ctx.pendidikanLayers[key] && !ctx._tanpaAksesLapisan;
-                input.disabled = !!ctx._tanpaAksesLapisan;
+                input.checked = !!ctx.pendidikanLayers[key];
                 const tanda = L.DomUtil.create('i', color ? '' : 'is-heat', baris);
                 if (color) tanda.style.background = color;
                 L.DomUtil.create('span', '', baris).textContent = label;
@@ -99,6 +98,32 @@ export function addPendidikanOverlayControl(ctx) {
 function _info(ctx, baris) {
     const el = ctx._pendControl?.getContainer().querySelector('.petapantau-lapisan-info');
     if (el) el.innerHTML = baris.map((teks) => `<div>${escapeHtml(teks)}</div>`).join('');
+}
+
+// Subdit Binmas tidak berhak membaca data kriminalitas/patroli: server hanya memberi posisi, jenis, waktu
+function _muatBinmas(ctx, pilih) {
+    return ctx.orm.call('petapantau.kegiatan_pembinaan', 'get_lapisan', [{
+        lapisan: PILIHAN.map(([key]) => key).filter((key) => pilih[key]),
+        date_from: ctx.activeDateFrom || '',
+        date_to: ctx.activeDateTo || '',
+        polres_id: ctx._polresFilterId || false,
+        kabupaten_id: ctx.drillKabupatenId || false,
+        kecamatan_id: ctx.drillKecamatanId || false,
+    }]);
+}
+
+// Peran lain: dibaca langsung dengan hak akses pengguna
+async function _muatSendiri(ctx, pilih) {
+    const [patroli, titik, heat] = await Promise.all([
+        pilih.patroli ? _muat(ctx, 'petapantau.lokasi_patroli', _domainPatroli(ctx),
+            ['latitude', 'longitude', 'tanggal'], 'tanggal desc', BATAS_TITIK) : null,
+        pilih.titik ? _muat(ctx, 'petapantau.kriminalitas', _domainKriminal(ctx),
+            ['latitude', 'longitude', 'tanggal_kejadian', 'kategori_id', 'sub_kategori_id'],
+            'tanggal_kejadian desc', BATAS_TITIK) : null,
+        pilih.heat ? _muat(ctx, 'petapantau.kriminalitas', _domainKriminal(ctx),
+            ['latitude', 'longitude'], 'tanggal_kejadian desc', BATAS_HEAT) : null,
+    ]);
+    return { patroli, titik, heat };
 }
 
 // ── Pemuatan ─────────────────────────────────────────────────────────────────
@@ -125,11 +150,6 @@ function _titik(record, color, radius, tooltip) {
 export async function refreshPendidikanOverlay(ctx) {
     if (ctx.currentMode !== 'pendidikan' || !ctx._pendControl) return;
     const seq = ctx._pendSeq = (ctx._pendSeq || 0) + 1;
-    if (ctx._tanpaAksesLapisan) {
-        _hapusIsi(ctx);
-        _info(ctx, ['Akun Subdit Binmas belum diberi hak melihat titik patroli dan kriminalitas.']);
-        return;
-    }
     const pilih = { ...ctx.pendidikanLayers };
     if (!pilih.patroli && !pilih.titik && !pilih.heat) {
         _hapusIsi(ctx);
@@ -139,15 +159,8 @@ export async function refreshPendidikanOverlay(ctx) {
     _info(ctx, ['Memuat...']);
     try {
         if (pilih.heat) await ctx._heatReady;    // library heatmap dimuat saat peta dibuat
-        const [patroli, titik, heat] = await Promise.all([
-            pilih.patroli ? _muat(ctx, 'petapantau.lokasi_patroli', _domainPatroli(ctx),
-                ['latitude', 'longitude', 'tanggal'], 'tanggal desc', BATAS_TITIK) : null,
-            pilih.titik ? _muat(ctx, 'petapantau.kriminalitas', _domainKriminal(ctx),
-                ['latitude', 'longitude', 'tanggal_kejadian', 'kategori_id', 'sub_kategori_id'],
-                'tanggal_kejadian desc', BATAS_TITIK) : null,
-            pilih.heat ? _muat(ctx, 'petapantau.kriminalitas', _domainKriminal(ctx),
-                ['latitude', 'longitude'], 'tanggal_kejadian desc', BATAS_HEAT) : null,
-        ]);
+        const { patroli, titik, heat } = ctx._lapisanRingkas
+            ? await _muatBinmas(ctx, pilih) : await _muatSendiri(ctx, pilih);
         // Hasil usang: filter, wilayah, mode, atau pilihan lapisan sudah berubah
         if (seq !== ctx._pendSeq || ctx.currentMode !== 'pendidikan') return;
         _hapusIsi(ctx);
@@ -171,21 +184,25 @@ export async function refreshPendidikanOverlay(ctx) {
             _titik(r, WARNA.patroli, 4, `Titik patroli, ${escapeHtml(waktu)}`).addTo(ctx._pendTitik);
         }
         for (const r of titik?.records || []) {
-            const jenis = (r.sub_kategori_id || r.kategori_id || [0, 'Kriminalitas'])[1];
+            const jenis = r.jenis || (r.sub_kategori_id || r.kategori_id || [0, 'Kriminalitas'])[1];
             const waktu = r.tanggal_kejadian ? fmtTanggalJam(r.tanggal_kejadian) : '-';
-            _titik(r, WARNA.kriminal, 5, `${escapeHtml(jenis)}, ${escapeHtml(waktu)}`)
-                .on('click', (e) => {
+            const marker = _titik(r, WARNA.kriminal, 5, `${escapeHtml(jenis)}, ${escapeHtml(waktu)}`);
+            if (r.id) {    // tanpa id (akses ringkas) tidak ada detail yang bisa dibuka
+                marker.on('click', (e) => {
                     L.DomEvent.stopPropagation(e);
                     ctx.action.doAction({
                         type: 'ir.actions.act_window', res_model: 'petapantau.kriminalitas', res_id: r.id,
                         views: [[false, 'form']], target: 'current',
                     });
-                }).addTo(ctx._pendTitik);
+                });
+            }
+            marker.addTo(ctx._pendTitik);
         }
 
         if (patroli) info.push(_jumlahTeks('titik patroli', patroli));
         if (titik || heat) info.push(_jumlahTeks('kasus berkoordinat', titik || heat));
-        info.push('Hanya data yang boleh Anda lihat.');
+        info.push(ctx._lapisanRingkas ? 'Akses Binmas: hanya posisi, jenis, dan waktu.'
+            : 'Hanya data yang boleh Anda lihat.');
         _info(ctx, info);
 
         if (!ctx._pendZoomTerpasang) {

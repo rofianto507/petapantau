@@ -216,6 +216,58 @@ class TestPembinaan(TransactionCase):
         palsu = self._lokasi('Titik palsu', self.desa_a, titik=self._titik(self.desa_b))
         self.assertFalse(self.api(self.u_polsek_a).get_sekitar(palsu.id))
 
+    # ── Lapisan peta untuk Binmas ────────────────────────────────────────────
+    def _siapkan_lapisan(self):
+        lat, lng = self._titik(self.desa_a)
+        kategori = self.env['petapantau.kategori_kriminal'].create({'name': 'Kategori lapisan'})
+        kasus = self.env['petapantau.kriminalitas'].create({
+            'no_lp': 'ZZRAHASIA/LP/2', 'jenis_lp': 'LP A', 'korban': 'ZZRAHASIA korban',
+            'latitude': lat, 'longitude': lng, 'tanggal_kejadian': '2021-03-10 05:00:00',
+            'kategori_id': kategori.id,
+            'sub_status_perkara_id': self.env['petapantau.sub_status_perkara'].create(
+                {'name': 'Sub uji', 'status_perkara': 'PROSES'}).id,
+            'subdit_id': self.env['petapantau.subdit'].create({'name': 'Subdit uji'}).id,
+            'sumber_dokumen_id': self.env['petapantau.sumber_dokumen'].create(
+                {'name': 'Dok uji', 'tipe_sumber': 'KRIMINALITAS', 'tahun': '2021'}).id,
+            'kabupaten_id': self.desa_a.kecamatan_id.kabupaten_id.id,
+            'kecamatan_id': self.desa_a.kecamatan_id.id, 'desa_id': self.desa_a.id})
+        self.env.flush_all()
+        # periode lampau agar tidak tercampur data lain
+        filters = {'lapisan': ['patroli', 'titik', 'heat'], 'date_from': '2021-03-01', 'date_to': '2021-03-31'}
+        return kasus, filters, (lat, lng)
+
+    def test_lapisan_binmas_hanya_posisi_jenis_waktu(self):
+        kasus, filters, (lat, lng) = self._siapkan_lapisan()
+        hasil = self.api(self.binmas).get_lapisan(filters)
+        self.assertEqual(set(hasil), {'patroli', 'titik', 'heat'})
+        self.assertEqual(hasil['titik']['total'], 1)
+        self.assertEqual(hasil['titik']['records'], [{
+            'latitude': lat, 'longitude': lng, 'tanggal_kejadian': '2021-03-10 05:00:00',
+            'jenis': 'Kategori lapisan'}])
+        self.assertEqual(hasil['heat']['records'], [{'latitude': lat, 'longitude': lng}])
+        self.assertNotIn('ZZRAHASIA', json.dumps(hasil))
+        # hak aksesnya sendiri tidak bertambah
+        self.assertFalse(self.env['petapantau.kriminalitas'].with_user(self.binmas).search([('id', '=', kasus.id)]))
+        self.assertDitolak(lambda: kasus.with_user(self.binmas).read(['no_lp']), AccessError)
+        self.assertDitolak(lambda: self.env['petapantau.lokasi_patroli'].with_user(self.binmas).search([]),
+                           AccessError)
+
+    def test_lapisan_binmas_filter_dan_peran_lain(self):
+        _kasus, filters, _titik = self._siapkan_lapisan()
+        api = self.api(self.binmas)
+
+        def jumlah(**tambahan):
+            return api.get_lapisan(dict(filters, **tambahan))['titik']['total']
+
+        self.assertEqual(jumlah(kecamatan_id=self.desa_a.kecamatan_id.id), 1)
+        self.assertEqual(jumlah(kecamatan_id=self.desa_b.kecamatan_id.id), 0)
+        self.assertEqual(jumlah(date_from='2021-04-01', date_to='2021-04-30'), 0)
+        self.assertEqual(jumlah(polres_id="1 OR 1=1", domain=[('id', '>', 0)]), 1)    # isian ngawur diabaikan
+        self.assertEqual(api.get_lapisan(dict(filters, lapisan=['patroli', 'lainnya'])).keys(), {'patroli'})
+        self.assertEqual(api.get_lapisan({}), {})
+        for user in (self.admin, self.viewer, self.u_polres_a, self.u_polsek_a) + tuple(self.subdit_lain):
+            self.assertDitolak(lambda: self.api(user).get_lapisan(dict(filters)), AccessError)
+
     # ── Analisis AI (panggilan Gemini selalu ditiru) ─────────────────────────
     def _ai(self, user):
         return self.env['petapantau.ai_analisis'].with_user(user)

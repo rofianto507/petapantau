@@ -180,7 +180,7 @@ export class DashboardMap extends Component {
         this.lokasiOverlaySelected = new Set();
         this.lokasiOverlayControl  = null;
         this.pendidikanLayers      = defaultPendidikanLayers();
-        this._tanpaAksesLapisan    = false;
+        this._lapisanRingkas       = false;
 
         this._KATEGORI_MODEL = {
             kriminal: 'petapantau.kategori_kriminal',
@@ -231,8 +231,8 @@ export class DashboardMap extends Component {
                 this.navSecurity.konflik = !!(isAdmin || isIntel || isPolresBase || isPolsek);
                 this.navSecurity.wisata = !!(isAdmin || isPamobvit || isPolresBase || isPolsek || isViewer);
                 this.navSecurity.pendidikan = !!(isAdmin || isBinmas || isPolresBase || isPolsek || isViewer);
-                // Binmas belum berhak atas data titik: tampilkan keterangan, bukan angka nol yang menyesatkan
-                this._tanpaAksesLapisan = !!isBinmas && !(isAdmin || isPolresBase || isPolsek || isViewer);
+                // Binmas tidak berhak membaca data titik: lapisannya lewat metode khusus yang ringkas
+                this._lapisanRingkas = !!isBinmas && !(isAdmin || isPolresBase || isPolsek || isViewer);
                 this._isPolsekUser = !!isPolsek;
                 this._isPolresUser = !!isPolresBase && !isAdmin && !isSubdit;
                 this._isSubditSP   = !!isSubditSP;
