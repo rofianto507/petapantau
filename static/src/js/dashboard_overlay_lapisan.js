@@ -3,7 +3,8 @@
 /**
  * Lapisan tambahan peta Pariwisata dan Pembinaan Pendidikan: titik patroli, titik kriminalitas, dan
  * heatmap kriminalitas. Mengikuti rentang tanggal, filter Polres, dan wilayah drill-down (kriminalitas).
- * Data dibaca dengan HAK AKSES PENGGUNA (kecuali Subdit Binmas di peta pendidikan, lewat get_lapisan);
+ * Data dibaca dengan HAK AKSES PENGGUNA. Pengecualian: Subdit Binmas dan Pamobvit, yang tidak berhak
+ * atas data aslinya, memakai petapantau.lapisan_peta (hanya posisi, jenis, dan waktu);
  * warna destinasi/sekolah tidak dipengaruhi lapisan ini.
  *
  * Catatan: jangan menyarangkan template string (dirusak pemadat aset Odoo).
@@ -65,11 +66,6 @@ export function removeLapisan(ctx) {
     if (ctx._pendControl) { ctx._pendControl.remove(); ctx._pendControl = null; }
 }
 
-// Subdit Pamobvit belum diberi hak atas data titik: tampilkan keterangan, bukan angka nol yang menyesatkan
-function _terkunci(ctx) {
-    return ctx.currentMode === 'wisata' && !!ctx._pamobvitSaja;
-}
-
 // ── Panel pilihan lapisan ────────────────────────────────────────────────────
 export function addLapisanControl(ctx) {
     if (ctx._pendControl) ctx._pendControl.remove();
@@ -85,8 +81,7 @@ export function addLapisanControl(ctx) {
                 const input = L.DomUtil.create('input', '', baris);
                 input.type = 'checkbox';
                 input.dataset.layer = key;
-                input.disabled = _terkunci(ctx);
-                input.checked = !!ctx.lapisan[key] && !input.disabled;
+                input.checked = !!ctx.lapisan[key];
                 const tanda = L.DomUtil.create('i', color ? '' : 'is-heat', baris);
                 if (color) tanda.style.background = color;
                 L.DomUtil.create('span', '', baris).textContent = label;
@@ -108,9 +103,9 @@ function _info(ctx, baris) {
     if (el) el.innerHTML = baris.map((teks) => `<div>${escapeHtml(teks)}</div>`).join('');
 }
 
-// Subdit Binmas tidak berhak membaca data kriminalitas/patroli: server hanya memberi posisi, jenis, waktu
-function _muatBinmas(ctx, pilih) {
-    return ctx.orm.call('petapantau.kegiatan_pembinaan', 'get_lapisan', [{
+// Binmas & Pamobvit tidak berhak membaca data kriminalitas/patroli: server hanya memberi posisi, jenis, waktu
+function _muatRingkas(ctx, pilih) {
+    return ctx.orm.call('petapantau.lapisan_peta', 'get_lapisan', [{
         lapisan: PILIHAN.map(([key]) => key).filter((key) => pilih[key]),
         date_from: ctx.activeDateFrom || '',
         date_to: ctx.activeDateTo || '',
@@ -159,11 +154,6 @@ export async function refreshLapisan(ctx) {
     if (!MODE_LAPISAN.includes(ctx.currentMode) || !ctx._pendControl) return;
     const mode = ctx.currentMode;
     const seq = ctx._pendSeq = (ctx._pendSeq || 0) + 1;
-    if (_terkunci(ctx)) {
-        _hapusIsi(ctx);
-        _info(ctx, ['Akun Subdit Pamobvit belum diberi hak melihat titik patroli dan kriminalitas.']);
-        return;
-    }
     const pilih = { ...ctx.lapisan };
     if (!pilih.patroli && !pilih.titik && !pilih.heat) {
         _hapusIsi(ctx);
@@ -173,9 +163,9 @@ export async function refreshLapisan(ctx) {
     _info(ctx, ['Memuat...']);
     try {
         if (pilih.heat) await ctx._heatReady;    // library heatmap dimuat saat peta dibuat
-        const ringkas = mode === 'pendidikan' && ctx._lapisanRingkas;
+        const ringkas = !!ctx._lapisanRingkas;
         const { patroli, titik, heat } = ringkas
-            ? await _muatBinmas(ctx, pilih) : await _muatSendiri(ctx, pilih);
+            ? await _muatRingkas(ctx, pilih) : await _muatSendiri(ctx, pilih);
         // Hasil usang: filter, wilayah, mode, atau pilihan lapisan sudah berubah
         if (seq !== ctx._pendSeq || ctx.currentMode !== mode) return;
         _hapusIsi(ctx);
@@ -216,7 +206,7 @@ export async function refreshLapisan(ctx) {
 
         if (patroli) info.push(_jumlahTeks('titik patroli', patroli));
         if (titik || heat) info.push(_jumlahTeks('kasus berkoordinat', titik || heat));
-        info.push(ringkas ? 'Akses Binmas: hanya posisi, jenis, dan waktu.'
+        info.push(ringkas ? 'Akses ringkas: hanya posisi, jenis, dan waktu.'
             : 'Hanya data yang boleh Anda lihat.');
         _info(ctx, info);
 

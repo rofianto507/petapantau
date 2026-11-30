@@ -28,6 +28,7 @@ from . import destinasi_wisata
 from . import kesiapan_wisata
 from . import wisata_dashboard
 from . import pembinaan
+from . import lapisan_peta
 from . import ai_data
 from . import ai_analisis
 from . import res_config_settings

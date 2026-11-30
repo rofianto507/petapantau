@@ -24,20 +24,12 @@ BATAS_BULAN = 6              # lebih lama dari ini: perlu diulang
 RADIUS_SEKITAR_M = 500
 TOLERANSI_WILAYAH_M = 500    # titik harus berada di/dekat kecamatan yang tercatat pada lokasinya
 MAKS_KATEGORI = 5
-BATAS_TITIK = {'patroli': 3000, 'titik': 3000, 'heat': 20000}    # sama dengan batas di browser
 STATUS_PEMBINAAN = ('BELUM', 'ULANG', 'SUDAH')    # urutan: yang paling perlu didatangi lebih dulu
 
 
 def _int(value):
     try:
         return int(value) or False
-    except (TypeError, ValueError):
-        return False
-
-
-def _tanggal(value):
-    try:
-        return fields.Date.to_date(value) if value else False
     except (TypeError, ValueError):
         return False
 
@@ -283,63 +275,6 @@ class KegiatanPembinaan(models.Model):
             'per_topik': [{'nama': n, 'jumlah': j} for n, j in topik.most_common()],
             'batas_bulan': BATAS_BULAN,
         }
-
-    @api.model
-    def get_lapisan(self, filters=None):
-        """Titik lapisan peta untuk Subdit Binmas, yang tidak berhak membaca data kriminalitas/patroli.
-
-        Hak aksesnya TIDAK ditambah: data dibaca sudo di sini saja dan hanya mengembalikan posisi, jenis
-        kejadian, dan waktu (patroli: posisi dan waktu). Tanpa id, No. LP, korban, uraian, personel,
-        atau catatan. Peran lain memakai hak aksesnya sendiri, jadi metode ini menolaknya.
-        Domain disusun di server; dari pengguna hanya diterima tanggal dan id wilayah/Polres.
-        """
-        self.check_access('read')
-        if not self.env.user.has_group('petapantau.group_subdit_binmas'):
-            raise AccessError('Lapisan ini khusus Subdit Binmas.')
-        filters = filters or {}
-        dari, sampai = _tanggal(filters.get('date_from')), _tanggal(filters.get('date_to'))
-        minta = [nama for nama in BATAS_TITIK if nama in (filters.get('lapisan') or [])]
-        wib = timedelta(hours=7)
-
-        def periode(field):
-            domain = [('latitude', '!=', 0), ('longitude', '!=', 0)]
-            if dari:
-                domain.append((field, '>=', datetime.combine(dari, time()) - wib))
-            if sampai:
-                domain.append((field, '<=', datetime.combine(sampai, time(23, 59, 59)) - wib))
-            return domain
-
-        krim = periode('tanggal_kejadian')
-        if _int(filters.get('polres_id')):
-            krim.append(('polres_id', '=', _int(filters['polres_id'])))
-        for kunci in ('kecamatan_id', 'kabupaten_id'):
-            if _int(filters.get(kunci)):
-                krim.append((kunci, '=', _int(filters[kunci])))
-                break
-        patroli = periode('tanggal')
-        if _int(filters.get('polres_id')):
-            patroli.append(('patroli_id.polres_id', '=', _int(filters['polres_id'])))
-
-        hasil = {}
-        for nama in minta:
-            model, domain, waktu, kolom = ('petapantau.lokasi_patroli', patroli, 'tanggal', []) \
-                if nama == 'patroli' else \
-                ('petapantau.kriminalitas', krim, 'tanggal_kejadian',
-                 ['kategori_id', 'sub_kategori_id'] if nama == 'titik' else [])
-            Model = self.env[model].sudo()
-            rows = Model.search_read(domain, ['latitude', 'longitude', waktu] + kolom,
-                                     limit=BATAS_TITIK[nama], order=waktu + ' desc')
-            records = []
-            for row in rows:
-                item = {'latitude': row['latitude'], 'longitude': row['longitude']}
-                if nama != 'heat':    # heatmap cukup posisi
-                    item[waktu] = fields.Datetime.to_string(row[waktu]) if row[waktu] else False
-                if nama == 'titik':
-                    jenis = row['sub_kategori_id'] or row['kategori_id']
-                    item['jenis'] = jenis[1] if jenis else ''
-                records.append(item)
-            hasil[nama] = {'total': Model.search_count(domain), 'records': records}
-        return hasil
 
     @api.model
     def get_sekitar(self, lokasi_id):

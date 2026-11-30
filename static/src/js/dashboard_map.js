@@ -181,7 +181,6 @@ export class DashboardMap extends Component {
         this.lokasiOverlayControl  = null;
         this.lapisan               = defaultLapisan();    // pilihan lapisan peta pariwisata & pendidikan
         this._lapisanRingkas       = false;
-        this._pamobvitSaja         = false;
 
         this._KATEGORI_MODEL = {
             kriminal: 'petapantau.kategori_kriminal',
@@ -232,9 +231,9 @@ export class DashboardMap extends Component {
                 this.navSecurity.konflik = !!(isAdmin || isIntel || isPolresBase || isPolsek);
                 this.navSecurity.wisata = !!(isAdmin || isPamobvit || isPolresBase || isPolsek || isViewer);
                 this.navSecurity.pendidikan = !!(isAdmin || isBinmas || isPolresBase || isPolsek || isViewer);
-                // Binmas tidak berhak membaca data titik: lapisannya lewat metode khusus yang ringkas
-                this._lapisanRingkas = !!isBinmas && !(isAdmin || isPolresBase || isPolsek || isViewer);
-                this._pamobvitSaja = !!isPamobvit && !(isAdmin || isPolresBase || isPolsek || isViewer);
+                // Binmas & Pamobvit tidak berhak membaca data titik: lapisannya lewat jalur khusus yang ringkas
+                this._lapisanRingkas = !!(isBinmas || isPamobvit)
+                    && !(isAdmin || isPolresBase || isPolsek || isViewer);
                 this._isPolsekUser = !!isPolsek;
                 this._isPolresUser = !!isPolresBase && !isAdmin && !isSubdit;
                 this._isSubditSP   = !!isSubditSP;

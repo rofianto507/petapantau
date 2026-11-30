@@ -216,7 +216,7 @@ class TestPembinaan(TransactionCase):
         palsu = self._lokasi('Titik palsu', self.desa_a, titik=self._titik(self.desa_b))
         self.assertFalse(self.api(self.u_polsek_a).get_sekitar(palsu.id))
 
-    # ── Lapisan peta untuk Binmas ────────────────────────────────────────────
+    # ── Lapisan peta untuk Binmas & Pamobvit ─────────────────────────────────
     def _siapkan_lapisan(self):
         lat, lng = self._titik(self.desa_a)
         kategori = self.env['petapantau.kategori_kriminal'].create({'name': 'Kategori lapisan'})
@@ -236,9 +236,12 @@ class TestPembinaan(TransactionCase):
         filters = {'lapisan': ['patroli', 'titik', 'heat'], 'date_from': '2021-03-01', 'date_to': '2021-03-31'}
         return kasus, filters, (lat, lng)
 
-    def test_lapisan_binmas_hanya_posisi_jenis_waktu(self):
+    def test_lapisan_ringkas_hanya_posisi_jenis_waktu(self):
         kasus, filters, (lat, lng) = self._siapkan_lapisan()
-        hasil = self.api(self.binmas).get_lapisan(filters)
+        pamobvit = new_test_user(self.env, login='uji.p.lapisan',
+                                 groups='base.group_user,petapantau.group_subdit_pamobvit')
+        hasil = self._lapisan(self.binmas).get_lapisan(filters)
+        self.assertEqual(self._lapisan(pamobvit).get_lapisan(filters), hasil)
         self.assertEqual(set(hasil), {'patroli', 'titik', 'heat'})
         self.assertEqual(hasil['titik']['total'], 1)
         self.assertEqual(hasil['titik']['records'], [{
@@ -247,14 +250,18 @@ class TestPembinaan(TransactionCase):
         self.assertEqual(hasil['heat']['records'], [{'latitude': lat, 'longitude': lng}])
         self.assertNotIn('ZZRAHASIA', json.dumps(hasil))
         # hak aksesnya sendiri tidak bertambah
-        self.assertFalse(self.env['petapantau.kriminalitas'].with_user(self.binmas).search([('id', '=', kasus.id)]))
-        self.assertDitolak(lambda: kasus.with_user(self.binmas).read(['no_lp']), AccessError)
-        self.assertDitolak(lambda: self.env['petapantau.lokasi_patroli'].with_user(self.binmas).search([]),
-                           AccessError)
+        for user in (self.binmas, pamobvit):
+            self.assertFalse(self.env['petapantau.kriminalitas'].with_user(user).search([('id', '=', kasus.id)]))
+            self.assertDitolak(lambda: kasus.with_user(user).read(['no_lp']), AccessError)
+            self.assertDitolak(lambda: self.env['petapantau.lokasi_patroli'].with_user(user).search([]),
+                               AccessError)
 
-    def test_lapisan_binmas_filter_dan_peran_lain(self):
+    def _lapisan(self, user):
+        return self.env['petapantau.lapisan_peta'].with_user(user)
+
+    def test_lapisan_ringkas_filter_dan_peran_lain(self):
         _kasus, filters, _titik = self._siapkan_lapisan()
-        api = self.api(self.binmas)
+        api = self._lapisan(self.binmas)
 
         def jumlah(**tambahan):
             return api.get_lapisan(dict(filters, **tambahan))['titik']['total']
@@ -265,8 +272,15 @@ class TestPembinaan(TransactionCase):
         self.assertEqual(jumlah(polres_id="1 OR 1=1", domain=[('id', '>', 0)]), 1)    # isian ngawur diabaikan
         self.assertEqual(api.get_lapisan(dict(filters, lapisan=['patroli', 'lainnya'])).keys(), {'patroli'})
         self.assertEqual(api.get_lapisan({}), {})
-        for user in (self.admin, self.viewer, self.u_polres_a, self.u_polsek_a) + tuple(self.subdit_lain):
-            self.assertDitolak(lambda: self.api(user).get_lapisan(dict(filters)), AccessError)
+        lain = (self.env.ref('base.user_admin') | self.admin | self.viewer | self.u_polres_a | self.u_polsek_a
+                | new_test_user(self.env, login='uji.p.biasa', groups='base.group_user')
+                | new_test_user(self.env, login='uji.p.sp', groups='base.group_user,petapantau.group_subdit_patroli')
+                | self.subdit_lain.filtered(
+                    lambda u: not u.has_group('petapantau.group_subdit_pamobvit')))
+        for user in lain:
+            if user.has_group('petapantau.group_subdit_binmas') or user.has_group('petapantau.group_subdit_pamobvit'):
+                continue    # admin bawaan bisa saja diberi grup subdit di database tertentu
+            self.assertDitolak(lambda: self._lapisan(user).get_lapisan(dict(filters)), AccessError)
 
     # ── Analisis AI (panggilan Gemini selalu ditiru) ─────────────────────────
     def _ai(self, user):
