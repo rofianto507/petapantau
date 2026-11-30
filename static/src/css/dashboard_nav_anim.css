@@ -1,0 +1,53 @@
+/* Animasi perpindahan menu dashboard (pasangan dashboard_nav_anim.js) */
+
+/* ── Penanda yang meluncur di sidebar ── */
+.petapantau-sidebar .petapantau-nav { position: relative; }
+.petapantau-sidebar .petapantau-nav .petapantau-nav-item { z-index: 1; }
+/* menu aktif menerima latarnya seketika, tanpa memudar, saat penanda tiba */
+.petapantau-sidebar .petapantau-nav .petapantau-nav-item.active { transition: color 0.15s; }
+
+.petapantau-nav-ghost {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.1);      /* sama dengan menu aktif */
+    border-left: 4px solid var(--pp-gold, #D4A537);
+    pointer-events: none;
+    z-index: 0;
+}
+/* selama penanda berjalan, menu tujuan belum diberi latar sendiri */
+.petapantau-sidebar .petapantau-nav.pp-nav-moving .petapantau-nav-item.active {
+    background: transparent;
+    border-left-color: transparent;
+}
+
+/* ── Isi dashboard muncul bertahap ── */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes pp-isi-masuk {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes pp-judul-masuk {
+        from { opacity: 0; transform: translateX(-8px); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* "backwards": setelah selesai tidak ada transform yang tertinggal */
+    .petapantau-main-content.pp-enter .petapantau-breadcrumb-box {
+        animation: pp-judul-masuk 0.24s ease-out backwards;
+    }
+    .petapantau-main-content.pp-enter .petapantau-kpi-card {
+        animation: pp-isi-masuk 0.28s ease-out 0.03s backwards;
+    }
+    .petapantau-main-content.pp-enter .petapantau-kpi-card:nth-child(2) { animation-delay: 0.07s; }
+    .petapantau-main-content.pp-enter .petapantau-kpi-card:nth-child(3) { animation-delay: 0.11s; }
+    .petapantau-main-content.pp-enter .petapantau-kpi-card:nth-child(n+4) { animation-delay: 0.14s; }
+
+    .petapantau-main-content.pp-enter .petapantau-chart-row {
+        animation: pp-isi-masuk 0.3s ease-out 0.12s backwards;
+    }
+    .petapantau-main-content.pp-enter .petapantau-chart-row ~ .petapantau-chart-row {
+        animation-delay: 0.17s;
+    }
+}

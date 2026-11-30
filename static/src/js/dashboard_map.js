@@ -15,6 +15,7 @@ import { loadModePatroli, removePatroliLegend } from "./dashboard_layer_patroli"
 import { removeLokasiOverlay } from "./dashboard_overlay_lokasi";
 import { initHeatmap, refreshHeatmap } from "./dashboard_heatmap";
 import { DashboardAiPanel } from "./dashboard_ai_panel";
+import { animateNavSwitch, stopContentEnter } from "./dashboard_nav_anim";
 import { readDashboardState, saveDashboardState, restoreDashboardState } from "./dashboard_state";
 import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
 import { loadModeWisata, removeWisataLayer } from "./dashboard_layer_wisata";
@@ -199,6 +200,7 @@ export class DashboardMap extends Component {
             saveDashboardState(this);
             window.removeEventListener('pagehide', this._onPageHide);
             this._resizeObserver?.disconnect();
+            stopContentEnter(this);
             cancelAnimationFrame(this._resizeFrame);
         });
 
@@ -403,6 +405,7 @@ export class DashboardMap extends Component {
         const mode = item.dataset.mode;
         if (!mode || mode === this.currentMode) return;
 
+        const previous = this.sidebarRef.el.querySelector('.petapantau-nav-item.active');
         this.sidebarRef.el.querySelectorAll('.petapantau-nav-item').forEach(el => {
             el.classList.remove('active');
         });
@@ -410,6 +413,7 @@ export class DashboardMap extends Component {
 
         this._userNavigated = true;
         this.currentMode = mode;
+        animateNavSwitch(this, previous, item);
         this._switchMode(mode);
     }
 
@@ -470,6 +474,7 @@ export class DashboardMap extends Component {
     }
 
     onFilterChange() {
+        stopContentEnter(this);    // mengubah filter tidak memicu animasi
         this._switchMode(this.currentMode);
     }
 
