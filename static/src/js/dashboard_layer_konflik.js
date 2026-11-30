@@ -449,3 +449,6 @@ export async function loadModeKonflik(ctx) {
     _addLegend(ctx);
     await _showProvince(ctx);
 }
+
+// Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)
+export { _openKabupaten as openKonflikKabupaten, _openKecamatan as openKonflikKecamatan };

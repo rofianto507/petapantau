@@ -77,6 +77,7 @@ export async function loadKabupatenLayer(ctx) {
         if (ctx._modeVersion !== ver) return;
         ctx.kabupatenLayerGroup.addLayer(geoLayer);
         ctx._fitBoundsZoomedIn(geoLayer.getBounds());
+        ctx._umumDrill = { kab: null, kec: null };
 
     } catch (error) {
         console.error("Gagal memuat data kabupaten:", error);
@@ -213,6 +214,7 @@ export async function drillDownKecamatan(ctx, kabProps, kabLayer) {
         });
 
         ctx.kecamatanLayerGroup.addLayer(geoLayer);
+        ctx._umumDrill = { kab: kabProps.id, kec: null };
         addBackButton(ctx, 'kabupaten', null, async () => {
             ctx.kecamatanLayerGroup.clearLayers();
             ctx.kecamatanLabelGroup.clearLayers();
@@ -346,6 +348,7 @@ export async function drillDownDesa(ctx, kecProps, kecLayer, kabProps) {
         });
 
         ctx.desaLayerGroup.addLayer(geoLayer);
+        ctx._umumDrill = { kab: kabProps.id, kec: kecProps.id };
         addBackButton(ctx, 'kecamatan', null, async () => {
             ctx.desaLayerGroup.clearLayers();
             ctx.desaLabelGroup.clearLayers();

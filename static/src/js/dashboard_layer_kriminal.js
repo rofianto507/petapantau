@@ -731,3 +731,6 @@ function _addKriminalBackButton(ctx, targetLevel, backCtx) {
     ctx.backButton = new BackControl({ position: 'topleft' });
     ctx.backButton.addTo(ctx.map);
 }
+
+// Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)
+export { _getActiveFilters as getKriminalFilters };

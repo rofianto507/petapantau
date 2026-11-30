@@ -118,6 +118,7 @@ Akses berbasis peran: Admin, Subdit, Subdit Patroli, Polres, Polsek, User, Dashb
             'petapantau/static/src/css/dashboard_ai_panel.css',
             'petapantau/static/src/js/dashboard_ai_panel.js',
             'petapantau/static/src/xml/dashboard_ai_panel.xml',
+            'petapantau/static/src/js/dashboard_state.js',
             'petapantau/static/src/js/dashboard_map.js',
         ],
     },

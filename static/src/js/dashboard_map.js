@@ -15,6 +15,7 @@ import { loadModePatroli, removePatroliLegend } from "./dashboard_layer_patroli"
 import { removeLokasiOverlay } from "./dashboard_overlay_lokasi";
 import { initHeatmap, refreshHeatmap } from "./dashboard_heatmap";
 import { DashboardAiPanel } from "./dashboard_ai_panel";
+import { readDashboardState, saveDashboardState, restoreDashboardState } from "./dashboard_state";
 import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
 import { loadModeWisata, removeWisataLayer } from "./dashboard_layer_wisata";
 import { updateWisataCharts, updateWisataTable, disposeWisataCharts, wisataKpiCards } from "./dashboard_charts_wisata";
@@ -181,7 +182,12 @@ export class DashboardMap extends Component {
             wisata:   'petapantau.jenis_destinasi',
         };
 
+        // Muat ulang halaman tidak memicu unmount, jadi disimpan juga saat halaman ditinggalkan
+        this._onPageHide = () => saveDashboardState(this);
+
         onWillUnmount(() => {
+            saveDashboardState(this);
+            window.removeEventListener('pagehide', this._onPageHide);
             this._resizeObserver?.disconnect();
             cancelAnimationFrame(this._resizeFrame);
         });
@@ -189,6 +195,14 @@ export class DashboardMap extends Component {
         onMounted(async () => {
             this._applySidebarState(false);   // terapkan status sidebar tersimpan sebelum peta dibuat
             this._observeLayout();
+            this._watchScroll();
+            window.addEventListener('pagehide', this._onPageHide);
+            // Posisi sebelum dashboard ditinggalkan (dibaca sebelum ada yang menimpanya)
+            const saved = readDashboardState();
+            if (saved) {
+                this.heatView = saved.heatView;
+                this.lokasiOverlaySelected = new Set(saved.overlay);
+            }
             // Role-based polres filter: cek group dan ambil polres_id via ORM
             try {
                 const [isPolsek, isPolresBase, isAdmin, isSubdit, isSubditSP, isIntel, isPamobvit, isViewer] = await Promise.all([
@@ -223,7 +237,18 @@ export class DashboardMap extends Component {
             await initFilters(this);
             this._initFlatpickr();
             await this._updateFilterVisibility('umum');
-            await this._initMap();
+            const restore = saved && this._isModeAllowed(saved.mode) ? saved : null;
+            await this._initMap(!restore || restore.mode === 'umum');
+            if (restore && !this._userNavigated) {
+                try {
+                    await restoreDashboardState(this, restore);
+                } catch (error) {
+                    console.error('Gagal memulihkan posisi dashboard:', error);
+                }
+                this._stateReady = true;
+                return;
+            }
+            this._stateReady = true;
             // User may have clicked a different menu while map/KPI was loading.
             // If so, _switchMode already handled the new mode — skip umum init.
             if (this.currentMode !== 'umum') return;
@@ -249,7 +274,8 @@ export class DashboardMap extends Component {
             tahun: value(this.filterTahun),
             date_from: this.activeDateFrom || "",
             date_to: this.activeDateTo || "",
-            polres_id: ["kriminal", "patroli"].includes(mode) ? this._polresFilterId : false,
+            polres_id: ["kriminal", "patroli", "wisata"].includes(mode) ? this._polresFilterId : false,
+            agenda_id: mode === "wisata" ? value(this.filterAgenda) : "",
             kategori_id: value(this.filterKategori),
             sub_kategori_id: mode === "kriminal" ? value(this.filterSubKategori) : "",
             jenis_lp: mode === "kriminal" ? value(this.filterJenisLP) : "",
@@ -366,8 +392,30 @@ export class DashboardMap extends Component {
         });
         item.classList.add('active');
 
+        this._userNavigated = true;
         this.currentMode = mode;
         this._switchMode(mode);
+    }
+
+    // Menu yang disembunyikan untuk peran tertentu (pembatasan data tetap di server)
+    _isModeAllowed(mode) {
+        if (!this.sidebarRef.el?.querySelector(`.petapantau-nav-item[data-mode="${mode}"]`)) return false;
+        if (mode === 'konflik') return this.navSecurity.konflik;
+        if (mode === 'wisata') return this.navSecurity.wisata;
+        return !this._hiddenModes().includes(mode);
+    }
+
+    _hiddenModes() {
+        if (this._isSubditSP) return ['bencana', 'lalin', 'lokasi'];
+        if (this._isSubditUser) return ['bencana', 'lalin', 'patroli', 'lokasi'];
+        return [];
+    }
+
+    // Posisi gulir dicatat terus karena elemennya sudah hilang saat halaman benar-benar ditinggalkan
+    _watchScroll() {
+        const scroller = this.sidebarRef.el?.closest('.petapantau-dashboard')
+            ?.querySelector('.petapantau-main-content');
+        scroller?.addEventListener('scroll', () => { this._scrollTop = scroller.scrollTop; }, { passive: true });
     }
 
     _applyNavSecurity() {
@@ -383,9 +431,7 @@ export class DashboardMap extends Component {
         }
 
         // Tentukan mode yang tersembunyi untuk role ini
-        const hideModes = this._isSubditSP
-            ? ['bencana', 'lalin', 'lokasi']
-            : ['bencana', 'lalin', 'patroli', 'lokasi'];
+        const hideModes = this._hiddenModes();
 
         // Jika mode aktif saat ini tersembunyi, pindah ke Peta Kriminalitas
         if (hideModes.includes(this.currentMode)) {
@@ -483,16 +529,17 @@ export class DashboardMap extends Component {
         this._updateSumberDokumenInfo(mode);
         this._updateCharts(mode);
 
+        // Mengembalikan promise pemuatan peta agar pemulihan posisi dapat menunggunya
         switch (mode) {
-            case 'umum':     loadKabupatenLayer(this); break;
-            case 'kriminal': loadModeKriminal(this); break;
-            case 'lalin':    loadModeLalin(this); break;
-            case 'bencana':  loadModeBencana(this); break;
-            case 'lokasi':   loadModeLokasi(this); break;
-            case 'patroli':  loadModePatroli(this); break;
-            case 'konflik':  loadModeKonflik(this); break;
-            case 'wisata':   loadModeWisata(this); break;
-            default:         loadKabupatenLayer(this); break;
+            case 'umum':     return loadKabupatenLayer(this);
+            case 'kriminal': return loadModeKriminal(this);
+            case 'lalin':    return loadModeLalin(this);
+            case 'bencana':  return loadModeBencana(this);
+            case 'lokasi':   return loadModeLokasi(this);
+            case 'patroli':  return loadModePatroli(this);
+            case 'konflik':  return loadModeKonflik(this);
+            case 'wisata':   return loadModeWisata(this);
+            default:         return loadKabupatenLayer(this);
         }
     }
 
@@ -560,9 +607,10 @@ export class DashboardMap extends Component {
             if (this.filterVerifikasi?.el) this.filterVerifikasi.el.value = '';
             if (this.filterPenanganan?.el) this.filterPenanganan.el.value = '';
             if (this.filterAgenda?.el) this.filterAgenda.el.value = '';
-            if (mode === 'wisata') this._populateAgenda();
+            const agenda = mode === 'wisata' ? this._populateAgenda() : null;
             if (showKategori)      await this._populateKategori(mode);
             if (showState)         await this._populateState(mode);
+            await agenda;
         }
     }
 
@@ -997,7 +1045,14 @@ export class DashboardMap extends Component {
     // ─────────────────────────────────────────────
     // ECHARTS — lihat dashboard_charts_kriminal.js
     // ─────────────────────────────────────────────
-    async _updateCharts(mode) {
+    _updateCharts(mode) {
+        const rendering = this._renderCharts(mode);
+        // Gabungan semua pemuatan grafik/tabel yang masih berjalan
+        this._chartsDone = Promise.allSettled([this._chartsDone, rendering]).then(() => {});
+        return rendering;
+    }
+
+    async _renderCharts(mode) {
         // Dipanggil di setiap perubahan mode, filter, dan drill-down: heatmap ikut diselaraskan
         refreshHeatmap(this);
         this.aiBus.trigger("context-changed");
@@ -1031,7 +1086,7 @@ export class DashboardMap extends Component {
     // ─────────────────────────────────────────────
     // MAP INIT & LAYER GROUPS
     // ─────────────────────────────────────────────
-    async _initMap() {
+    async _initMap(loadUmum = true) {
         const el = this.mapRef.el;
         if (!el) return;
 
@@ -1123,7 +1178,7 @@ export class DashboardMap extends Component {
         // Tidak ditunggu: peta wilayah tidak perlu tertahan oleh pemuatan library heatmap
         initHeatmap(this).then(() => refreshHeatmap(this));
 
-        await loadKabupatenLayer(this);
+        if (loadUmum) await loadKabupatenLayer(this);
     }
 
     _clearAllLayers() {

@@ -1,6 +1,7 @@
 """Tes hak akses dan aturan data Pariwisata (tidak bergantung pada data demo)."""
 import json
 from datetime import timedelta
+from unittest.mock import patch
 
 from shapely.geometry import Point, box, mapping, shape
 
@@ -121,6 +122,79 @@ class TestPariwisata(TransactionCase):
             self.assertTrue(bidang.contains(Point(form.longitude, form.latitude)))
         data = form.record.sudo()
         self.assertTrue(bidang.contains(Point(data.longitude, data.latitude)))
+
+    # ── Analisis AI mode Pariwisata (panggilan Gemini selalu ditiru) ─────────
+    def _siapkan_ai(self):
+        milik_polsek, milik_sleman = self._dua_destinasi()
+        milik_polsek.sudo().write({
+            'name': 'ZZRAHASIA Kawasan Satu', 'waktu_ramai': 'ZZRAHASIA ramai', 'akses_masuk': 'ZZRAHASIA akses',
+            'pos_pengamanan': 'ZZRAHASIA pos', 'keterangan': 'ZZRAHASIA ket'})
+        milik_sleman.sudo().write({'name': 'ZZRAHASIA Kawasan Dua'})
+        agenda = self._agenda(name='ZZRAHASIA agenda', keterangan='ZZRAHASIA agenda ket')
+        agenda.tambah_destinasi((milik_polsek | milik_sleman).ids)
+        lembar = self.env['petapantau.kesiapan_wisata'].search([('destinasi_id', '=', milik_polsek.id)])
+        lembar.sudo().write({'catatan': 'ZZRAHASIA lembar'})
+        lembar.item_ids[:1].sudo().write({'status': 'PROSES', 'jumlah': 98765, 'catatan': 'ZZRAHASIA butir'})
+        self.env['petapantau.lokasi_penting'].search([]).sudo().write({'nama_lokasi': 'ZZRAHASIA lokasi'})
+        self.env.flush_all()
+        return milik_polsek, milik_sleman, agenda
+
+    def _ai(self, user):
+        return self.env['petapantau.ai_analisis'].with_user(user)
+
+    def test_ai_wisata_tidak_mengirim_teks_isian(self):
+        milik_polsek, milik_sleman, agenda = self._siapkan_ai()
+        konteks = {'mode': 'wisata', 'filters': {'agenda_id': str(agenda.id)}}
+        for user in (self.pamobvit, self.viewer, self.u_polsek_a):
+            hasil = self._ai(user).pratinjau(konteks)
+            for terlarang in ('ZZRAHASIA', '98765', str(self.titik_a[0]), str(self.titik_a[1])):
+                self.assertNotIn(terlarang, hasil['data'], (user.login, terlarang))
+        data = json.loads(self._ai(self.pamobvit).pratinjau(konteks)['data'])
+        self.assertEqual(data['peta'], 'Peta Pariwisata')
+        self.assertTrue(data['daftar_periksa'])
+        self.assertEqual([d['kode'] for d in data['rincian_destinasi']][:2], ['DTW-01', 'DTW-02'])
+        # satwil hanya merekap destinasi yang boleh dibacanya
+        satwil = json.loads(self._ai(self.u_polsek_a).pratinjau(konteks)['data'])
+        self.assertEqual(satwil['total_destinasi'],
+                         len(self.api(self.u_polsek_a).get_dashboard_data({'agenda_id': agenda.id})['items']))
+        self.assertLess(satwil['total_destinasi'], data['total_destinasi'])
+        for user in self.subdit_lain:
+            self.assertDitolak(lambda: self._ai(user).pratinjau(konteks), AccessError)
+
+    def test_ai_wisata_mengembalikan_nama_destinasi(self):
+        milik_polsek, _lain, agenda = self._siapkan_ai()
+        self.env['ir.config_parameter'].sudo().set_param('petapantau.gemini_api_key', 'kunci-uji')
+        jawaban = {'judul': 'Kesiapan DTW-01', 'status': 'perlu_perhatian', 'alasan_status': 'a',
+                   'ringkasan': 'dtw 01 belum siap; DTW-999 tidak dikenal', 'temuan': [],
+                   'wilayah_prioritas': [{'wilayah': 'DTW-01', 'alasan': 'x'}], 'rekomendasi': []}
+
+        class Respons:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {'candidates': [{'content': {'parts': [{'text': json.dumps(jawaban)}]}}]}
+
+        konteks = {'mode': 'wisata', 'filters': {'agenda_id': agenda.id}}
+        dikirim = json.loads(self._ai(self.u_polsek_a).pratinjau(konteks)['data'])
+        with patch('odoo.addons.petapantau.models.ai_analisis.requests.post', return_value=Respons()) as post:
+            hasil = self._ai(self.u_polsek_a).analisis(konteks)
+        kiriman = json.dumps(post.call_args.kwargs['json'])
+        self.assertNotIn('ZZRAHASIA', kiriman)
+        self.assertIn('DTW-01', kiriman)
+        record = self.env['petapantau.ai_analisis'].browse(hasil['id'])
+        isi = json.loads(record.hasil_json)
+        self.assertEqual(record.mode, 'wisata')
+        self.assertIn('ZZRAHASIA agenda', record.cakupan)
+        self.assertNotIn('ZZRAHASIA', record.data_json)
+        nama = isi['wilayah_prioritas'][0]['wilayah']
+        self.assertTrue(nama.startswith('ZZRAHASIA Kawasan'), nama)
+        self.assertIn(nama, record.judul)
+        self.assertEqual(isi['ringkasan'], '%s belum siap; DTW-999 tidak dikenal' % nama)
+        self.assertEqual(dikirim['total_destinasi'], len(dikirim['rincian_destinasi']))
+
+    def test_ai_wisata_tanpa_destinasi_ditolak(self):
+        self.assertDitolak(lambda: self._ai(self.u_polres_kosong).pratinjau({'mode': 'wisata'}), UserError)
 
     # ── Menggeser titik utama dari form destinasi ────────────────────────────
     def _titik_desa_lain(self):

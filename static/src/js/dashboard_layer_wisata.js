@@ -377,3 +377,6 @@ export async function loadModeWisata(ctx) {
     _addLegend(ctx);
     await _showProvince(ctx);
 }
+
+// Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)
+export { _openKabupaten as openWisataKabupaten, _openKecamatan as openWisataKecamatan };

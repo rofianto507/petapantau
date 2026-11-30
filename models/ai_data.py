@@ -5,6 +5,10 @@ ATURAN PRIVASI (data ini dikirim ke layanan di luar server):
   * TIDAK PERNAH nama orang, No. LP, alamat, koordinat, geometri, judul, atau teks bebas apa pun;
   * selalu memakai env pengguna (tanpa sudo) sehingga hak akses dan record rule tetap berlaku.
 Tambahan field apa pun di sini harus lolos aturan di atas.
+
+Pariwisata: nama destinasi adalah teks isian, jadi dikirim sebagai kode (DTW-01). Daftar padanannya
+tetap di server dan dipakai untuk mengembalikan nama pada jawaban. Rekap "kejadian di sekitar" berasal
+dari data dashboard Pariwisata (hanya angka, untuk destinasi yang boleh dibaca pengguna).
 """
 from collections import Counter
 from datetime import datetime, time, timedelta
@@ -15,6 +19,13 @@ from odoo.exceptions import AccessError, UserError
 WIB = timedelta(hours=7)
 MAKS_BARIS = 15          # jumlah baris teratas per rincian
 MAKS_DATA_WAKTU = 50000  # batas data untuk rincian bulan & jam
+MAKS_DESTINASI = 40      # rincian per destinasi (yang paling perlu perhatian didahulukan)
+
+KESIAPAN_LABEL = {
+    'BELUM': 'Belum Disusun', 'SEBAGIAN': 'Sebagian', 'SIAP': 'Siap',
+    'TIDAK_TERLIBAT': 'Tidak Terlibat', 'TANPA_AGENDA': 'Tanpa Agenda',
+}
+KESIAPAN_URUTAN = list(KESIAPAN_LABEL)
 
 MODE_LABEL = {
     'umum': 'Peta Umum',
@@ -24,6 +35,7 @@ MODE_LABEL = {
     'patroli': 'Peta Patroli',
     'lokasi': 'Lokasi Penting',
     'konflik': 'Peta Potensi Konflik',
+    'wisata': 'Peta Pariwisata',
 }
 
 
@@ -65,6 +77,7 @@ class AiData(models.AbstractModel):
             'status': str(mentah.get('status') or '')[:20],
             'verifikasi': str(mentah.get('verifikasi') or '')[:20],
             'penanganan': str(mentah.get('penanganan') or '')[:20],
+            'agenda_id': _integer(mentah.get('agenda_id')),
         }
 
     def _nama(self, model, record_id):
@@ -132,8 +145,6 @@ class AiData(models.AbstractModel):
     @api.model
     def kumpulkan(self, konteks):
         """Mengembalikan (konteks bersih, label cakupan, data rekap)."""
-        if (konteks or {}).get('mode') == 'wisata':
-            raise UserError('Analisis AI belum tersedia untuk peta Pariwisata.')
         k = self._bersihkan_konteks(konteks)
         mode = k['mode']
         wilayah = 'D.I. Yogyakarta'
@@ -143,7 +154,7 @@ class AiData(models.AbstractModel):
             wilayah = self._nama('petapantau.kabupaten', k['kabupaten_id'])
 
         data = getattr(self, '_data_%s' % mode)(k)
-        label = '%s - %s' % (MODE_LABEL[mode], wilayah)
+        label = ' - '.join(filter(None, [MODE_LABEL[mode], wilayah, k.get('label_tambahan')]))
         periode = []
         if k['tahun'] and mode in ('kriminal', 'bencana', 'lalin'):
             periode.append('tahun %s' % k['tahun'])
@@ -288,6 +299,117 @@ class AiData(models.AbstractModel):
             except AccessError:
                 continue
         return hasil
+
+    def _data_wisata(self, k):
+        """Rekap pengamanan pariwisata. Nama destinasi diganti kode; nama agenda, catatan, jumlah
+        isian, waktu ramai, pos pengamanan, nama fasilitas, dan posisi tidak pernah ikut."""
+        dashboard = self.env['petapantau.destinasi_wisata'].get_dashboard_data({
+            'agenda_id': k['agenda_id'], 'jenis_id': k['kategori_id'], 'polres_id': k['polres_id'],
+            'kesiapan': k['status'] if k['status'] in KESIAPAN_LABEL else '',
+            'date_from': k['date_from'], 'date_to': k['date_to'],
+        })
+        items = dashboard['items']
+        for kunci in ('kecamatan_id', 'kabupaten_id'):
+            if k[kunci]:
+                items = [i for i in items if any(w[kunci] == k[kunci] for w in i['wilayah'])]
+                break
+        if not items:
+            raise UserError('Tidak ada destinasi wisata pada filter dan wilayah ini untuk dianalisis.')
+
+        def kejadian(item):
+            return len(item['kejadian_ref'])
+
+        items = sorted(items, key=lambda i: (KESIAPAN_URUTAN.index(i['status']), i['progres'], -kejadian(i),
+                                             i['code']))
+        # Kode hanya berlaku untuk satu kiriman; padanannya tidak ikut dikirim
+        alias = {'DTW-%02d' % nomor: item for nomor, item in enumerate(items, 1)}
+        k['alias'] = {kode: item['name'] for kode, item in alias.items()}
+
+        agenda = dashboard['agenda']
+        data_agenda = 'Belum ada agenda pengamanan.'
+        if agenda:
+            record = self.env['petapantau.agenda_wisata'].browse(agenda['id'])
+            k['label_tambahan'] = record.name    # hanya untuk judul riwayat di server
+            today = fields.Date.context_today(self)
+            data_agenda = {
+                'jenis': dict(record._fields['jenis']._description_selection(self.env))[record.jenis],
+                'mulai': agenda['mulai'], 'selesai': agenda['selesai'],
+                'hari_menuju_mulai': (record.tanggal_mulai - today).days,
+                'pelaksanaan': dict(record._fields['waktu']._description_selection(self.env))[record.waktu],
+            }
+
+        # Daftar periksa dibaca dengan hak akses pengguna
+        Butir = self.env['petapantau.kesiapan_item']
+        butir = Butir.search([('kesiapan_id', 'in', [i['kesiapan_id'] for i in items if i['kesiapan_id']])])
+        label_butir = dict(Butir._fields['status']._description_selection(self.env))
+        per_butir, belum_per_lembar = {}, {}
+        for baris in butir:
+            per_butir.setdefault(baris.name, Counter())[label_butir[baris.status]] += 1
+            if baris.status in ('BELUM', 'PROSES'):
+                belum_per_lembar.setdefault(baris.kesiapan_id.id, []).append(baris.name)
+
+        def per(kunci):
+            hitung = Counter(i[kunci] for i in items)
+            return [{'nama': n, 'jumlah': j} for n, j in hitung.most_common(MAKS_BARIS)]
+
+        id_key, name_key, tingkat_wilayah = ('desa_id', 'desa', 'desa/kelurahan') if k['kecamatan_id'] else \
+            ('kecamatan_id', 'kecamatan', 'kecamatan') if k['kabupaten_id'] else \
+            ('kabupaten_id', 'kabupaten', 'kabupaten/kota')
+        wilayah = {}
+        for item in items:
+            for _id, nama in {(w[id_key], w[name_key]) for w in item['wilayah']
+                              if (not k['kabupaten_id'] or w['kabupaten_id'] == k['kabupaten_id'])
+                              and (not k['kecamatan_id'] or w['kecamatan_id'] == k['kecamatan_id'])}:
+                row = wilayah.setdefault(_id, {'nama': nama, 'jumlah': 0, 'per_kesiapan': Counter()})
+                row['jumlah'] += 1
+                row['per_kesiapan'][KESIAPAN_LABEL[item['status']]] += 1
+
+        def rincian(kode, item):
+            hasil = {
+                'kode': kode, 'jenis': item['jenis'], 'penanggung_jawab': item['penanggung_jawab'],
+                'wilayah': item['wilayah_ringkas'], 'kesiapan': KESIAPAN_LABEL[item['status']],
+            }
+            if item['kesiapan_id']:
+                hasil.update(butir_selesai=item['butir_selesai'],
+                             butir_belum_selesai=belum_per_lembar.get(item['kesiapan_id'], []))
+            rekap = item['rekap']
+            if rekap:
+                krim = rekap['kriminalitas']
+                padat = max(krim['jam'], key=lambda j: j['jumlah'])
+                hasil['sekitar'] = {
+                    'radius_meter': item['radius_m'],
+                    'kriminalitas': krim['jumlah'], 'kategori_kriminalitas': krim['kategori'],
+                    'jam_kriminalitas_terbanyak_wib': padat['jam'] if krim['jumlah'] else '-',
+                    'kecelakaan_lalu_lintas': rekap['lalu_lintas']['jumlah'],
+                    'kategori_lalu_lintas': rekap['lalu_lintas']['kategori'],
+                    'bencana': rekap['bencana']['jumlah'], 'kategori_bencana': rekap['bencana']['kategori'],
+                    'titik_patroli': rekap['patroli']['titik'],
+                    'patroli_terakhir': rekap['patroli']['terakhir'] or 'tidak ada pada periode ini',
+                    # hanya jarak; nama fasilitas berasal dari isian Lokasi Penting
+                    'jarak_meter_polisi_terdekat': rekap['fasilitas'].get('polisi', {}).get('jarak_m'),
+                    'jarak_meter_rumah_sakit_terdekat': rekap['fasilitas'].get('rumah_sakit', {}).get('jarak_m'),
+                }
+            return hasil
+
+        periode = dashboard['periode']
+        return {
+            'periode': 'kejadian dan patroli di sekitar destinasi %s s/d %s' % (periode['dari'], periode['sampai']),
+            'petunjuk_data': 'Kesiapan adalah kelengkapan persiapan pengamanan, bukan tingkat kerawanan. '
+                             'Kejadian di sekitar hanya berdasarkan jarak dan belum tentu terkait wisata.',
+            'agenda': data_agenda,
+            'total_destinasi': len(items),
+            'per_kesiapan': [{'nama': KESIAPAN_LABEL[n], 'jumlah': j}
+                             for n, j in Counter(i['status'] for i in items).most_common()],
+            'per_jenis_destinasi': per('jenis'),
+            'per_penanggung_jawab': per('penanggung_jawab'),
+            'tingkat_wilayah': tingkat_wilayah,
+            'per_wilayah': [{**row, 'per_kesiapan': dict(row['per_kesiapan'])} for row in
+                            sorted(wilayah.values(), key=lambda r: -r['jumlah'])[:MAKS_BARIS]],
+            'daftar_periksa': [{'butir': nama, 'per_status': dict(hitung)} for nama, hitung in per_butir.items()],
+            'total_kejadian_unik_di_sekitar': len({ref for i in items for ref in i['kejadian_ref']}),
+            'rincian_destinasi': [rincian(kode, item) for kode, item in list(alias.items())[:MAKS_DESTINASI]],
+            'jumlah_destinasi_tanpa_rincian': max(len(items) - MAKS_DESTINASI, 0),
+        }
 
     def _data_konflik(self, k):
         """Rekap potensi konflik. Judul, uraian, pemicu, sumber, kode, dan area tidak pernah dibaca ke hasil."""
