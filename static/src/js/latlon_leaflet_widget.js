@@ -8,10 +8,15 @@ import { Component, onWillUnmount, useRef, useEffect } from "@odoo/owl";
 
 export class LatLongMapPicker extends Component {
     static template = "petapantau.LatLongMapPicker";
-    static props = { ...standardFieldProps };
+    static props = {
+        ...standardFieldProps,
+        latField: { type: String, optional: true },
+        lngField: { type: String, optional: true },
+    };
 
     setup() {
         this.mapContainer = useRef("mapDiv");
+        this.areaLayer    = null;
         this.map          = null;
         this.marker       = null;
         this.lokasiMarker = null;
@@ -20,8 +25,8 @@ export class LatLongMapPicker extends Component {
         this._dragging    = false;
 
         const fields = this.props.record.fields || {};
-        this.latField  = 'latitude' in fields ? 'latitude' : 'lat';
-        this.lngField  = 'longitude' in fields ? 'longitude' : 'lng';
+        this.latField  = this.props.latField || ('latitude' in fields ? 'latitude' : 'lat');
+        this.lngField  = this.props.lngField || ('longitude' in fields ? 'longitude' : 'lng');
         this.hasLokasi = 'lokasi_lat' in fields && 'lokasi_lng' in fields;
 
         // Marker warna pakai SVG — tidak butuh icon default Leaflet
@@ -33,6 +38,12 @@ export class LatLongMapPicker extends Component {
                 this.props.record.data[this.lngField],
                 this.props.readonly,
             ]
+        );
+
+        // Garis area (bila record punya area) sebagai acuan; harus setelah peta dibuat
+        useEffect(
+            () => this._updateAreaOutline(),
+            () => [this.props.record.data.area_geojson]
         );
 
         if (this.hasLokasi) {
@@ -196,6 +207,31 @@ export class LatLongMapPicker extends Component {
         this._syncInfoCard();
     }
 
+    // ── Garis area sebagai acuan (tidak menghalangi klik pada peta) ──────────
+    _updateAreaOutline() {
+        if (!this.map || !window.L) return;
+        if (this.areaLayer) { this.areaLayer.remove(); this.areaLayer = null; }
+        const value = this.props.record.data.area_geojson;
+        if (!value) return;
+        try {
+            this.areaLayer = L.geoJSON(JSON.parse(value), {
+                interactive: false,
+                style: { color: '#8A6410', weight: 2.5, fillColor: '#D4A537', fillOpacity: 0.2 },
+            }).addTo(this.map);
+        } catch (error) {
+            console.warn('Garis area tidak dapat digambar', error);
+        }
+    }
+
+    // Tampilkan area beserta pin; dipanggil setelah ukuran peta diketahui
+    _fitAreaDanPin() {
+        if (!this.areaLayer) return;
+        const bounds = this.areaLayer.getBounds().extend(this.marker.getLatLng());
+        const adaPin = this.props.record.data[this.latField] && this.props.record.data[this.lngField];
+        this.map.fitBounds(adaPin ? bounds : this.areaLayer.getBounds(),
+                           { padding: [30, 30], maxZoom: 15, animate: false });
+    }
+
     // ── Init / update peta + marker utama ────────────────────────────────────
     renderOrUpdateMap() {
         if (!this.mapContainer.el || !window.L) return;
@@ -236,6 +272,7 @@ export class LatLongMapPicker extends Component {
             setTimeout(() => {
                 if (!this.map) return;
                 this.map.invalidateSize();
+                this._fitAreaDanPin();
                 if (this.hasLokasi) {
                     this._updateLokasiMarker();
                     this._updateDistanceLine();
@@ -253,8 +290,8 @@ export class LatLongMapPicker extends Component {
 
     updateCoordinates(pos) {
         this.props.record.update({
-            [this.latField]: pos.lat,
-            [this.lngField]: pos.lng,
+            [this.latField]: Number(pos.lat.toFixed(6)),
+            [this.lngField]: Number(pos.lng.toFixed(6)),
         });
     }
 }
@@ -263,4 +300,5 @@ registry.category("fields").add("latlong_map_picker", {
     component: LatLongMapPicker,
     displayName: "Map Picker",
     supportedTypes: ["float"],
+    extractProps: ({ options }) => ({ latField: options.lat_field, lngField: options.lng_field }),
 });

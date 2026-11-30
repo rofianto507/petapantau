@@ -24,6 +24,7 @@ RADIUS_MAKS_SATWIL = 2000
 JANGKAUAN_LUAR_WILKUM_M = 2000
 FIELDS_LOKASI = {'area_geojson', 'latitude', 'longitude', 'lokasi_utama_id', 'radius_m'}
 FIELDS_PJ = {'level_pj', 'pj_polres_id', 'pj_polsek_id'}
+FIELDS_TITIK = ('titik_lat', 'titik_lng')    # diteruskan ke Lokasi Penting titik utama
 
 
 def titik_wakil_area(area_geojson):
@@ -72,6 +73,13 @@ class DestinasiWisata(models.Model):
     lokasi_lain_ids = fields.Many2many('petapantau.lokasi_penting', 'petapantau_destinasi_lokasi_rel',
                                        'destinasi_id', 'lokasi_id', string='Titik Lain', copy=False)
     semua_kategori_lokasi = fields.Boolean('Tampilkan semua kategori lokasi', store=False)
+
+    # Posisi titik utama yang dapat digeser dari form destinasi; perubahan disimpan ke Lokasi Penting
+    titik_lat = fields.Float('Latitude Titik Utama', digits=(10, 6), compute='_compute_titik_utama',
+                             readonly=False)
+    titik_lng = fields.Float('Longitude Titik Utama', digits=(10, 6), compute='_compute_titik_utama',
+                             readonly=False)
+    titik_bisa_diubah = fields.Boolean(compute='_compute_titik_bisa_diubah')
 
     # ── Lokasi ───────────────────────────────────────────────────────────────
     latitude = fields.Float('Latitude', digits=(10, 6), tracking=True, aggregator=False)
@@ -214,6 +222,60 @@ class DestinasiWisata(models.Model):
             sumber = rec.lokasi_utama_id.sudo() if rec.lokasi_utama_id else rec
             rec.posisi_lat = sumber.latitude
             rec.posisi_lng = sumber.longitude
+
+    @api.depends('lokasi_utama_id', 'lokasi_utama_id.latitude', 'lokasi_utama_id.longitude')
+    def _compute_titik_utama(self):
+        for rec in self:
+            lokasi = rec.lokasi_utama_id.sudo()
+            rec.titik_lat = lokasi.latitude
+            rec.titik_lng = lokasi.longitude
+
+    @api.depends('lokasi_utama_id')
+    @api.depends_context('uid')
+    def _compute_titik_bisa_diubah(self):
+        # Mengikuti hak akses Lokasi Penting milik pengguna sendiri (tanpa sudo)
+        Lokasi = self.env['petapantau.lokasi_penting']
+        for rec in self:
+            lokasi_id = rec.lokasi_utama_id._origin.id
+            rec.titik_bisa_diubah = bool(lokasi_id) and Lokasi.browse(lokasi_id).has_access('write')
+
+    def _ubah_titik_utama(self, titik):
+        """Pindahkan titik Lokasi Penting yang menjadi titik utama, beserta desa/kecamatan/kabupatennya.
+
+        Seluruhnya memakai hak akses pengguna. Nilai yang tidak berubah diabaikan, karena form juga
+        mengirim titik saat pengguna hanya mengganti pilihan titik utama.
+        """
+        self.ensure_one()
+        lokasi_id = self.sudo().lokasi_utama_id.id
+        if not lokasi_id:
+            return
+        lokasi = self.env['petapantau.lokasi_penting'].browse(lokasi_id)
+        lama = (lokasi.sudo().latitude, lokasi.sudo().longitude)
+        baru = (round(titik.get('titik_lat', lama[0]), 6), round(titik.get('titik_lng', lama[1]), 6))
+        if all(abs(a - b) < 1e-6 for a, b in zip(lama, baru)):
+            return
+        if not lokasi.has_access('write'):
+            raise AccessError('Anda tidak berhak mengubah titik Lokasi Penting ini. '
+                              'Minta Admin atau satuan pemilik lokasinya.')
+        try:
+            rows = self._detect_lokasi(False, *baru)[0]
+        except AreaError as error:
+            raise ValidationError(str(error)) from error
+        lokasi.write({
+            'latitude': baru[0], 'longitude': baru[1], 'kabupaten_id': rows[0]['kabupaten_id'],
+            'kecamatan_id': rows[0]['kecamatan_id'], 'desa_id': rows[0]['desa_id'],
+        })
+        # Record rule diperiksa terhadap data lama; periksa ulang agar tidak bisa dipindah ke luar wilayah
+        lokasi.flush_recordset()
+        if not lokasi.has_access('write'):
+            raise AccessError('Titik tidak boleh dipindahkan ke luar wilayah hukum Anda.')
+        if not self.sudo().area_geojson:
+            self._sync_wilayah()    # bentuk titik: wilkum penanggung jawab tetap diperiksa
+        self.sudo()._message_log(
+            body=Markup('Titik Lokasi Penting <strong>%s</strong> dipindahkan: %s, %s &#8594; %s, %s') % (
+                lokasi.sudo().nama_lokasi, '%.6f' % lama[0], '%.6f' % lama[1],
+                '%.6f' % baru[0], '%.6f' % baru[1]),
+            author_id=self.env.user.partner_id.id)
 
     @api.depends('area_geojson')
     def _compute_bentuk(self):
@@ -376,6 +438,8 @@ class DestinasiWisata(models.Model):
     # ── Create / write / delete ──────────────────────────────────────────────
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = [dict(vals) for vals in vals_list]
+        titik_list = [{k: vals.pop(k) for k in FIELDS_TITIK if k in vals} for vals in vals_list]
         for vals in vals_list:
             level = vals.get('level_pj') or self.default_get(['level_pj']).get('level_pj')
             self._normalize_pj(vals, level)
@@ -386,6 +450,9 @@ class DestinasiWisata(models.Model):
         records._check_wewenang_pj()
         records._check_akses_lokasi({})
         records._sync_wilayah()
+        for record, titik in zip(records, titik_list):
+            if titik:
+                record._ubah_titik_utama(titik)
         return records
 
     def write(self, vals):
@@ -393,6 +460,10 @@ class DestinasiWisata(models.Model):
         if {'lokasi_utama_id', 'lokasi_lain_ids'} & vals.keys():
             sebelum = {rec.id: rec._lokasi_terpilih() for rec in self}
         vals = dict(vals)
+        titik = {k: vals.pop(k) for k in FIELDS_TITIK if k in vals}
+        if titik:
+            self.ensure_one()
+            self.check_access('write')    # vals bisa menjadi kosong sehingga tidak diperiksa Odoo
         if 'level_pj' in vals:
             self._normalize_pj(vals, vals['level_pj'])
         result = super().write(vals)
@@ -405,6 +476,8 @@ class DestinasiWisata(models.Model):
             self._check_akses_lokasi(sebelum)
         if (FIELDS_LOKASI | FIELDS_PJ) & vals.keys():
             self._sync_wilayah()
+        if titik:
+            self._ubah_titik_utama(titik)
         return result
 
     @api.ondelete(at_uninstall=False)

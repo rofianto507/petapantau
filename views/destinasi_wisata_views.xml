@@ -95,10 +95,24 @@
                         </p>
                         <notebook>
                             <page string="Titik" name="titik">
-                                <div class="alert alert-info" role="alert" invisible="not lokasi_utama_id">
-                                    Posisi titik mengikuti data Lokasi Penting yang dipilih sebagai titik utama.
-                                    <field name="posisi_lat" class="oe_inline" readonly="1"/>,
-                                    <field name="posisi_lng" class="oe_inline" readonly="1"/>
+                                <field name="titik_bisa_diubah" invisible="1"/>
+                                <div invisible="not lokasi_utama_id">
+                                    <div class="alert alert-info" role="alert" invisible="not titik_bisa_diubah">
+                                        Titik ini milik data Lokasi Penting yang dipilih sebagai titik utama.
+                                        Klik peta atau geser pin untuk memindahkannya. Saat disimpan, data Lokasi
+                                        Penting ikut berubah, termasuk desa dan kecamatannya.
+                                    </div>
+                                    <div class="alert alert-warning" role="alert" invisible="titik_bisa_diubah">
+                                        Posisi mengikuti data Lokasi Penting yang dipilih sebagai titik utama.
+                                        Akun Anda tidak berhak mengubahnya; minta Admin atau satuan pemilik lokasi.
+                                    </div>
+                                    <field name="titik_lat" widget="latlong_map_picker" nolabel="1"
+                                           readonly="not titik_bisa_diubah" class="latlong-mappicker-wrapper"
+                                           options="{'lat_field': 'titik_lat', 'lng_field': 'titik_lng'}"/>
+                                    <group>
+                                        <field name="titik_lat" readonly="not titik_bisa_diubah"/>
+                                        <field name="titik_lng" readonly="not titik_bisa_diubah"/>
+                                    </group>
                                 </div>
                                 <div class="alert alert-info" role="alert"
                                      invisible="lokasi_utama_id or not area_geojson">

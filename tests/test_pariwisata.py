@@ -122,6 +122,58 @@ class TestPariwisata(TransactionCase):
         data = form.record.sudo()
         self.assertTrue(bidang.contains(Point(data.longitude, data.latitude)))
 
+    # ── Menggeser titik utama dari form destinasi ────────────────────────────
+    def _titik_desa_lain(self):
+        """Desa lain yang masih di wilkum polsek A, beserta titik di dalamnya."""
+        desa = self.env['petapantau.desa'].search(
+            [('kecamatan_id.polsek_id', '=', self.polsek_a.id), ('id', '!=', self.desa_a.id)],
+            order='code', limit=1)
+        point = shape(json.loads(desa.geometry)).representative_point()
+        return desa, (round(point.y, 6), round(point.x, 6))
+
+    def _posisi(self, lokasi):
+        data = lokasi.sudo()
+        return (round(data.latitude, 6), round(data.longitude, 6))
+
+    def test_geser_titik_utama_mengubah_lokasi_penting(self):
+        dest = self.api(self.u_polsek_a).create(self.vals(lokasi_utama_id=self.lok_a.id))
+        desa, titik = self._titik_desa_lain()
+        self.assertTrue(dest.titik_bisa_diubah)
+        with Form(dest) as form:
+            form.titik_lat, form.titik_lng = titik
+        self.env.flush_all()
+        self.assertEqual(self._posisi(self.lok_a), titik)
+        self.assertEqual(self.lok_a.sudo().desa_id, desa)
+        self.assertEqual((round(dest.posisi_lat, 6), round(dest.posisi_lng, 6)), titik)
+        self.assertEqual(dest.sudo().wilayah_ids.desa_id, desa)
+        self.assertIn('dipindahkan', ''.join(dest.sudo().message_ids.mapped('body')))
+
+    def test_geser_titik_dibatasi_wilayah_dan_hak_akses(self):
+        dest = self.api(self.u_polsek_a).create(self.vals(lokasi_utama_id=self.lok_a.id))
+        luar = {'titik_lat': self.titik_b[0], 'titik_lng': self.titik_b[1]}
+        self.assertDitolak(lambda: dest.write(luar), AccessError)
+        self.assertDitolak(lambda: dest.write({'titik_lat': -6.2, 'titik_lng': 106.8}), ValidationError)
+        self.assertDitolak(lambda: dest.write({'titik_lat': 0, 'titik_lng': 0}), ValidationError)
+        _desa, titik = self._titik_desa_lain()
+        dalam = {'titik_lat': titik[0], 'titik_lng': titik[1]}
+        for user in (self.pamobvit, self.viewer, self.u_polres_b):
+            self.assertDitolak(lambda: dest.with_user(user).write(dict(dalam)), AccessError)
+        self.assertEqual(self._posisi(self.lok_a), self.titik_a)
+        self.assertFalse(dest.with_user(self.pamobvit).titik_bisa_diubah)
+        # Pamobvit tetap dapat menyimpan form selama titiknya tidak diubah
+        dest.with_user(self.pamobvit).write({
+            'name': 'Nama baru', 'titik_lat': self.titik_a[0], 'titik_lng': self.titik_a[1]})
+        self.assertEqual(dest.sudo().name, 'Nama baru')
+        dest.with_user(self.admin).write(dict(luar))
+        self.assertEqual(self._posisi(self.lok_a), self.titik_b)
+
+    def test_ganti_titik_utama_tidak_memindahkan_lokasi(self):
+        dest = self.api(self.u_polsek_a).create(self.vals(lokasi_utama_id=self.lok_a.id))
+        with Form(dest) as form:
+            form.lokasi_utama_id = self.lok_a2.with_user(self.u_polsek_a)
+        self.assertEqual(self._posisi(self.lok_a), self.titik_a)
+        self.assertEqual(self._posisi(self.lok_a2), self.titik_a)
+
     def test_lokasi_wajib_dan_dalam_diy(self):
         self.assertDitolak(lambda: self.api(self.pamobvit).create(
             self.vals(latitude=0, longitude=0)), ValidationError)
