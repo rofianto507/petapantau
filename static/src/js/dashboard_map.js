@@ -19,6 +19,7 @@ import { readDashboardState, saveDashboardState, restoreDashboardState } from ".
 import { loadModeKonflik, removeKonflikLayer } from "./dashboard_layer_konflik";
 import { loadModeWisata, removeWisataLayer } from "./dashboard_layer_wisata";
 import { loadModePendidikan, removePendidikanLayer } from "./dashboard_layer_pendidikan";
+import { defaultPendidikanLayers, refreshPendidikanOverlay } from "./dashboard_overlay_pendidikan";
 import { updatePendidikanCharts, updatePendidikanTable, disposePendidikanCharts, pendidikanKpiCards } from "./dashboard_charts_pendidikan";
 import { updateWisataCharts, updateWisataTable, disposeWisataCharts, wisataKpiCards } from "./dashboard_charts_wisata";
 import { updateKonflikCharts, updateKonflikTable, disposeKonflikCharts, konflikKpiCards } from "./dashboard_charts_konflik";
@@ -178,6 +179,8 @@ export class DashboardMap extends Component {
         // Overlay lokasi penting (multi-mode)
         this.lokasiOverlaySelected = new Set();
         this.lokasiOverlayControl  = null;
+        this.pendidikanLayers      = defaultPendidikanLayers();
+        this._tanpaAksesLapisan    = false;
 
         this._KATEGORI_MODEL = {
             kriminal: 'petapantau.kategori_kriminal',
@@ -209,6 +212,7 @@ export class DashboardMap extends Component {
             if (saved) {
                 this.heatView = saved.heatView;
                 this.lokasiOverlaySelected = new Set(saved.overlay);
+                this.pendidikanLayers = { ...defaultPendidikanLayers(), ...saved.pendidikanLayers };
             }
             // Role-based polres filter: cek group dan ambil polres_id via ORM
             try {
@@ -227,6 +231,8 @@ export class DashboardMap extends Component {
                 this.navSecurity.konflik = !!(isAdmin || isIntel || isPolresBase || isPolsek);
                 this.navSecurity.wisata = !!(isAdmin || isPamobvit || isPolresBase || isPolsek || isViewer);
                 this.navSecurity.pendidikan = !!(isAdmin || isBinmas || isPolresBase || isPolsek || isViewer);
+                // Binmas belum berhak atas data titik: tampilkan keterangan, bukan angka nol yang menyesatkan
+                this._tanpaAksesLapisan = !!isBinmas && !(isAdmin || isPolresBase || isPolsek || isViewer);
                 this._isPolsekUser = !!isPolsek;
                 this._isPolresUser = !!isPolresBase && !isAdmin && !isSubdit;
                 this._isSubditSP   = !!isSubditSP;
@@ -512,8 +518,8 @@ export class DashboardMap extends Component {
             }
         }
 
-        // Reset date saat keluar dari mode yang punya periode bawaan sendiri (patroli, pariwisata)
-        if (['patroli', 'wisata'].includes(this._filterMode) && mode !== this._filterMode) {
+        // Reset date saat keluar dari mode yang punya periode bawaan sendiri (patroli, pariwisata, pendidikan)
+        if (['patroli', 'wisata', 'pendidikan'].includes(this._filterMode) && mode !== this._filterMode) {
             this.activeDateFrom = '';
             this.activeDateTo   = '';
             this._suppressDateChange = true;
@@ -521,11 +527,11 @@ export class DashboardMap extends Component {
             this._suppressDateChange = false;
         }
 
-        // Periode bawaan saat mode berganti: patroli 30 hari, pariwisata 90 hari (sinkron, sebelum summary)
-        if (['patroli', 'wisata'].includes(mode) && mode !== this._filterMode) {
+        // Periode bawaan saat mode berganti: patroli 30 hari, pariwisata & pendidikan 90 hari (sinkron, sebelum summary)
+        if (['patroli', 'wisata', 'pendidikan'].includes(mode) && mode !== this._filterMode) {
             const today = new Date();
             const d30 = new Date(today);
-            d30.setDate(d30.getDate() - (mode === 'wisata' ? 90 : 30));
+            d30.setDate(d30.getDate() - (mode === 'patroli' ? 30 : 90));
             const _fmtD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
             this.activeDateFrom = _fmtD(d30);
             this.activeDateTo   = _fmtD(today);
@@ -579,7 +585,7 @@ export class DashboardMap extends Component {
         const showKategori      = !['umum', 'patroli'].includes(mode);
         const showSubKategori   = mode === 'kriminal';
         const showTahun         = !['umum', 'lokasi', 'patroli', 'konflik', 'wisata', 'pendidikan'].includes(mode);
-        const showDateRange     = !['umum', 'lokasi', 'konflik', 'pendidikan'].includes(mode);
+        const showDateRange     = !['umum', 'lokasi', 'konflik'].includes(mode);
         const showState         = mode !== 'umum';
 
         const jenisLpEl          = this.filterJenisLP?.el;
@@ -718,7 +724,7 @@ export class DashboardMap extends Component {
         if (!el) return;
 
         const hasTahunFilter  = !['umum', 'lokasi', 'patroli', 'konflik', 'wisata', 'pendidikan'].includes(mode);
-        const hasDateFilter   = !['umum', 'lokasi', 'konflik', 'pendidikan'].includes(mode);
+        const hasDateFilter   = !['umum', 'lokasi', 'konflik'].includes(mode);
 
         const chip = (icon, text) =>
             `<span class="petapantau-filter-summary-chip"><i class="fa ${icon}"></i>${escapeHtml(text)}</span>`;
@@ -785,7 +791,10 @@ export class DashboardMap extends Component {
             const dt = this.activeDateTo   || '';
             if (df || dt) {
                 let label;
-                if (mode === 'wisata') {
+                if (mode === 'pendidikan') {
+                    // tanggal hanya berlaku untuk lapisan, bukan status pembinaan
+                    label = `Lapisan patroli & kriminalitas: ${df ? fmt(df) : 'awal'} s/d ${dt ? fmt(dt) : 'sekarang'}`;
+                } else if (mode === 'wisata') {
                     label = `Kejadian di sekitar: ${df ? fmt(df) : 'awal'} s/d ${dt ? fmt(dt) : 'sekarang'}`;
                 } else if (mode === 'patroli') {
                     label = df && dt
@@ -1071,6 +1080,7 @@ export class DashboardMap extends Component {
     async _renderCharts(mode) {
         // Dipanggil di setiap perubahan mode, filter, dan drill-down: heatmap ikut diselaraskan
         refreshHeatmap(this);
+        refreshPendidikanOverlay(this);
         this.aiBus.trigger("context-changed");
         await Promise.all([
             updateKriminalCharts(this, mode),
@@ -1195,7 +1205,8 @@ export class DashboardMap extends Component {
         });
 
         // Tidak ditunggu: peta wilayah tidak perlu tertahan oleh pemuatan library heatmap
-        initHeatmap(this).then(() => refreshHeatmap(this));
+        this._heatReady = initHeatmap(this);
+        this._heatReady.then(() => refreshHeatmap(this));
 
         if (loadUmum) await loadKabupatenLayer(this);
     }

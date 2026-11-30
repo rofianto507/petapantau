@@ -692,3 +692,42 @@
     height: 11px;
     border-radius: 2px;
 }
+
+/* ── Panel lapisan Peta Pembinaan Pendidikan ───────────────────────────────── */
+.petapantau-lapisan {
+    max-width: 240px;
+}
+.petapantau-lapisan-baris {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 3px 0;
+    font-size: 12px;
+    cursor: pointer;
+}
+.petapantau-lapisan-baris input {
+    margin: 0;
+    accent-color: #8A6410;
+    cursor: pointer;
+}
+.petapantau-lapisan-baris input:disabled {
+    cursor: not-allowed;
+}
+.petapantau-lapisan-baris i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.petapantau-lapisan-baris i.is-heat {
+    background: linear-gradient(90deg, #FFE866, #F26A00, #7F0000);
+}
+.petapantau-lapisan-info {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #6B6256;
+}
+.petapantau-lapisan-info:empty {
+    display: none;
+}

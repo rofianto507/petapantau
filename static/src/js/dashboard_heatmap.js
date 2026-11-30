@@ -356,3 +356,7 @@ export async function refreshHeatmap(ctx) {
         _addHeatLegend(ctx, { notes: ['Data heatmap gagal dimuat'] });
     }
 }
+
+// Dipakai juga oleh lapisan Peta Pembinaan Pendidikan (dashboard_overlay_pendidikan.js)
+const HEAT_STYLE = { pane: HEAT_PANE, radius: HEAT_RADIUS, blur: HEAT_BLUR, gradient: HEAT_GRADIENT };
+export { _createHeatLayer as createHeatLayer, _intensityOptions as heatIntensity, HEAT_STYLE };

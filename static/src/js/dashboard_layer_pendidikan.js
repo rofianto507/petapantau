@@ -10,6 +10,7 @@
  */
 
 import { escapeHtml } from './dashboard_helpers';
+import { addPendidikanOverlayControl, refreshPendidikanOverlay, removePendidikanOverlay } from './dashboard_overlay_pendidikan';
 
 export const STATUS_PEMBINAAN = {
     BELUM: { label: 'Belum Pernah', color: '#B00020' },
@@ -90,6 +91,7 @@ function _addLegend(ctx) {
 }
 
 export function removePendidikanLayer(ctx) {
+    removePendidikanOverlay(ctx);
     if (ctx._pendidikanGroup) { ctx._pendidikanGroup.remove(); ctx._pendidikanGroup = null; }
     if (ctx._pendidikanLegend) { ctx._pendidikanLegend.remove(); ctx._pendidikanLegend = null; }
 }
@@ -167,7 +169,7 @@ function _showPopup(ctx, latlng, item) {
 function _drawPoints(ctx, items) {
     if (!ctx.map.getPane(PANE)) {
         const pane = ctx.map.createPane(PANE);
-        pane.style.zIndex = 420;
+        pane.style.zIndex = 470;    // di atas heatmap (450) dan titik lapisan (460)
     }
     if (ctx._pendidikanGroup) ctx._pendidikanGroup.remove();
     ctx._pendidikanGroup = L.featureGroup().addTo(ctx.map);
@@ -342,7 +344,9 @@ async function _openKecamatan(ctx, kecamatan) {
 export async function loadModePendidikan(ctx) {
     ctx._pendidikanPage = 1;
     _addLegend(ctx);
+    addPendidikanOverlayControl(ctx);
     await _showProvince(ctx);
+    refreshPendidikanOverlay(ctx);
 }
 
 // Dipakai untuk memulihkan posisi dashboard (dashboard_state.js)

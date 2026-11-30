@@ -103,6 +103,7 @@ export function saveDashboardState(ctx) {
         expanded: !!ctx.mapWrapperRef.el?.classList.contains("petapantau-map-wrapper--expanded"),
         heatView: ctx.heatView || "wilayah",
         overlay: [...(ctx.lokasiOverlaySelected || [])],
+        pendidikanLayers: ctx.pendidikanLayers,
         page: table ? ctx[table[0]] || 1 : 1,
         scrollTop: ctx._scrollTop || 0,
     };
