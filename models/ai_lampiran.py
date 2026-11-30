@@ -8,6 +8,7 @@ Semua teks ditampilkan template lewat t-out (di-escape).
 
 WARNA_UTAMA = '#8A6410'
 TINGGI_KOLOM = 70    # piksel
+KARTU_PER_BARIS = 3
 # Warna mengikuti legenda dashboard
 WARNA_LABEL = {
     'Siap': '#2E7D32', 'Sudah Dibina': '#2E7D32', 'Selesai': '#2E7D32', 'SELESAI': '#2E7D32',
@@ -32,7 +33,12 @@ def _teks(nilai):
 
 def kartu(judul, pasangan):
     isi = [{'label': label, 'nilai': _teks(nilai)} for label, nilai in pasangan if nilai is not None]
-    return {'jenis': 'angka', 'judul': judul, 'isi': isi} if isi else None
+    if not isi:
+        return None
+    # baris berisi tiga kotak; baris terakhir dilengkapi sel kosong agar lebarnya tetap sama
+    grup = [isi[i:i + KARTU_PER_BARIS] for i in range(0, len(isi), KARTU_PER_BARIS)]
+    grup[-1] = grup[-1] + [None] * (KARTU_PER_BARIS - len(grup[-1]))
+    return {'jenis': 'angka', 'judul': judul, 'isi': isi, 'grup': grup}
 
 
 def batang(judul, rows, label='nama', nilai='jumlah'):

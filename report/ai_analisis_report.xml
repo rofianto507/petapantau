@@ -124,16 +124,20 @@
                      t-attf-style="margin-top:12px; #{'page-break-inside:avoid;' if len(blok['baris'] if blok['jenis'] == 'tabel' else blok['isi']) &lt;= 18 else ''}">
                     <div style="font-weight:bold; font-size:12px; margin-bottom:5px; page-break-after:avoid;" t-out="blok['judul']"/>
 
-                    <!-- Angka utama -->
-                    <div t-if="blok['jenis'] == 'angka'" style="overflow:hidden;">
-                        <!-- lebar persen di luar, bingkai di dalam: wkhtmltopdf menambahkan bingkai ke lebar -->
-                        <div t-foreach="blok['isi']" t-as="isi" style="float:left; width:33%;">
-                            <div style="margin:0 8px 6px 0; border:1px solid #DDD6CB; padding:6px 8px; height:36px; overflow:hidden;">
-                                <div style="font-size:14px; font-weight:bold; line-height:20px; white-space:nowrap;" t-out="isi['nilai']"/>
-                                <div style="font-size:9.5px; color:#6B6256;" t-out="isi['label']"/>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Angka utama: kisi tabel TANPA tinggi tetap. Unduhan asli memakai jarak baris yang sedikit
+                         lebih besar daripada render dari shell, sehingga tinggi tetap memotong label. -->
+                    <table t-if="blok['jenis'] == 'angka'" class="o_ignore_layout_styling"
+                           style="width:100%; table-layout:fixed; border-collapse:separate; border-spacing:6px; margin:-6px 0 0 -6px;">
+                        <tr t-foreach="blok['grup']" t-as="deret" style="page-break-inside:avoid;">
+                            <t t-foreach="deret" t-as="isi">
+                                <td t-if="isi" style="width:33%; border:1px solid #DDD6CB; padding:7px 9px; vertical-align:top;">
+                                    <div style="font-size:14px; font-weight:bold; line-height:1.4;" t-out="isi['nilai']"/>
+                                    <div style="font-size:9.5px; color:#6B6256; line-height:1.5;" t-out="isi['label']"/>
+                                </td>
+                                <td t-else="" style="width:33%; border:none; padding:0;"/>
+                            </t>
+                        </tr>
+                    </table>
 
                     <!-- Grafik batang mendatar -->
                     <t t-if="blok['jenis'] == 'batang'">

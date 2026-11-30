@@ -8,7 +8,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
-from odoo.addons.petapantau.models.ai_lampiran import per_bulan
+from odoo.addons.petapantau.models.ai_lampiran import kartu, per_bulan
 
 POST = 'odoo.addons.petapantau.models.ai_analisis.requests.post'
 KUNCI = 'kunci-uji-tidak-asli'
@@ -214,6 +214,12 @@ class TestAiAnalisis(TransactionCase):
         panjang = per_bulan('Tren', [{'bulan': '2020-01', 'jumlah': 1}, {'bulan': '2026-01', 'jumlah': 1}])
         self.assertEqual(len(panjang['isi']), 24)
         self.assertIsNone(per_bulan('Tren', [{'bulan': 'abc'}]))
+
+    def test_lampiran_kotak_angka_tiga_per_baris(self):
+        blok = kartu('Angka', [('a', 1), ('b', 2), ('c', None), ('d', 4), ('e', 'teks panjang')])
+        self.assertEqual([[k and k['label'] for k in baris] for baris in blok['grup']],
+                         [['a', 'b', 'd'], ['e', None, None]])
+        self.assertIsNone(kartu('Angka', [('a', None)]))
 
     def test_lampiran_escape_dan_data_rusak(self):
         record = self.Ai.browse(self.jalankan(self.admin)[0]['id'])
