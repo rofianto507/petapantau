@@ -343,3 +343,10 @@ class TestPembinaan(TransactionCase):
         self.assertEqual(isi['wilayah_prioritas'][0]['wilayah'], 'ZZRAHASIA Sekolah Dua')
         self.assertEqual(isi['ringkasan'], 'ZZRAHASIA Sekolah Satu sudah dibina; SKL-99 tidak dikenal')
         self.assertNotIn('ZZRAHASIA', record.data_json)
+        # lampiran PDF memakai nama dari padanan yang tersimpan di server
+        rincian = record.data_laporan()['lampiran'][-1]
+        self.assertEqual([b[0] for b in rincian['baris']], ['ZZRAHASIA Sekolah Dua', 'ZZRAHASIA Sekolah Satu'])
+        self.assertFalse(record.data_laporan()['tanpa_nama'])
+        record.sudo().alias_json = False    # riwayat lama tanpa padanan: tampil sebagai kode
+        self.assertEqual(record.data_laporan()['lampiran'][-1]['baris'][0][0], 'SKL-01')
+        self.assertTrue(record.data_laporan()['tanpa_nama'])

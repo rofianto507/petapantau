@@ -192,6 +192,10 @@ class TestPariwisata(TransactionCase):
         self.assertIn(nama, record.judul)
         self.assertEqual(isi['ringkasan'], '%s belum siap; DTW-999 tidak dikenal' % nama)
         self.assertEqual(dikirim['total_destinasi'], len(dikirim['rincian_destinasi']))
+        rincian = record.data_laporan()['lampiran'][-1]
+        self.assertTrue(all(baris[0].startswith('ZZRAHASIA Kawasan') for baris in rincian['baris']), rincian)
+        self.assertIn('Daftar periksa kesiapan (jumlah destinasi)',
+                      [blok['judul'] for blok in record.data_laporan()['lampiran']])
 
     def test_ai_wisata_tanpa_destinasi_ditolak(self):
         self.assertDitolak(lambda: self._ai(self.u_polres_kosong).pratinjau({'mode': 'wisata'}), UserError)

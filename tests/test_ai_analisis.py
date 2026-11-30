@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.petapantau.models.ai_lampiran import per_bulan
+
 POST = 'odoo.addons.petapantau.models.ai_analisis.requests.post'
 KUNCI = 'kunci-uji-tidak-asli'
 MODES = ('umum', 'kriminal', 'bencana', 'lalin', 'patroli', 'lokasi')
@@ -188,6 +190,42 @@ class TestAiAnalisis(TransactionCase):
         nama = record.with_user(self.viewer).nama_berkas()
         self.assertTrue(nama.startswith('Analisis AI - Peta Kriminalitas - '), nama)
         self.assertNotIn('/', nama)
+
+    def test_lampiran_setiap_peta_dari_data_tersimpan(self):
+        """Data nyata tiap peta harus menghasilkan lampiran, dan angkanya sama dengan data tersimpan."""
+        for mode in MODES:
+            record = self.Ai.browse(self.jalankan(self.admin, mode)[0]['id'])
+            blok = record.data_laporan()['lampiran']
+            data = json.loads(record.data_json)
+            self.assertTrue(blok, mode)
+            self.assertIn('Lampiran: Data yang Dianalisis', self._html_laporan(self.admin, record), mode)
+            if mode == 'kriminal':
+                self.assertEqual(blok[0]['isi'][0]['nilai'], str(data['total_kasus']))
+                kategori = next(b for b in blok if b['judul'] == 'Kategori')
+                self.assertEqual([(i['label'], i['nilai']) for i in kategori['isi']],
+                                 [(r['nama'], r['jumlah']) for r in data['per_kategori']])
+                self.assertEqual(max(i['persen'] for i in kategori['isi']), 100)
+
+    def test_lampiran_bulan_kosong_tetap_digambar(self):
+        blok = per_bulan('Tren', [{'bulan': '2025-11', 'jumlah': 2}, {'bulan': '2026-02', 'jumlah': 4}])
+        self.assertEqual([(i['label'], i['nilai']) for i in blok['isi']],
+                         [('Nov 25', 2), ('Des 25', 0), ('Jan 26', 0), ('Feb 26', 4)])
+        self.assertEqual([i['tinggi'] for i in blok['isi']], [35, 0, 0, 70])
+        panjang = per_bulan('Tren', [{'bulan': '2020-01', 'jumlah': 1}, {'bulan': '2026-01', 'jumlah': 1}])
+        self.assertEqual(len(panjang['isi']), 24)
+        self.assertIsNone(per_bulan('Tren', [{'bulan': 'abc'}]))
+
+    def test_lampiran_escape_dan_data_rusak(self):
+        record = self.Ai.browse(self.jalankan(self.admin)[0]['id'])
+        record.sudo().data_json = json.dumps({
+            'total_kasus': 3, 'per_kategori': [{'nama': '<img src=y onerror=2>', 'jumlah': 3}]})
+        html = self._html_laporan(self.admin, record)
+        self.assertIn('&lt;img src=y onerror=2&gt;', html)
+        self.assertNotIn('<img src=y', html)
+        # bentuk data yang tidak dikenal tidak boleh menggagalkan PDF
+        for rusak in ('[1, 2]', 'bukan json', json.dumps({'per_kategori': 'x', 'per_bulan': [{'bulan': 'abc'}]})):
+            record.sudo().data_json = rusak
+            self.assertIn('Judul uji', self._html_laporan(self.admin, record), rusak)
 
     def test_laporan_pdf_milik_orang_lain_ditolak(self):
         record = self.Ai.browse(self.jalankan(self.viewer)[0]['id'])

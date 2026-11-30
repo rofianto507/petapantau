@@ -14,6 +14,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .ai_data import MODE_LABEL
+from .ai_lampiran import susun_lampiran
 
 _logger = logging.getLogger(__name__)
 
@@ -153,6 +154,7 @@ class AiAnalisis(models.Model):
     status = fields.Selection([('baik', 'Baik'), ('perlu_perhatian', 'Perlu Perhatian'), ('kritis', 'Kritis')])
     hasil_json = fields.Text('Hasil (JSON)', required=True)
     data_json = fields.Text('Data yang Dikirim (JSON)', required=True)
+    alias_json = fields.Text('Padanan Kode (JSON)', help='Kode yang dikirim ke AI -> nama asli. Tidak ikut dikirim.')
     model_ai = fields.Char('Model AI')
     user_id = fields.Many2one('res.users', string='Diminta Oleh', required=True, index=True)
 
@@ -227,6 +229,7 @@ class AiAnalisis(models.Model):
             'status': hasil['status'],
             'hasil_json': json.dumps(hasil, ensure_ascii=False),
             'data_json': json.dumps(data, ensure_ascii=False, indent=2),
+            'alias_json': json.dumps(bersih['alias'], ensure_ascii=False) if bersih.get('alias') else False,
             'model_ai': setelan['model'],
             'user_id': self.env.uid,
         })
@@ -264,8 +267,22 @@ class AiAnalisis(models.Model):
             data = json.loads(self.data_json or '{}')
         except ValueError:
             hasil, data = {}, {}
+        hasil = hasil if isinstance(hasil, dict) else {}
+        data = data if isinstance(data, dict) else {}
+        try:
+            alias = json.loads(self.alias_json or '{}')
+        except ValueError:
+            alias = {}
+        try:
+            lampiran = susun_lampiran(self.mode, data, alias)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            # data lama berbentuk lain tidak boleh menggagalkan PDF
+            _logger.warning('PetaPantau AI: lampiran analisis %s tidak dapat disusun', self.id, exc_info=True)
+            lampiran = []
         label_status = dict(self._fields['status'].selection)
         return {
+            'lampiran': lampiran,
+            'tanpa_nama': self.mode in ('wisata', 'pendidikan') and not alias,
             'hasil': _rapikan(hasil),
             'periode': data.get('periode') or '-',
             'company': self.env.company.name,

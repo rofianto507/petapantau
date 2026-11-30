@@ -109,6 +109,77 @@
                 kesimpulannya sebelum dipakai sebagai dasar keputusan.
             </div>
             </div>
+            <!-- Lampiran: disusun dari rekap tersimpan (bukan dari jawaban AI). Grafik memakai div
+                 biasa karena wkhtmltopdf tidak andal merender grafik JavaScript. -->
+            <div t-if="d['lampiran']" style="page-break-before:always;">
+                <h2 style="font-weight:bold !important; font-size:15px; border-bottom:3px solid #8A6410; padding-bottom:4px; margin:0 0 6px 0;">Lampiran: Data yang Dianalisis</h2>
+                <div style="font-size:10px; color:#6B6256;">
+                    Rekap yang dipakai saat analisis ini dibuat, bukan data terkini. Grafik dan tabel disusun
+                    langsung dari data tersebut, bukan oleh AI.
+                    <t t-if="d['tanpa_nama']"> Analisis ini dibuat sebelum padanan nama disimpan, sehingga
+                        rinciannya memakai kode.</t>
+                </div>
+
+                <div t-foreach="d['lampiran']" t-as="blok"
+                     t-attf-style="margin-top:12px; #{'page-break-inside:avoid;' if len(blok['baris'] if blok['jenis'] == 'tabel' else blok['isi']) &lt;= 18 else ''}">
+                    <div style="font-weight:bold; font-size:12px; margin-bottom:5px; page-break-after:avoid;" t-out="blok['judul']"/>
+
+                    <!-- Angka utama -->
+                    <div t-if="blok['jenis'] == 'angka'" style="overflow:hidden;">
+                        <!-- lebar persen di luar, bingkai di dalam: wkhtmltopdf menambahkan bingkai ke lebar -->
+                        <div t-foreach="blok['isi']" t-as="isi" style="float:left; width:33%;">
+                            <div style="margin:0 8px 6px 0; border:1px solid #DDD6CB; padding:6px 8px; height:36px; overflow:hidden;">
+                                <div style="font-size:14px; font-weight:bold; line-height:20px; white-space:nowrap;" t-out="isi['nilai']"/>
+                                <div style="font-size:9.5px; color:#6B6256;" t-out="isi['label']"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik batang mendatar -->
+                    <t t-if="blok['jenis'] == 'batang'">
+                        <div t-foreach="blok['isi']" t-as="isi" style="overflow:hidden; font-size:10px; padding:1.5px 0; page-break-inside:avoid;">
+                            <div style="float:left; width:34%;">
+                                <div style="padding-right:8px; line-height:14px;" t-out="isi['label']"/>
+                            </div>
+                            <div style="float:left; width:54%;">
+                                <div style="background:#F4F1EA; height:12px; margin-top:1px;">
+                                    <div t-attf-style="width:#{isi['persen']}%; background:#{isi['warna']}; height:12px;"/>
+                                </div>
+                            </div>
+                            <div style="float:left; width:11%;">
+                                <div style="padding-left:7px; font-weight:bold; line-height:14px;" t-out="isi['nilai']"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Grafik kolom (waktu) -->
+                    <div t-if="blok['jenis'] == 'kolom'" style="overflow:hidden; border-bottom:1px solid #DDD6CB; padding-bottom:3px;">
+                        <div t-foreach="blok['isi']" t-as="isi"
+                             t-attf-style="float:left; width:#{blok['lebar']}%; text-align:center; font-size:8px;">
+                            <div t-attf-style="height:#{blok['tinggi'] - isi['tinggi']}px;"/>
+                            <div style="height:11px; font-weight:bold;" t-out="isi['nilai']"/>
+                            <div t-attf-style="height:#{isi['tinggi']}px; background:#8A6410; margin:0 15%;"/>
+                            <div style="margin-top:2px; color:#6B6256;" t-out="isi['label']"/>
+                        </div>
+                    </div>
+
+                    <!-- Tabel -->
+                    <table t-if="blok['jenis'] == 'tabel'" class="o_ignore_layout_styling"
+                           t-attf-style="width:100%; border-collapse:collapse; font-size:#{'9px' if len(blok['kepala']) &gt; 6 else '10px'};">
+                        <tr style="background:#F4F1EA; page-break-inside:avoid;">
+                            <th t-foreach="blok['kepala']" t-as="judul_kolom"
+                                t-attf-style="font-weight:bold !important; border:1px solid #DDD6CB; padding:3px 5px; vertical-align:middle; text-align:#{'left' if judul_kolom_index &lt; blok['kiri'] else 'center'};"
+                                t-out="judul_kolom"/>
+                        </tr>
+                        <tr t-foreach="blok['baris']" t-as="satu" style="page-break-inside:avoid;">
+                            <td t-foreach="satu" t-as="sel"
+                                t-attf-style="border:1px solid #DDD6CB; padding:3px 5px; vertical-align:top; text-align:#{'left' if sel_index &lt; blok['kiri'] else 'center'};"
+                                t-out="sel"/>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
             <div style="margin-top:8px; font-size:10px; color:#6B6256;">
                 Diunduh oleh <t t-out="user.name"/> pada <t t-out="d['dicetak']"/>.
             </div>
