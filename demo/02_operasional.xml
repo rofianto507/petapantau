@@ -27,7 +27,7 @@
             <field name="desa_id" ref="desa_34_01_01_2002"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_02" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -49,7 +49,7 @@
             <field name="desa_id" ref="desa_34_03_10_2003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_03" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -71,7 +71,7 @@
             <field name="desa_id" ref="desa_34_04_17_2005"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_04" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -93,7 +93,7 @@
             <field name="desa_id" ref="desa_34_02_13_2002"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_05" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -115,7 +115,7 @@
             <field name="desa_id" ref="desa_34_04_02_2005"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_06" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -137,7 +137,7 @@
             <field name="desa_id" ref="desa_34_04_08_2003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_07" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -159,7 +159,7 @@
             <field name="desa_id" ref="desa_34_71_13_1001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_08" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -181,7 +181,7 @@
             <field name="desa_id" ref="desa_34_71_07_1002"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_09" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -203,7 +203,7 @@
             <field name="desa_id" ref="desa_34_02_08_2001"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_10" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -225,7 +225,7 @@
             <field name="desa_id" ref="desa_34_03_06_2001"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — penipuan / penggelapan di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Penipuan / penggelapan di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_11" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -247,7 +247,7 @@
             <field name="desa_id" ref="desa_34_04_12_2006"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_12" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -269,7 +269,7 @@
             <field name="desa_id" ref="desa_34_03_01_2014"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_13" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -291,7 +291,7 @@
             <field name="desa_id" ref="desa_34_04_14_2002"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_14" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -313,7 +313,7 @@
             <field name="desa_id" ref="desa_34_04_03_2004"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_15" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -335,7 +335,7 @@
             <field name="desa_id" ref="desa_34_71_07_1001"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_16" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -357,7 +357,7 @@
             <field name="desa_id" ref="desa_34_04_17_2004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_17" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -379,7 +379,7 @@
             <field name="desa_id" ref="desa_34_02_06_2003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_18" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -401,7 +401,7 @@
             <field name="desa_id" ref="desa_34_04_11_2005"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_19" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -423,7 +423,7 @@
             <field name="desa_id" ref="desa_34_02_03_2001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_20" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -445,7 +445,7 @@
             <field name="desa_id" ref="desa_34_03_16_2001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — pencurian dengan pemberatan (curat) di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Pencurian dengan pemberatan (curat) di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_21" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -467,7 +467,7 @@
             <field name="desa_id" ref="desa_34_71_09_1003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_22" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -489,7 +489,7 @@
             <field name="desa_id" ref="desa_34_04_02_2003"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_23" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -511,7 +511,7 @@
             <field name="desa_id" ref="desa_34_71_08_1003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_24" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -533,7 +533,7 @@
             <field name="desa_id" ref="desa_34_04_17_2004"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — penipuan / penggelapan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penipuan / penggelapan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_25" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -555,7 +555,7 @@
             <field name="desa_id" ref="desa_34_04_13_2004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_26" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -577,7 +577,7 @@
             <field name="desa_id" ref="desa_34_01_06_2007"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_27" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -599,7 +599,7 @@
             <field name="desa_id" ref="desa_34_01_04_2005"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_28" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -621,7 +621,7 @@
             <field name="desa_id" ref="desa_34_71_01_1003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_29" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -643,7 +643,7 @@
             <field name="desa_id" ref="desa_34_04_14_2002"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_30" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -665,7 +665,7 @@
             <field name="desa_id" ref="desa_34_04_01_2002"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_31" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -687,7 +687,7 @@
             <field name="desa_id" ref="desa_34_02_05_2001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penipuan / penggelapan di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Penipuan / penggelapan di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_32" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -709,7 +709,7 @@
             <field name="desa_id" ref="desa_34_02_10_2003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_33" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -731,7 +731,7 @@
             <field name="desa_id" ref="desa_34_01_11_2005"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_34" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -753,7 +753,7 @@
             <field name="desa_id" ref="desa_34_04_10_2002"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_35" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -775,7 +775,7 @@
             <field name="desa_id" ref="desa_34_04_17_2005"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_36" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -797,7 +797,7 @@
             <field name="desa_id" ref="desa_34_71_03_1004"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_37" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -819,7 +819,7 @@
             <field name="desa_id" ref="desa_34_03_08_2003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_38" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -841,7 +841,7 @@
             <field name="desa_id" ref="desa_34_71_03_1001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — penipuan / penggelapan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penipuan / penggelapan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_39" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -863,7 +863,7 @@
             <field name="desa_id" ref="desa_34_03_04_2001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_40" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -885,7 +885,7 @@
             <field name="desa_id" ref="desa_34_04_13_2004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_41" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -907,7 +907,7 @@
             <field name="desa_id" ref="desa_34_71_01_1004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_42" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -929,7 +929,7 @@
             <field name="desa_id" ref="desa_34_01_09_2003"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_43" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -951,7 +951,7 @@
             <field name="desa_id" ref="desa_34_04_08_2002"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_44" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -973,7 +973,7 @@
             <field name="desa_id" ref="desa_34_02_13_2004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_45" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -995,7 +995,7 @@
             <field name="desa_id" ref="desa_34_71_07_1003"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_46" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1017,7 +1017,7 @@
             <field name="desa_id" ref="desa_34_03_12_2005"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Gunungkidul.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Gunungkidul.</field>
         </record>
         <record id="demo_krim_47" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1039,7 +1039,7 @@
             <field name="desa_id" ref="desa_34_04_10_2002"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_48" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -1061,7 +1061,7 @@
             <field name="desa_id" ref="desa_34_02_08_2001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_49" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -1083,7 +1083,7 @@
             <field name="desa_id" ref="desa_34_71_04_1003"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — pencurian dengan pemberatan (curat) di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Pencurian dengan pemberatan (curat) di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_50" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1105,7 +1105,7 @@
             <field name="desa_id" ref="desa_34_71_03_1004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_51" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1127,7 +1127,7 @@
             <field name="desa_id" ref="desa_34_71_13_1001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_52" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -1149,7 +1149,7 @@
             <field name="desa_id" ref="desa_34_71_01_1004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_53" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1171,7 +1171,7 @@
             <field name="desa_id" ref="desa_34_04_16_2005"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_54" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1193,7 +1193,7 @@
             <field name="desa_id" ref="desa_34_02_12_2006"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_lidik"/>
-            <field name="uraian_singkat">Data demo — curanmor di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Curanmor di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_55" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1215,7 +1215,7 @@
             <field name="desa_id" ref="desa_34_71_10_1001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — pencurian dengan pemberatan (curat) di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Pencurian dengan pemberatan (curat) di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_56" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP A</field>
@@ -1237,7 +1237,7 @@
             <field name="desa_id" ref="desa_34_04_01_2005"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — narkoba di wilayah Kabupaten Sleman.</field>
+            <field name="uraian_singkat">Narkoba di wilayah Kabupaten Sleman.</field>
         </record>
         <record id="demo_krim_57" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1259,7 +1259,7 @@
             <field name="desa_id" ref="desa_34_01_01_2005"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — penipuan / penggelapan di wilayah Kabupaten Kulon Progo.</field>
+            <field name="uraian_singkat">Penipuan / penggelapan di wilayah Kabupaten Kulon Progo.</field>
         </record>
         <record id="demo_krim_58" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1281,7 +1281,7 @@
             <field name="desa_id" ref="desa_34_02_15_2004"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_rj"/>
-            <field name="uraian_singkat">Data demo — pencurian dengan pemberatan (curat) di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Pencurian dengan pemberatan (curat) di wilayah Kabupaten Bantul.</field>
         </record>
         <record id="demo_krim_59" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1303,7 +1303,7 @@
             <field name="desa_id" ref="desa_34_71_12_1001"/>
             <field name="status_perkara">SELESAI</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_p21"/>
-            <field name="uraian_singkat">Data demo — penganiayaan di wilayah Kota Yogyakarta.</field>
+            <field name="uraian_singkat">Penganiayaan di wilayah Kota Yogyakarta.</field>
         </record>
         <record id="demo_krim_60" model="petapantau.kriminalitas">
             <field name="jenis_lp">LP B</field>
@@ -1325,14 +1325,13 @@
             <field name="desa_id" ref="desa_34_02_10_2008"/>
             <field name="status_perkara">PROSES</field>
             <field name="sub_status_perkara_id" ref="demo_sub_status_sidik"/>
-            <field name="uraian_singkat">Data demo — kejahatan jalanan di wilayah Kabupaten Bantul.</field>
+            <field name="uraian_singkat">Kejahatan jalanan di wilayah Kabupaten Bantul.</field>
         </record>
         <!-- BENCANA -->
         <record id="demo_bcn_01" model="petapantau.bencana">
             <field name="nama_bencana">Awan panas guguran Merapi</field>
             <field name="kategori_id" ref="demo_kat_bcn_merapi"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=33)).strftime('%Y-%m-%d 08:42:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.811827</field>
@@ -1346,7 +1345,6 @@
             <field name="nama_bencana">Banjir luapan Sungai Opak</field>
             <field name="kategori_id" ref="demo_kat_bcn_banjir"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=104)).strftime('%Y-%m-%d 15:40:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.893809</field>
@@ -1360,7 +1358,6 @@
             <field name="nama_bencana">Longsor tebing Kalibawang</field>
             <field name="kategori_id" ref="demo_kat_bcn_longsor"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=172)).strftime('%Y-%m-%d 15:19:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.888166</field>
@@ -1374,7 +1371,6 @@
             <field name="nama_bencana">Longsor jalan Patuk</field>
             <field name="kategori_id" ref="demo_kat_bcn_longsor"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=46)).strftime('%Y-%m-%d 02:17:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.9608</field>
@@ -1388,7 +1384,6 @@
             <field name="nama_bencana">Puting beliung permukiman</field>
             <field name="kategori_id" ref="demo_kat_bcn_angin"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=53)).strftime('%Y-%m-%d 06:16:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.748875</field>
@@ -1402,7 +1397,6 @@
             <field name="nama_bencana">Kebakaran ruko</field>
             <field name="kategori_id" ref="demo_kat_bcn_kebakaran"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=202)).strftime('%Y-%m-%d 18:17:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.79352</field>
@@ -1416,7 +1410,6 @@
             <field name="nama_bencana">Genangan banjir Kali Code</field>
             <field name="kategori_id" ref="demo_kat_bcn_banjir"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=76)).strftime('%Y-%m-%d 10:44:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.792234</field>
@@ -1430,7 +1423,6 @@
             <field name="nama_bencana">Gempa bumi M4,9 selatan Bantul</field>
             <field name="kategori_id" ref="demo_kat_bcn_gempa"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=35)).strftime('%Y-%m-%d 03:12:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.893363</field>
@@ -1444,7 +1436,6 @@
             <field name="nama_bencana">Kebakaran lahan jati</field>
             <field name="kategori_id" ref="demo_kat_bcn_kebakaran"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=168)).strftime('%Y-%m-%d 21:01:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.847875</field>
@@ -1458,7 +1449,6 @@
             <field name="nama_bencana">Pohon tumbang akibat angin kencang</field>
             <field name="kategori_id" ref="demo_kat_bcn_angin"/>
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=126)).strftime('%Y-%m-%d 11:32:00')"/>
-            <field name="penyebab">Data demo</field>
             <field name="tindak_lanjut">Pengamanan lokasi dan evakuasi warga bersama BPBD</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_bcn_2026"/>
             <field name="latitude">-7.912924</field>
@@ -1477,7 +1467,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=283)).strftime('%Y-%m-%d 05:51:00')"/>
             <field name="latitude">-7.783464</field>
             <field name="longitude">110.413997</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_02"/>
@@ -1492,7 +1481,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=104)).strftime('%Y-%m-%d 14:16:00')"/>
             <field name="latitude">-7.7924</field>
             <field name="longitude">110.3658</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_71"/>
@@ -1507,7 +1495,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=221)).strftime('%Y-%m-%d 01:32:00')"/>
             <field name="latitude">-7.7517</field>
             <field name="longitude">110.36</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">SELESAI</field>
             <field name="kabupaten_id" ref="kab_34_04"/>
@@ -1522,7 +1509,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=286)).strftime('%Y-%m-%d 08:16:00')"/>
             <field name="latitude">-7.7477</field>
             <field name="longitude">110.4167</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_04"/>
@@ -1537,7 +1523,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=268)).strftime('%Y-%m-%d 23:07:00')"/>
             <field name="latitude">-7.8879</field>
             <field name="longitude">110.3307</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_02"/>
@@ -1552,7 +1537,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=32)).strftime('%Y-%m-%d 06:43:00')"/>
             <field name="latitude">-7.7829</field>
             <field name="longitude">110.3874</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">SELESAI</field>
             <field name="kabupaten_id" ref="kab_34_71"/>
@@ -1567,7 +1551,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=60)).strftime('%Y-%m-%d 15:57:00')"/>
             <field name="latitude">-7.8655</field>
             <field name="longitude">110.1594</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_01"/>
@@ -1582,7 +1565,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=21)).strftime('%Y-%m-%d 04:43:00')"/>
             <field name="latitude">-7.838</field>
             <field name="longitude">110.534</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_03"/>
@@ -1597,7 +1579,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=159)).strftime('%Y-%m-%d 06:20:00')"/>
             <field name="latitude">-7.7735</field>
             <field name="longitude">110.4826</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">SELESAI</field>
             <field name="kabupaten_id" ref="kab_34_04"/>
@@ -1612,7 +1593,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=82)).strftime('%Y-%m-%d 04:48:00')"/>
             <field name="latitude">-7.81</field>
             <field name="longitude">110.3233</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_02"/>
@@ -1627,7 +1607,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=55)).strftime('%Y-%m-%d 19:54:00')"/>
             <field name="latitude">-7.9667</field>
             <field name="longitude">110.6</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">PROSES</field>
             <field name="kabupaten_id" ref="kab_34_03"/>
@@ -1642,7 +1621,6 @@
             <field name="tanggal_kejadian" eval="(DateTime.today() - relativedelta(days=92)).strftime('%Y-%m-%d 03:27:00')"/>
             <field name="latitude">-7.8011</field>
             <field name="longitude">110.392</field>
-            <field name="penyebab">Data demo</field>
             <field name="sumber_dokumen_id" ref="demo_sdok_lalin_2026"/>
             <field name="state">SELESAI</field>
             <field name="kabupaten_id" ref="kab_34_71"/>
@@ -1846,7 +1824,7 @@
             <field name="desa_id" ref="desa_34_01_02_2005"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=11)).strftime('%Y-%m-%d 16:00:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_001" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_01"/>
@@ -1874,7 +1852,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=9)).strftime('%Y-%m-%d 19:47:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=9)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_003" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_02"/>
@@ -1920,7 +1898,7 @@
             <field name="desa_id" ref="desa_34_02_07_2001"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=8)).strftime('%Y-%m-%d 16:52:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_006" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_03"/>
@@ -1962,7 +1940,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=22)).strftime('%Y-%m-%d 17:33:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=22)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_008" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_04"/>
@@ -1997,7 +1975,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=23)).strftime('%Y-%m-%d 14:34:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=23)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
             <field name="subdit_id" ref="demo_subdit_samapta"/>
         </record>
         <record id="demo_personel_patroli_010" model="petapantau.personel_patroli">
@@ -2032,7 +2010,7 @@
             <field name="desa_id" ref="desa_34_01_01_2007"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=1)).strftime('%Y-%m-%d 07:36:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_012" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_06"/>
@@ -2079,7 +2057,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=4)).strftime('%Y-%m-%d 19:43:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=4)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_015" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_07"/>
@@ -2114,7 +2092,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d 09:33:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_017" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_08"/>
@@ -2141,7 +2119,7 @@
             <field name="desa_id" ref="desa_34_04_14_2001"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=1)).strftime('%Y-%m-%d 17:00:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_019" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_09"/>
@@ -2195,7 +2173,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=22)).strftime('%Y-%m-%d 14:51:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=22)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
             <field name="subdit_id" ref="demo_subdit_samapta"/>
         </record>
         <record id="demo_personel_patroli_022" model="petapantau.personel_patroli">
@@ -2231,7 +2209,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=23)).strftime('%Y-%m-%d 06:31:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=23)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_024" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_11"/>
@@ -2273,7 +2251,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=4)).strftime('%Y-%m-%d 20:08:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=4)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_026" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_12"/>
@@ -2312,7 +2290,7 @@
             <field name="desa_id" ref="desa_34_71_07_1001"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=0)).strftime('%Y-%m-%d 08:01:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_029" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_13"/>
@@ -2359,7 +2337,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d 10:56:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_032" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_14"/>
@@ -2401,7 +2379,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=16)).strftime('%Y-%m-%d 11:50:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=16)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
             <field name="subdit_id" ref="demo_subdit_samapta"/>
         </record>
         <record id="demo_personel_patroli_034" model="petapantau.personel_patroli">
@@ -2434,7 +2412,7 @@
             <field name="desa_id" ref="desa_34_02_13_2003"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=24)).strftime('%Y-%m-%d 12:00:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_037" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_16"/>
@@ -2487,7 +2465,7 @@
             <field name="desa_id" ref="desa_34_03_15_2006"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=2)).strftime('%Y-%m-%d 12:48:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_040" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_17"/>
@@ -2527,7 +2505,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=11)).strftime('%Y-%m-%d 06:37:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=11)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_043" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_18"/>
@@ -2581,7 +2559,7 @@
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=7)).strftime('%Y-%m-%d 17:10:00')"/>
             <field name="tanggal_selesai" eval="(DateTime.today() - relativedelta(days=7)).strftime('%Y-%m-%d 16:30:00')"/>
             <field name="state">SELESAI</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
         </record>
         <record id="demo_personel_patroli_046" model="petapantau.personel_patroli">
             <field name="patroli_id" ref="demo_patroli_19"/>
@@ -2627,7 +2605,7 @@
             <field name="desa_id" ref="desa_34_71_11_1001"/>
             <field name="tanggal_mulai" eval="(DateTime.today() - relativedelta(days=22)).strftime('%Y-%m-%d 12:46:00')"/>
             <field name="state">PROSES</field>
-            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan (data demo)</field>
+            <field name="keterangan">Patroli dialogis dan pemantauan titik rawan</field>
             <field name="subdit_id" ref="demo_subdit_samapta"/>
         </record>
         <record id="demo_personel_patroli_049" model="petapantau.personel_patroli">

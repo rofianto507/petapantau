@@ -34,19 +34,19 @@ DESTINASI = [
 # (xmlid, nama, jenis, mulai (hari dari hari ini), lama, {destinasi: daftar status enam butir})
 S, P, B, T = 'SELESAI', 'PROSES', 'BELUM', 'TIDAK_PERLU'
 AGENDA = [
-    ('libur_dekat', '[DEMO] Libur panjang mendatang', 'LIBUR', 12, 3, {
+    ('libur_dekat', 'Libur panjang mendatang', 'LIBUR', 12, 3, {
         'malioboro': [S, S, S, S, S, S],
         'parangtritis': [S, S, P, B, B, B],
         'kaliurang': [B, B, B, B, B, B],
         'prambanan': [S, P, T, B, B, S],
     }),
-    ('nataru', '[DEMO] Pengamanan Natal dan Tahun Baru', 'NATARU', 24, 12, {
+    ('nataru', 'Pengamanan Natal dan Tahun Baru', 'NATARU', 24, 12, {
         'malioboro': [P, B, B, B, B, B],
         'parangtritis': [B, B, B, B, B, B],
         'baron': [B, B, B, B, B, B],
         'prambanan': [B, B, B, B, B, B],
     }),
-    ('lewat', '[DEMO] Libur panjang sebelumnya', 'LIBUR', -50, 3, {
+    ('lewat', 'Libur panjang sebelumnya', 'LIBUR', -50, 3, {
         'malioboro': [S, S, S, S, S, S],
         'parangtritis': [S, S, S, S, T, S],
     }),
@@ -101,8 +101,6 @@ def main(env):
         if geojson:
             lines.append('            <field name="area_geojson">%s</field>' % geojson)
         lines.append('            <field name="waktu_ramai">%s</field>' % ramai)
-        lines.append('            <field name="pos_pengamanan">Data demo - pos rekaan.</field>')
-        lines.append('            <field name="keterangan">Data demo - area perkiraan, bukan batas resmi.</field>')
         lines.append('        </record>')
 
     for key, nama, jenis, mulai, lama, lembar in AGENDA:
@@ -111,7 +109,6 @@ def main(env):
         lines.append('            <field name="jenis">%s</field>' % jenis)
         lines.append('            <field name="tanggal_mulai" %s/>' % _date(mulai))
         lines.append('            <field name="tanggal_selesai" %s/>' % _date(mulai + lama))
-        lines.append('            <field name="keterangan">Data demo - agenda rekaan.</field>')
         lines.append('        </record>')
         for destinasi, statuses in lembar.items():
             sheet = 'demo_wisata_lembar_%s_%s' % (key, destinasi)
@@ -131,9 +128,8 @@ def main(env):
                     if status in (S, P):
                         lines.append('            <field name="jumlah">%d</field>' % PERSONEL.get(destinasi, 15))
                 lines.append('            <field name="status">%s</field>' % status)
-                if status != B:
-                    catatan = 'Data demo - tidak diperlukan pada lokasi ini.' if status == T else 'Data demo.'
-                    lines.append('            <field name="catatan">%s</field>' % catatan)
+                if status == T:   # alasan wajib untuk butir yang tidak diperlukan
+                    lines.append('            <field name="catatan">Tidak diperlukan pada lokasi ini.</field>')
                 lines.append('        </record>')
     lines += ['    </data>', '</odoo>', '']
     path = os.path.join(get_module_path('petapantau'), 'demo', '07_pariwisata.xml')

@@ -6,7 +6,7 @@ agar data demo tidak menempelkan isu sensitif pada wilayah atau kelompok tertent
 Jalankan dari folder `server`:
     ../python/python.exe odoo-bin shell -c odoo.conf -d petapantau --no-http < odoo/addons/petapantau/tools/generate_konflik_demo.py
 
-Semua record memakai awalan external ID `demo_konflik_` dan judul berawalan `[DEMO]`.
+Semua record memakai awalan external ID `demo_konflik_` (satu-satunya penanda).
 """
 import json
 import math
@@ -69,7 +69,7 @@ def main(env):
         '<!--',
         '    DATA DEMO PETA POTENSI KONFLIK - seluruhnya rekaan, bukan kejadian nyata.',
         '    Dibuat oleh tools/generate_konflik_demo.py (jangan diedit manual).',
-        '    Penanda: external ID berawalan demo_konflik_ dan judul berawalan [DEMO].',
+        '    Penanda: external ID berawalan demo_konflik_.',
         '-->',
         '<odoo>',
         '    <data noupdate="1">',
@@ -105,7 +105,8 @@ def main(env):
             assert polres.id in {r['polres_id'] for r in rows}, (number, pj)
 
         lines.append('        <record id="demo_konflik_%02d" model="petapantau.potensi_konflik">' % number)
-        lines.append('            <field name="name">[DEMO] Isu rekaan %02d - %s</field>' % (number, TOPIK[kategori]))
+        judul = TOPIK[kategori][:1].upper() + TOPIK[kategori][1:]
+        lines.append('            <field name="name">%s (%02d)</field>' % (judul, number))
         lines.append('            <field name="kategori_id" ref="kategori_konflik_%s"/>' % kategori)
         lines.append('            <field name="tanggal_identifikasi" eval="(DateTime.today() - '
                      'relativedelta(days=%d)).strftime(\'%%Y-%%m-%%d\')"/>' % days)
@@ -115,9 +116,6 @@ def main(env):
         if polsek:
             lines.append('            <field name="pj_polsek_id" ref="%s"/>' % _xmlid(polsek))
         for field, value in [('tingkat', tingkat), ('verifikasi', verifikasi), ('status_penanganan', status),
-                             ('uraian', 'Data demo - uraian rekaan untuk menguji tampilan.'),
-                             ('pemicu', 'Data demo - rekaan.'),
-                             ('sumber_informasi', 'Data demo - rekaan.'),
                              ('area_geojson', area)]:
             lines.append('            <field name="%s">%s</field>' % (field, value))
         lines.append('        </record>')

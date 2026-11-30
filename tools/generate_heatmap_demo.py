@@ -11,8 +11,8 @@ pada peta wilayah cocok dengan posisi titik. Hasilnya tetap sama setiap dijalank
 Jalankan dari folder `server`:
     ../python/python.exe odoo-bin shell -c odoo.conf -d petapantau --no-http < odoo/addons/petapantau/tools/generate_heatmap_demo.py
 
-Semua record memakai awalan external ID `demo_heat_`. Kriminalitas juga bertanda No. LP
-`LP/DEMO-HEAT/`; data lain memuat teks "Data demo heatmap".
+Semua record memakai awalan external ID `demo_heat_`; itu satu-satunya penandanya (isi data
+tidak diberi label).
 """
 import json
 import os
@@ -96,7 +96,7 @@ def _record(xmlid, model, values=(), refs=(), dates=()):
     lines = ['        <record id="%s" model="%s">' % (xmlid, model)]
     lines += ['            <field name="%s" ref="%s"/>' % (name, ref) for name, ref in refs if ref]
     lines += [_date(name, days, clock) for name, days, clock in dates]
-    lines += ['            <field name="%s">%s</field>' % (name, value) for name, value in values]
+    lines += ['            <field name="%s">%s</field>' % (name, value) for name, value in values if value != '']
     return lines + ['        </record>']
 
 
@@ -193,10 +193,9 @@ def build_operational(env, desas, find_desa):
                 ('sumber_dokumen_id', 'demo_sdok_lalin_2026'),
             ],
             dates=[('tanggal_kejadian', rng.randint(2, 300), clock())],
-            values=[('nama_lokasi', 'Data demo - %s' % label),
+            values=[('nama_lokasi', '' if label == 'lokasi tersebar' else label),
                     ('latitude', '%.6f' % lat), ('longitude', '%.6f' % lon),
-                    ('state', rng.choice(['PROSES', 'SELESAI', 'SELESAI'])),
-                    ('keterangan', 'Data demo heatmap (rekaan).')])
+                    ('state', rng.choice(['PROSES', 'SELESAI', 'SELESAI']))])
     counts['lalu lintas'] = len(points)
 
     # -- bencana --------------------------------------------------------------
@@ -215,10 +214,9 @@ def build_operational(env, desas, find_desa):
                 ('sumber_dokumen_id', 'demo_sdok_bcn_2026'),
             ],
             dates=[('tanggal_kejadian', days, clock())],
-            values=[('nama_bencana', '%s (data demo) - %s' % (nama, label)),
+            values=[('nama_bencana', nama if label == 'lokasi tersebar' else '%s - %s' % (nama, label)),
                     ('latitude', '%.6f' % lat), ('longitude', '%.6f' % lon),
-                    ('state', 'AKTIF' if days <= 30 else 'NON AKTIF'),
-                    ('keterangan', 'Data demo heatmap (rekaan).')])
+                    ('state', 'AKTIF' if days <= 30 else 'NON AKTIF')])
     counts['bencana'] = len(points)
 
     # -- patroli: kegiatan, personel, titik lokasi -----------------------------
@@ -241,12 +239,12 @@ def build_operational(env, desas, find_desa):
             ],
             dates=[('tanggal_mulai', days, '%02d:00:00' % hour),
                    ('tanggal_selesai', days, '%02d:00:00' % (hour + 3))],
-            values=[('state', 'SELESAI'), ('keterangan', 'Data demo heatmap (rekaan) - patroli %s' % label)])
+            values=[('state', 'SELESAI'), ('keterangan', 'Patroli %s' % label)])
         for member in (1, 2):
             body += _record(
                 '%s_personel_%d' % (patrol, member), 'petapantau.personel_patroli',
                 refs=[('patroli_id', patrol)],
-                values=[('nama', 'PERSONEL DEMO %03d-%d' % (number, member)), ('pangkat', 'BRIPDA')])
+                values=[('nama', 'PERSONEL %03d-%d' % (number, member)), ('pangkat', 'BRIPDA')])
         for stop in range(rng.randint(3, 5)):
             y, x, _desa = near(lat, lon, spread, kecamatan)
             point_number += 1
@@ -254,8 +252,7 @@ def build_operational(env, desas, find_desa):
                 'demo_heat_titik_%03d' % point_number, 'petapantau.lokasi_patroli',
                 refs=[('patroli_id', patrol)],
                 dates=[('tanggal', days, '%02d:%02d:00' % (hour + stop // 2, (stop % 2) * 30 + rng.randint(0, 25)))],
-                values=[('latitude', '%.6f' % y), ('longitude', '%.6f' % x),
-                        ('catatan', 'Data demo heatmap (rekaan).')])
+                values=[('latitude', '%.6f' % y), ('longitude', '%.6f' % x)])
     counts['kegiatan patroli'] = len(activities)
     counts['titik patroli'] = point_number
 
@@ -322,19 +319,19 @@ def build_kriminal(env, desas, find_desa):
 
         lines.append('        <record id="demo_heat_krim_%03d" model="petapantau.kriminalitas">' % number)
         lines.append('            <field name="jenis_lp">%s</field>' % rng.choice(['LP A', 'LP B', 'LP B', 'LP B']))
-        lines.append('            <field name="no_lp">LP/DEMO-HEAT/%03d/2026/POLDA DIY</field>' % number)
+        lines.append('            <field name="no_lp">LP/H/%03d/2026/SPKT/POLDA DIY</field>' % number)
         for name in ('tanggal_kejadian', 'tanggal_laporan'):
             offset = days if name == 'tanggal_kejadian' else days - 1
             lines.append('            <field name="%s" eval="(DateTime.today() - relativedelta(days=%d)).strftime(\'%%Y-%%m-%%d %s\')"/>'
                          % (name, offset, clock))
-        lines.append('            <field name="tempat_kejadian">Data demo - %s</field>' % label)
+        if label != 'tersebar':
+            lines.append('            <field name="tempat_kejadian">%s</field>' % (label[:1].upper() + label[1:]))
         lines.append('            <field name="latitude">%.6f</field>' % lat)
         lines.append('            <field name="longitude">%.6f</field>' % lon)
         for name, ref in refs.items():
             if ref:
                 lines.append('            <field name="%s" ref="%s"/>' % (name, ref))
         lines.append('            <field name="status_perkara">%s</field>' % ('SELESAI' if selesai else 'PROSES'))
-        lines.append('            <field name="uraian_singkat">Data demo heatmap (rekaan).</field>')
         lines.append('        </record>')
     lines += ['    </data>', '</odoo>', '']
 

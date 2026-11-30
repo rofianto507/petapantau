@@ -2,12 +2,12 @@
 <!--
     DATA DEMO PETA POTENSI KONFLIK - seluruhnya rekaan, bukan kejadian nyata.
     Dibuat oleh tools/generate_konflik_demo.py (jangan diedit manual).
-    Penanda: external ID berawalan demo_konflik_ dan judul berawalan [DEMO].
+    Penanda: external ID berawalan demo_konflik_.
 -->
 <odoo>
     <data noupdate="1">
         <record id="demo_konflik_01" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 01 - perselisihan area usaha</field>
+            <field name="name">Perselisihan area usaha (01)</field>
             <field name="kategori_id" ref="kategori_konflik_ekonomi"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=12)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLSEK</field>
@@ -16,13 +16,10 @@
             <field name="tingkat">MEMANAS</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DITANGANI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.39327,-7.784913],[110.391389,-7.782568],[110.389542,-7.780626],[110.386903,-7.782602],[110.387409,-7.785526],[110.388888,-7.788272],[110.392254,-7.788812],[110.39327,-7.784913]]]}</field>
         </record>
         <record id="demo_konflik_02" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 02 - keberatan atas rencana kegiatan</field>
+            <field name="name">Keberatan atas rencana kegiatan (02)</field>
             <field name="kategori_id" ref="kategori_konflik_lainnya"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=5)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLSEK</field>
@@ -31,13 +28,10 @@
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">BELUM</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.392893,-7.784708],[110.39158,-7.783665],[110.39108,-7.782518],[110.389452,-7.781975],[110.388186,-7.782945],[110.38755,-7.785084],[110.388081,-7.786768],[110.389456,-7.786471],[110.390814,-7.787817],[110.391794,-7.786433],[110.392893,-7.784708]]]}</field>
         </record>
         <record id="demo_konflik_03" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 03 - perselisihan area usaha</field>
+            <field name="name">Perselisihan area usaha (03)</field>
             <field name="kategori_id" ref="kategori_konflik_ekonomi"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=40)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -45,13 +39,10 @@
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.371968,-7.801481],[110.369062,-7.798458],[110.367828,-7.79499],[110.36472,-7.796737],[110.363283,-7.798906],[110.362056,-7.800854],[110.363467,-7.802889],[110.365781,-7.804615],[110.368551,-7.806057],[110.370525,-7.804505],[110.371968,-7.801481]]]}</field>
         </record>
         <record id="demo_konflik_04" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 04 - sengketa pemanfaatan lahan</field>
+            <field name="name">Sengketa pemanfaatan lahan (04)</field>
             <field name="kategori_id" ref="kategori_konflik_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=20)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -59,13 +50,10 @@
             <field name="tingkat">KRISIS</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DITANGANI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.378972,-7.768018],[110.376585,-7.764258],[110.372808,-7.761108],[110.368237,-7.763115],[110.36321,-7.765325],[110.36444,-7.770311],[110.36954,-7.773593],[110.372091,-7.77511],[110.377985,-7.772802],[110.378972,-7.768018]]]}</field>
         </record>
         <record id="demo_konflik_05" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 05 - pembagian air irigasi</field>
+            <field name="name">Pembagian air irigasi (05)</field>
             <field name="kategori_id" ref="kategori_konflik_distribusi_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=8)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -73,13 +61,10 @@
             <field name="tingkat">MEMANAS</field>
             <field name="verifikasi">BELUM</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.360395,-7.717592],[110.360579,-7.712373],[110.355015,-7.710159],[110.351578,-7.709232],[110.347969,-7.714754],[110.345971,-7.719593],[110.349739,-7.723854],[110.355846,-7.723025],[110.359468,-7.720799],[110.360395,-7.717592]]]}</field>
         </record>
         <record id="demo_konflik_06" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 06 - sengketa pemanfaatan lahan</field>
+            <field name="name">Sengketa pemanfaatan lahan (06)</field>
             <field name="kategori_id" ref="kategori_konflik_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=75)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLSEK</field>
@@ -88,13 +73,10 @@
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.303065,-7.811664],[110.300261,-7.806004],[110.293815,-7.806052],[110.29038,-7.810152],[110.291348,-7.815231],[110.295845,-7.818532],[110.301061,-7.816907],[110.303065,-7.811664]]]}</field>
         </record>
         <record id="demo_konflik_07" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 07 - sengketa pemanfaatan lahan</field>
+            <field name="name">Sengketa pemanfaatan lahan (07)</field>
             <field name="kategori_id" ref="kategori_konflik_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=28)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -102,13 +84,10 @@
             <field name="tingkat">MEMANAS</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DITANGANI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.321068,-7.955201],[110.318635,-7.947016],[110.312179,-7.948005],[110.305373,-7.94851],[110.302449,-7.951775],[110.301197,-7.959546],[110.303925,-7.964286],[110.31147,-7.96486],[110.316531,-7.960062],[110.321068,-7.955201]]]}</field>
         </record>
         <record id="demo_konflik_08" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 08 - pembagian air irigasi</field>
+            <field name="name">Pembagian air irigasi (08)</field>
             <field name="kategori_id" ref="kategori_konflik_distribusi_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=15)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLSEK</field>
@@ -117,13 +96,10 @@
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">BELUM</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.235526,-7.973557],[110.234944,-7.97003],[110.230767,-7.966958],[110.225067,-7.969405],[110.22488,-7.974569],[110.227911,-7.976742],[110.230875,-7.978007],[110.23396,-7.977377],[110.235526,-7.973557]]]}</field>
         </record>
         <record id="demo_konflik_09" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 09 - perselisihan area usaha</field>
+            <field name="name">Perselisihan area usaha (09)</field>
             <field name="kategori_id" ref="kategori_konflik_ekonomi"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=160)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -131,13 +107,10 @@
             <field name="tingkat">PASCA</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">SELESAI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.333559,-7.887394],[110.333436,-7.882599],[110.329519,-7.882629],[110.325958,-7.884296],[110.327278,-7.888916],[110.329853,-7.891005],[110.333109,-7.890354],[110.333559,-7.887394]]]}</field>
         </record>
         <record id="demo_konflik_10" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 10 - perbedaan klaim batas wilayah</field>
+            <field name="name">Perbedaan klaim batas wilayah (10)</field>
             <field name="kategori_id" ref="kategori_konflik_batas"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=110)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -145,13 +118,10 @@
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.034423,-7.894971],[110.033992,-7.881642],[110.018542,-7.884671],[110.010205,-7.887597],[110.009306,-7.901902],[110.015673,-7.907666],[110.028907,-7.905033],[110.034423,-7.894971]]]}</field>
         </record>
         <record id="demo_konflik_11" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 11 - pembagian air irigasi</field>
+            <field name="name">Pembagian air irigasi (11)</field>
             <field name="kategori_id" ref="kategori_konflik_distribusi_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=190)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLRES</field>
@@ -159,48 +129,36 @@
             <field name="tingkat">PASCA</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DIPANTAU</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.620344,-7.96099],[110.616149,-7.955458],[110.606904,-7.946068],[110.600981,-7.958953],[110.5998,-7.96819],[110.605063,-7.974554],[110.617414,-7.973161],[110.620344,-7.96099]]]}</field>
         </record>
         <record id="demo_konflik_12" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 12 - perbedaan klaim batas wilayah</field>
+            <field name="name">Perbedaan klaim batas wilayah (12)</field>
             <field name="kategori_id" ref="kategori_konflik_batas"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=33)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLDA</field>
             <field name="tingkat">MEMANAS</field>
             <field name="verifikasi">TERVERIFIKASI</field>
             <field name="status_penanganan">DITANGANI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.455838,-7.822471],[110.448037,-7.815051],[110.436092,-7.812903],[110.429168,-7.815017],[110.426238,-7.822017],[110.42459,-7.836652],[110.434524,-7.842468],[110.446022,-7.833468],[110.455838,-7.822471]]]}</field>
         </record>
         <record id="demo_konflik_13" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 13 - sengketa pemanfaatan lahan</field>
+            <field name="name">Sengketa pemanfaatan lahan (13)</field>
             <field name="kategori_id" ref="kategori_konflik_sda"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=3)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLDA</field>
             <field name="tingkat">KRISIS</field>
             <field name="verifikasi">BELUM</field>
             <field name="status_penanganan">DITANGANI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.443096,-7.665275],[110.445354,-7.649187],[110.429175,-7.646576],[110.417707,-7.651564],[110.406486,-7.661652],[110.416726,-7.681114],[110.42574,-7.687248],[110.438075,-7.676444],[110.443096,-7.665275]]]}</field>
         </record>
         <record id="demo_konflik_14" model="petapantau.potensi_konflik">
-            <field name="name">[DEMO] Isu rekaan 14 - keberatan atas rencana kegiatan</field>
+            <field name="name">Keberatan atas rencana kegiatan (14)</field>
             <field name="kategori_id" ref="kategori_konflik_lainnya"/>
             <field name="tanggal_identifikasi" eval="(DateTime.today() - relativedelta(days=90)).strftime('%Y-%m-%d')"/>
             <field name="level_pj">POLDA</field>
             <field name="tingkat">LATEN</field>
             <field name="verifikasi">TIDAK_TERBUKTI</field>
             <field name="status_penanganan">SELESAI</field>
-            <field name="uraian">Data demo - uraian rekaan untuk menguji tampilan.</field>
-            <field name="pemicu">Data demo - rekaan.</field>
-            <field name="sumber_informasi">Data demo - rekaan.</field>
             <field name="area_geojson">{"type":"Polygon","coordinates":[[[110.405572,-7.860623],[110.405546,-7.855073],[110.40145,-7.851545],[110.39734,-7.855534],[110.39529,-7.858634],[110.393694,-7.862237],[110.396082,-7.865463],[110.402163,-7.868543],[110.405127,-7.863801],[110.405572,-7.860623]]]}</field>
         </record>
     </data>
