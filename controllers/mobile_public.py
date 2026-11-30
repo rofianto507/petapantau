@@ -187,9 +187,10 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));
 });
 self.addEventListener('activate', e => {
+  // Cache Storage dipakai bersama satu domain: hanya hapus versi lama milik PetaPantau
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('petapantau-') && k !== CACHE).map(k => caches.delete(k)))
     ).then(() => clients.claim())
   );
 });
