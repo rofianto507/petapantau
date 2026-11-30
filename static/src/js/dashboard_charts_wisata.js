@@ -55,6 +55,26 @@ const HARI_KELAS = {
 const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+// Legenda dibuat sebagai HTML karena legenda ECharts tidak turun baris saat kartu menyempit
+function _renderLegendaKalender(ctx) {
+    const el = ctx.wisataKalenderLegendaRef?.el;
+    if (!el) return;
+    el.innerHTML = Object.values(HARI_KELAS)
+        .map((k) => `<span><i style="background:${k.color};"></i>${k.label}</span>`)
+        .join('');
+}
+
+// Bingkai "hari ini" mengikuti ukuran sel kalender, yang berubah sesuai lebar kartu
+function _bingkaiHariIni(params, api) {
+    const [x, y] = api.coord([api.value(0)]);
+    const { cellWidth, cellHeight } = params.coordSys;
+    return {
+        type: 'rect',
+        shape: { x: x - cellWidth / 2 + 1, y: y - cellHeight / 2 + 1, width: cellWidth - 2, height: cellHeight - 2 },
+        style: { fill: 'none', stroke: '#1D1A15', lineWidth: 2.5 },
+    };
+}
+
 // Tanggal dihitung dalam UTC agar tidak bergeser karena zona waktu browser
 function _keTanggal(iso) {
     return new Date(`${iso}T00:00:00Z`);
@@ -122,6 +142,7 @@ function _renderKalender(ctx, data) {
     // Lapisan di atas seri utama: bingkai hari ini, juga bila tanpa agenda
     const penandaHariIni = [[kalender.hari_ini, 1]];
 
+    _renderLegendaKalender(ctx);
     const chart = _chart(ctx, '_echartsWisataKalender', el);
     chart.setOption({
         tooltip: {
@@ -130,13 +151,11 @@ function _renderKalender(ctx, data) {
             formatter: (p) => _tooltipHari(p.value[0], hari.get(p.value[0]), kalender.hari_ini),
         },
         visualMap: {
-            type: 'piecewise', orient: 'horizontal', left: 'center', top: 0, seriesIndex: 0,
-            itemWidth: 12, itemHeight: 12, itemGap: 12, selectedMode: false,
-            textStyle: { fontSize: 11, color: '#6B6256' },
+            show: false, type: 'piecewise', seriesIndex: 0,
             pieces: Object.values(HARI_KELAS).map((k) => ({ value: k.value, label: k.label, color: k.color })),
         },
         calendar: {
-            top: 66, left: 38, right: 12, cellSize: ['auto', 24],
+            top: 28, left: 38, right: 12, cellSize: ['auto', 24],
             range: [kalender.dari, kalender.sampai],
             splitLine: { lineStyle: { color: '#8A6410', width: 1.5 } },
             itemStyle: { color: '#fff', borderColor: '#E3DDD0', borderWidth: 1 },
@@ -146,11 +165,7 @@ function _renderKalender(ctx, data) {
         },
         series: [
             { type: 'heatmap', coordinateSystem: 'calendar', data: seri },
-            {
-                type: 'scatter', coordinateSystem: 'calendar', data: penandaHariIni,
-                symbol: 'rect', symbolSize: [18, 18], z: 5,
-                itemStyle: { color: 'transparent', borderColor: '#1D1A15', borderWidth: 2.5 },
-            },
+            { type: 'custom', coordinateSystem: 'calendar', data: penandaHariIni, renderItem: _bingkaiHariIni, z: 5 },
         ],
     });
     chart.off('click');

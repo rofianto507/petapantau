@@ -166,7 +166,7 @@
     overflow: visible;
     gap: 6px;
 }
-.petapantau-flatpickr-input { width: 150px; }
+.petapantau-flatpickr-input { width: 185px; }  /* muat "2026-09-01 to 2026-11-30" */
 .petapantau-select {
     min-width: 0;
     width: auto;
@@ -657,4 +657,38 @@
     display: block;
     font-size: 11px;
     opacity: 0.75;
+}
+
+/* ── Responsif: kartu grafik turun ke baris baru saat ruang menyempit ──────── */
+.petapantau-chart-row {
+    flex-wrap: wrap;
+}
+.petapantau-chart-row > .petapantau-chart-card {
+    flex-basis: min(400px, 100%);   /* hanya basis: perbandingan lebar kartu (flex-grow) tetap */
+    min-width: 0;
+}
+/* contain: size — tinggi wadah hanya ditentukan tata letak, bukan kanvas ECharts di dalamnya.
+   Tanpa ini, tiap resize() meninggikan wadah, memicu ResizeObserver, dan grafik membesar terus. */
+.petapantau-chart-body {
+    min-width: 0;
+    contain: size;
+}
+.petapantau-wisata-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: #6B6256;
+}
+.petapantau-wisata-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.petapantau-wisata-legenda i {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
 }

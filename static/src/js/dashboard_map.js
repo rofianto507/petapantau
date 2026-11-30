@@ -1,6 +1,6 @@
 ﻿/** @odoo-module **/
 
-import { Component, EventBus, onMounted, useRef, useState } from "@odoo/owl";
+import { Component, EventBus, onMounted, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
@@ -37,6 +37,7 @@ export class DashboardMap extends Component {
         this.chartWisataTitleRef = useRef("chartWisataTitle");
         this.chartWisataBarRef = useRef("chartWisataBar");
         this.chartWisataKalenderRef = useRef("chartWisataKalender");
+        this.wisataKalenderLegendaRef = useRef("wisataKalenderLegenda");
         this.tableWisataRowRef = useRef("tableWisataRow");
         this.tableWisataBodyRef = useRef("tableWisataBody");
         this.aiBus           = new EventBus();
@@ -180,8 +181,14 @@ export class DashboardMap extends Component {
             wisata:   'petapantau.jenis_destinasi',
         };
 
+        onWillUnmount(() => {
+            this._resizeObserver?.disconnect();
+            cancelAnimationFrame(this._resizeFrame);
+        });
+
         onMounted(async () => {
             this._applySidebarState(false);   // terapkan status sidebar tersimpan sebelum peta dibuat
+            this._observeLayout();
             // Role-based polres filter: cek group dan ambil polres_id via ORM
             try {
                 const [isPolsek, isPolresBase, isAdmin, isSubdit, isSubditSP, isIntel, isPamobvit, isViewer] = await Promise.all([
@@ -326,9 +333,24 @@ export class DashboardMap extends Component {
     _resizeAfterLayout() {
         if (this.map) this.map.invalidateSize();
         document.querySelectorAll('.petapantau-chart-body').forEach((el) => {
+            // wadah tersembunyi (mode lain) berukuran 0: dilewati, disesuaikan saat ditampilkan lagi
+            if (!el.clientWidth || !el.clientHeight) return;
             const chart = window.echarts?.getInstanceByDom(el);
             if (chart) chart.resize();
         });
+    }
+
+    // ECharts dan Leaflet tidak mengikuti perubahan ukuran wadahnya sendiri. Memantau wadahnya
+    // mencakup semua penyebab: ukuran jendela, zoom browser, sidebar, dan baris yang baru ditampilkan.
+    _observeLayout() {
+        const root = this.sidebarRef.el?.closest('.petapantau-dashboard');
+        if (!root || typeof ResizeObserver === 'undefined') return;
+        this._resizeObserver = new ResizeObserver(() => {
+            cancelAnimationFrame(this._resizeFrame);
+            this._resizeFrame = requestAnimationFrame(() => this._resizeAfterLayout());
+        });
+        for (const el of root.querySelectorAll('.petapantau-chart-body')) this._resizeObserver.observe(el);
+        if (this.mapWrapperRef.el) this._resizeObserver.observe(this.mapWrapperRef.el);
     }
 
     // ─────────────────────────────────────────────

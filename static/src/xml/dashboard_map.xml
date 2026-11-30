@@ -150,6 +150,7 @@
                         <div class="petapantau-chart-title">
                             <i class="fa fa-calendar"/> Kalender Agenda Pengamanan
                         </div>
+                        <div class="petapantau-wisata-legenda" t-ref="wisataKalenderLegenda"/>
                         <div class="petapantau-chart-body" t-ref="chartWisataKalender"/>
                     </div>
                 </div>
